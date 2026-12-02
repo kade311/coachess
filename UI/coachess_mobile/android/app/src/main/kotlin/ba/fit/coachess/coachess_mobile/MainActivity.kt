@@ -1,0 +1,5 @@
+package ba.fit.coachess.coachess_mobile
+
+import io.flutter.embedding.android.FlutterFragmentActivity
+
+class MainActivity : FlutterFragmentActivity()

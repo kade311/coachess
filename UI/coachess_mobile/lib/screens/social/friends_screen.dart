@@ -1,0 +1,293 @@
+import 'dart:async';
+
+import 'package:coachess_core/coachess_core.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+class FriendsScreen extends StatefulWidget {
+  const FriendsScreen({super.key});
+
+  @override
+  State<FriendsScreen> createState() => _FriendsScreenState();
+}
+
+class _FriendsScreenState extends State<FriendsScreen> {
+  List<Friend> _friends = [];
+  List<Friend> _requests = [];
+  PagedResult<UserLookup>? _found;
+  Timer? _debounce;
+  Timer? _refresh;
+  bool _loading = true;
+
+  ApiClient get _api => context.read<ApiClient>();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _refresh = Timer.periodic(const Duration(seconds: 30), (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _refresh?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await Future.wait([
+        _api.get('/api/friends', query: {'status': FriendshipStatus.accepted, 'pageSize': 100}),
+        _api.get('/api/friends', query: {'status': FriendshipStatus.pending, 'pageSize': 100}),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _friends = PagedResult.fromJson(r[0] as Json, Friend.fromJson).items;
+        _requests = PagedResult.fromJson(r[1] as Json, Friend.fromJson).items;
+        _loading = false;
+      });
+    } on ApiException catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<void> _search(String term) async {
+    if (term.length < 2) {
+      setState(() => _found = null);
+      return;
+    }
+    try {
+      final j = await _api.get('/api/friends/find', query: {'search': term, 'pageSize': 20});
+      setState(() => _found = PagedResult.fromJson(j as Json, UserLookup.fromJson));
+    } on ApiException catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<void> _call(Future<dynamic> Function() action, String success) async {
+    try {
+      await action();
+      if (mounted) showSuccess(context, success);
+      await _load();
+    } on ApiException catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<void> _challenge(PublicUser user) async {
+    final controls = (await _api.get('/api/time-controls/lookup') as List).map((e) => TimeControl.fromJson(e as Json)).toList();
+    if (!mounted) return;
+    final selected = await showDialog<TimeControl>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text('Izazovi ${user.username}'),
+        children: [for (final t in controls) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, t), child: Text(t.name))],
+      ),
+    );
+    if (selected == null) return;
+    await _call(() => _api.post('/api/challenges', {'challengedUserId': user.id, 'timeControlId': selected.id}), 'Izazov je poslan. Partija počinje kada ${user.username} prihvati (Play ekran).');
+  }
+
+  Widget _userTile(PublicUser u, {Widget? trailing, String? extra}) => ListTile(
+        leading: Stack(children: [
+          AuthImage(fileId: u.profileImageId, circle: true, size: 44, fallbackText: u.fullName),
+          Positioned(right: 0, bottom: 0, child: Icon(Icons.circle, size: 12, color: u.isOnline ? Colors.green : Colors.grey)),
+        ]),
+        title: Text('${u.fullName} (${u.username})'),
+        subtitle: Text([
+          'ELO ${u.rating}',
+          u.isOnline ? (u.currentActivity ?? 'Online') : 'Offline',
+          if (extra != null) extra,
+        ].join(' · ')),
+        trailing: trailing,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final incoming = _requests.where((r) => r.isIncoming).toList();
+    final outgoing = _requests.where((r) => !r.isIncoming).toList();
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Friends & Social'),
+          bottom: TabBar(tabs: [
+            const Tab(text: 'Prijatelji'),
+            Tab(child: Badge(isLabelVisible: incoming.isNotEmpty, label: Text('${incoming.length}'), child: const Text('Zahtjevi'))),
+            const Tab(text: 'Pronađi'),
+          ]),
+        ),
+        body: TabBarView(children: [
+          _loading
+              ? const LoadingView()
+              : _friends.isEmpty
+                  ? const EmptyView(message: 'Još nemate prijatelja. Pronađite igrače u kartici "Pronađi".')
+                  : RefreshIndicator(
+                      onRefresh: _load,
+                      child: ListView(children: [
+                        for (final f in _friends)
+                          _userTile(f.user, trailing: PopupMenuButton<String>(
+                            onSelected: (v) async {
+                              if (v == 'challenge') await _challenge(f.user);
+                              if (v == 'message' && context.mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(friend: f.user)));
+                              if (v == 'remove' && context.mounted) {
+                                if (await confirmAction(context, title: 'Uklanjanje prijatelja', message: 'Ukloniti ${f.user.username} iz prijatelja?', confirmLabel: 'Ukloni', destructive: true)) {
+                                  await _call(() => _api.delete('/api/friends/${f.friendshipId}'), 'Prijatelj je uklonjen.');
+                                }
+                              }
+                            },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(value: 'challenge', child: ListTile(leading: Icon(Icons.sports_esports), title: Text('Izazovi na partiju'))),
+                              PopupMenuItem(value: 'message', child: ListTile(leading: Icon(Icons.chat_bubble_outline), title: Text('Pošalji poruku'))),
+                              PopupMenuItem(value: 'remove', child: ListTile(leading: Icon(Icons.person_remove), title: Text('Ukloni'))),
+                            ],
+                          )),
+                      ]),
+                    ),
+          ListView(children: [
+            const SectionTitle('  Dolazni zahtjevi'),
+            if (incoming.isEmpty) const ListTile(title: Text('Nema dolaznih zahtjeva.')),
+            for (final r in incoming)
+              _userTile(r.user, trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(tooltip: 'Odbij', onPressed: () => _call(() => _api.post('/api/friends/${r.friendshipId}/decline'), 'Zahtjev je odbijen.'), icon: const Icon(Icons.close, color: Colors.red)),
+                IconButton(tooltip: 'Prihvati', onPressed: () => _call(() => _api.post('/api/friends/${r.friendshipId}/accept'), '${r.user.username} je sada vaš prijatelj.'), icon: const Icon(Icons.check, color: Colors.green)),
+              ])),
+            const SectionTitle('  Poslani zahtjevi'),
+            if (outgoing.isEmpty) const ListTile(title: Text('Nema poslanih zahtjeva na čekanju.')),
+            for (final r in outgoing)
+              _userTile(r.user, extra: 'čeka odgovor', trailing: TextButton(onPressed: () => _call(() => _api.delete('/api/friends/${r.friendshipId}'), 'Zahtjev je povučen.'), child: const Text('Povuci'))),
+          ]),
+          Column(children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: TextField(
+                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Korisničko ime ili ime (min. 2 znaka)'),
+                onChanged: (v) {
+                  _debounce?.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 400), () => _search(v.trim()));
+                },
+              ),
+            ),
+            Expanded(
+              child: _found == null
+                  ? const EmptyView(message: 'Unesite pojam za pretragu igrača.', icon: Icons.person_search)
+                  : _found!.items.isEmpty
+                      ? const EmptyView(message: 'Nema igrača za zadani pojam.')
+                      : ListView(children: [
+                          for (final u in _found!.items)
+                            _userTile(u.user, trailing: u.canSendRequest
+                                ? FilledButton.tonal(
+                                    onPressed: () async {
+                                      await _call(() => _api.post('/api/friends/requests', {'userId': u.user.id}), 'Zahtjev za prijateljstvo je poslan.');
+                                      await _search(u.user.username);
+                                    },
+                                    child: const Text('Dodaj'),
+                                  )
+                                : Text(u.friendshipStatus?.label ?? '')),
+                        ]),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key, required this.friend});
+
+  final PublicUser friend;
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final _controller = TextEditingController();
+  List<Message> _messages = [];
+  Timer? _poll;
+  String? _error;
+
+  ApiClient get _api => context.read<ApiClient>();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _poll = Timer.periodic(const Duration(seconds: 5), (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final j = await _api.get('/api/messages/${widget.friend.id}', query: {'pageSize': 50});
+      if (mounted) setState(() => _messages = PagedResult.fromJson(j as Json, Message.fromJson).items);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  Future<void> _send() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) {
+      setState(() => _error = 'Poruka ne može biti prazna.');
+      return;
+    }
+    try {
+      await _api.post('/api/messages/${widget.friend.id}', {'content': text});
+      _controller.clear();
+      setState(() => _error = null);
+      await _load();
+    } on ApiException catch (e) {
+      setState(() => _error = e.fullMessage);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(widget.friend.fullName)),
+        body: Column(children: [
+          Expanded(
+            child: ListView.builder(
+              reverse: true,
+              padding: const EdgeInsets.all(12),
+              itemCount: _messages.length,
+              itemBuilder: (_, i) {
+                final m = _messages[i];
+                return Align(
+                  alignment: m.isMine ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.all(10),
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    decoration: BoxDecoration(
+                      color: m.isMine ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(m.content),
+                      Text(Fmt.time(m.sentAt), style: const TextStyle(fontSize: 10)),
+                    ]),
+                  ),
+                );
+              },
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(children: [
+                Expanded(child: TextField(controller: _controller, maxLength: 1000, decoration: InputDecoration(hintText: 'Poruka...', errorText: _error, counterText: ''))),
+                IconButton(onPressed: _send, icon: const Icon(Icons.send)),
+              ]),
+            ),
+          ),
+        ]),
+      );
+}

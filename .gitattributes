@@ -1,0 +1,9 @@
+* text=auto
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+Dockerfile text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf

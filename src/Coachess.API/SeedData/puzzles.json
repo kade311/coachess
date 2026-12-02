@@ -1,0 +1,1715 @@
+[
+ {
+  "fen": "5k2/4ppp1/8/5n2/1q3bP1/1P2P3/4Q1P1/3R1K2 w - - 0 1",
+  "solution": [
+   "d1d8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 970
+ },
+ {
+  "fen": "6k1/5ppp/8/3b4/1P2PP2/2R2b2/8/6K1 w - - 0 1",
+  "solution": [
+   "c3c8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Endgame",
+  "rating": 1195
+ },
+ {
+  "fen": "5k2/4ppp1/8/8/8/2P2b2/5P2/1R4K1 w - - 0 1",
+  "solution": [
+   "b1b8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Endgame",
+  "rating": 1176
+ },
+ {
+  "fen": "5k2/4ppp1/8/n7/1r5n/2Q3P1/1P1P3P/K7 w - - 0 1",
+  "solution": [
+   "c3c8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1019
+ },
+ {
+  "fen": "5k2/4ppp1/b7/3r4/PP1P3Q/4P3/2K5/8 w - - 0 1",
+  "solution": [
+   "h4h8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1147
+ },
+ {
+  "fen": "5k2/3nppp1/8/4n3/1P4P1/4b3/2K3RR/8 w - - 0 1",
+  "solution": [
+   "h2h8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1133
+ },
+ {
+  "fen": "7k/1n4pp/3r4/8/3P2PP/8/5QK1/8 w - - 0 1",
+  "solution": [
+   "f2f8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1186
+ },
+ {
+  "fen": "5k2/4ppp1/8/8/r4P1n/1PP5/7K/3R1R2 w - - 0 1",
+  "solution": [
+   "d1d8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1098
+ },
+ {
+  "fen": "7k/6pp/8/8/5n2/5r2/2PP2P1/R5K1 w - - 0 1",
+  "solution": [
+   "a1a8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Endgame",
+  "rating": 1133
+ },
+ {
+  "fen": "6k1/5ppp/8/5r2/3P1P2/2R1P1P1/4K3/8 w - - 0 1",
+  "solution": [
+   "c3c8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1730
+ },
+ {
+  "fen": "7k/6pp/8/8/1P1Rr1PP/2P5/2K5/8 w - - 0 1",
+  "solution": [
+   "d4d8",
+   "e4e8",
+   "d8e8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 2011
+ },
+ {
+  "fen": "5k2/4ppp1/8/8/R5P1/2P1r2P/5K2/8 w - - 0 1",
+  "solution": [
+   "a4a8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1865
+ },
+ {
+  "fen": "6k1/5ppp/8/2r5/3R1P2/7P/8/4K3 w - - 0 1",
+  "solution": [
+   "d4d8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1853
+ },
+ {
+  "fen": "5k2/4ppp1/8/8/1r6/3P2P1/6P1/R1K5 w - - 0 1",
+  "solution": [
+   "a1a8",
+   "b4b8",
+   "a8b8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1921
+ },
+ {
+  "fen": "7k/6pp/6r1/8/6P1/2R4P/6P1/5K2 w - - 0 1",
+  "solution": [
+   "c3c8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1693
+ },
+ {
+  "fen": "6k1/5ppp/8/8/8/1r1R3P/6KP/8 w - - 0 1",
+  "solution": [
+   "d3d8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1846
+ },
+ {
+  "fen": "5k2/4ppp1/8/8/8/2Rr3P/P7/2K5 w - - 0 1",
+  "solution": [
+   "c3c8",
+   "d3d8",
+   "c8d8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1858
+ },
+ {
+  "fen": "5k2/4ppp1/8/5r2/P1P5/1R2P1P1/8/3K4 w - - 0 1",
+  "solution": [
+   "b3b8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1733
+ },
+ {
+  "fen": "6k1/5ppp/4q3/8/3P2n1/5P2/Q5P1/1KR5 w - - 0 1",
+  "solution": [
+   "a2a8",
+   "e6c8",
+   "a8c8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1877
+ },
+ {
+  "fen": "6k1/5ppp/8/3q4/8/3P3P/3P1P2/2Q1K3 w - - 0 1",
+  "solution": [
+   "c1c8",
+   "d5d8",
+   "c8d8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1643
+ },
+ {
+  "fen": "6k1/5ppp/1b6/7b/P1RP2P1/4b3/8/5R1K w - - 0 1",
+  "solution": [
+   "c4c8",
+   "b6d8",
+   "c8d8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1637
+ },
+ {
+  "fen": "5k2/4ppp1/8/2b2q2/8/PQ6/R2K1P2/8 w - - 0 1",
+  "solution": [
+   "b3b8",
+   "f5c8",
+   "b8c8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1661
+ },
+ {
+  "fen": "7k/6pp/8/8/1q4Pn/2R1P3/4Q3/3K4 w - - 0 1",
+  "solution": [
+   "c3c8",
+   "b4f8",
+   "c8f8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1741
+ },
+ {
+  "fen": "6k1/5ppp/8/4q3/5P2/1P6/2P1PK2/7Q w - - 0 1",
+  "solution": [
+   "h1a8",
+   "e5b8",
+   "a8b8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1852
+ },
+ {
+  "fen": "7k/6pp/8/2n5/3r2PP/8/8/4K2Q w - - 0 1",
+  "solution": [
+   "h1a8",
+   "d4d8",
+   "a8d8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1803
+ },
+ {
+  "fen": "7k/6pp/8/5q2/8/1R6/PR3P2/2K5 w - - 0 1",
+  "solution": [
+   "b3b8",
+   "f5f8",
+   "b8f8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1674
+ },
+ {
+  "fen": "6k1/5ppp/8/1q6/2P2P2/4PQ2/K7/8 w - - 0 1",
+  "solution": [
+   "f3a8",
+   "b5b8",
+   "a8b8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1811
+ },
+ {
+  "fen": "6k1/3b1ppp/6b1/6r1/8/1PPRP3/1K6/1R6 w - - 0 1",
+  "solution": [
+   "d3d7",
+   "h7h5",
+   "b1f1"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1119
+ },
+ {
+  "fen": "5k2/1b2ppp1/8/8/4rP2/1R2PP2/2P5/7K w - - 0 1",
+  "solution": [
+   "b3b7",
+   "g7g5",
+   "f3e4"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Endgame",
+  "rating": 1064
+ },
+ {
+  "fen": "7k/6pp/7r/3b2b1/4QP1P/8/8/1K6 w - - 0 1",
+  "solution": [
+   "e4d5",
+   "g7g6",
+   "d5d4"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1036
+ },
+ {
+  "fen": "4k3/7p/2P5/Bp4B1/QN1pr3/5nP1/bp3Kbp/8 w - - 0 1",
+  "solution": [
+   "a4a2",
+   "e4e2",
+   "f2e2"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1199
+ },
+ {
+  "fen": "6k1/4nppp/1rb5/8/8/4RR2/1P2P3/5K2 w - - 0 1",
+  "solution": [
+   "e3e7",
+   "f7f6",
+   "f3g3"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1217
+ },
+ {
+  "fen": "7k/6pp/2n5/8/1b1P2r1/8/K1RR2P1/8 w - - 0 1",
+  "solution": [
+   "c2c6",
+   "h7h5",
+   "d2d1"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1210
+ },
+ {
+  "fen": "6k1/5ppp/4n3/7q/nP1P4/3Q4/6K1/7R w - - 0 1",
+  "solution": [
+   "h1h5",
+   "e6f4",
+   "g2f1"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1109
+ },
+ {
+  "fen": "5k2/4ppp1/8/6b1/nP1b4/4R3/1P1R4/3K4 w - - 0 1",
+  "solution": [
+   "d2d4",
+   "e7e5",
+   "e3e5"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1150
+ },
+ {
+  "fen": "6k1/b4ppp/q7/8/1P4Q1/8/6RP/1K6 w - - 0 1",
+  "solution": [
+   "g4g7"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 915
+ },
+ {
+  "fen": "6k1/5ppp/n2q4/8/3Q1P1b/6RP/3P4/4K3 w - - 0 1",
+  "solution": [
+   "d4g7"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 962
+ },
+ {
+  "fen": "1b6/q2B1Q2/1pp1nP1k/5P1p/2p4P/7K/3PPp2/R2N3b w - - 0 1",
+  "solution": [
+   "f7g6"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 769
+ },
+ {
+  "fen": "8/3p4/kp1P3b/P5qr/4R1P1/6n1/PQ6/3K1N2 w - - 0 1",
+  "solution": [
+   "b2b6"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 873
+ },
+ {
+  "fen": "n7/2R5/pP1bkp2/1p4P1/Q3P2q/1r6/KB6/5N2 w - - 0 1",
+  "solution": [
+   "a4b3"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 816
+ },
+ {
+  "fen": "1q4n1/1R4r1/kp1P1p2/4p3/8/N7/P4Q2/2BK1bnR w - - 0 1",
+  "solution": [
+   "f2b6"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 1006
+ },
+ {
+  "fen": "3r2k1/3B2Pn/4pP2/N2P3Q/5P2/K3b1p1/N1P3Rq/4r3 w - - 0 1",
+  "solution": [
+   "d7e6"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 948
+ },
+ {
+  "fen": "7k/6pp/1q4n1/8/1Pn4Q/7R/3P3K/8 w - - 0 1",
+  "solution": [
+   "h4h7"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 994
+ },
+ {
+  "fen": "2n2Brk/p1Pp4/2P3Rb/5p2/2R1P3/2N5/2PP2q1/K7 w - - 0 1",
+  "solution": [
+   "g6h6"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 1006
+ },
+ {
+  "fen": "b2kq3/b6P/1p1PB2B/1P2P1p1/1pp5/4nN2/N2KP3/2Q2r2 w - - 0 1",
+  "solution": [
+   "h6g5",
+   "e8e7",
+   "h7h8q"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1622
+ },
+ {
+  "fen": "R3bN2/2p2P2/3PqB1k/3p4/6r1/P2K2p1/1pPp4/Q7 w - - 0 1",
+  "solution": [
+   "a1h1",
+   "g4h4",
+   "h1h4"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1721
+ },
+ {
+  "fen": "5q2/6R1/2k2p2/P3B2N/2pP4/3Q2K1/4p1p1/n4r2 w - - 0 1",
+  "solution": [
+   "d3c4",
+   "f8c5",
+   "c4c5"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1901
+ },
+ {
+  "fen": "7q/1pb1p1Bk/2R3p1/R5pP/2n5/6P1/n1P3r1/BK3Q2 w - - 0 1",
+  "solution": [
+   "h5g6",
+   "h7g8",
+   "f1f7"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1847
+ },
+ {
+  "fen": "3k4/3P1P2/B2BR3/4b3/8/r1p2p2/7p/4K3 w - - 0 1",
+  "solution": [
+   "f7f8q",
+   "d8d7",
+   "f8c8"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1652
+ },
+ {
+  "fen": "3q1R2/1r2k2P/8/pQp5/p1bR3P/4bK2/1r4B1/B7 w - - 0 1",
+  "solution": [
+   "b5c5",
+   "e7e6",
+   "g2h3"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1753
+ },
+ {
+  "fen": "kb4Q1/5P1R/rBp3Pp/1P2R3/8/P5b1/q4pp1/2K3n1 w - - 0 1",
+  "solution": [
+   "g8b8",
+   "a8b8",
+   "f7f8q"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1761
+ },
+ {
+  "fen": "8/3p2P1/p5k1/Pp1p4/1p4P1/2BrP3/3R1K2/1n6 w - - 0 1",
+  "solution": [
+   "g7g8q",
+   "g6h6",
+   "g8g7"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1719
+ },
+ {
+  "fen": "1n5k/4pP2/Pp4p1/bp2nR2/4B2P/P3p2K/P7/8 w - - 0 1",
+  "solution": [
+   "f7f8q",
+   "h8h7",
+   "f5h5"
+  ],
+  "theme": "MateIn2",
+  "phase": "Middlegame",
+  "rating": 1772
+ },
+ {
+  "fen": "7k/1NN3pr/1Qp5/1n4np/3R1B2/2p2p2/Pq1P1K2/8 w - - 0 1",
+  "solution": [
+   "d4d8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1086
+ },
+ {
+  "fen": "1nNk4/3P1Q2/2R5/1p2p1b1/4p3/q2P1P1K/1p5p/8 w - - 0 1",
+  "solution": [
+   "f7e8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1168
+ },
+ {
+  "fen": "1k2B1n1/rB6/p7/5PP1/1b4r1/2Q5/2p1PP2/2K5 w - - 0 1",
+  "solution": [
+   "c3c8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1030
+ },
+ {
+  "fen": "k3B3/2R5/r3pP2/8/2n4P/P1pR1r2/4K2P/8 w - - 0 1",
+  "solution": [
+   "d3d8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1017
+ },
+ {
+  "fen": "1k4B1/5b2/1N1P1np1/3Q1p2/1q2r3/7B/3P3P/7K w - - 0 1",
+  "solution": [
+   "d5a8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1157
+ },
+ {
+  "fen": "5n2/6kn/R7/bPpQ4/1P6/4Pr2/B1p4K/1q2N3 w - - 0 1",
+  "solution": [
+   "d5g8"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 912
+ },
+ {
+  "fen": "4q3/B3P1p1/k4p2/p6p/2P5/1Pr1QNpb/1Pn4R/3r1RK1 w - - 0 1",
+  "solution": [
+   "e3b6"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 816
+ },
+ {
+  "fen": "1rk5/2nRP1p1/1p1P2q1/1p3P2/n3P2P/8/Q2K2R1/8 w - - 0 1",
+  "solution": [
+   "d7c7"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 1021
+ },
+ {
+  "fen": "8/k1B3B1/1pP5/3P4/3n1r1P/5ppp/1P6/1RK1R1q1 w - - 0 1",
+  "solution": [
+   "b1a1"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 970
+ },
+ {
+  "fen": "8/1PN4P/1q2n2k/P1p1ppp1/5N2/Q2Pnp2/8/7K w - - 0 1",
+  "solution": [
+   "h7h8q"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 1034
+ },
+ {
+  "fen": "N5nk/1PPb2p1/1r4P1/4N1P1/6pp/Pn2p3/4p1BK/1B6 w - - 0 1",
+  "solution": [
+   "e5f7"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 903
+ },
+ {
+  "fen": "8/1P4rp/4p2k/Bp2P3/p1b2PRr/3B1K2/1N1PnP2/8 w - - 0 1",
+  "solution": [
+   "g4h4"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 852
+ },
+ {
+  "fen": "5R2/1r1kpp2/5q1P/p1Q1pNB1/3n3P/2K1p1rP/6PP/8 w - - 0 1",
+  "solution": [
+   "c5c8"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 959
+ },
+ {
+  "fen": "2n5/1pP3Pr/2P1k3/1p1Nr3/3pP3/7p/2BK1Q1p/8 w - - 0 1",
+  "solution": [
+   "f2f6"
+  ],
+  "theme": "MateIn1",
+  "phase": "Middlegame",
+  "rating": 759
+ },
+ {
+  "fen": "B2k4/2p2bp1/8/P4B1r/3Pn3/3Pp3/N7/4K3 w - - 0 1",
+  "solution": [
+   "a8e4",
+   "h5g5",
+   "e1e2"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1174
+ },
+ {
+  "fen": "8/1N2q1k1/pp3bn1/1B3p1Q/1p1pP1PP/3r4/P3P2K/1R6 w - - 0 1",
+  "solution": [
+   "b5d3",
+   "e7c7",
+   "h2h1"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1013
+ },
+ {
+  "fen": "R6r/2k4p/4n3/b1Bp4/2PP1P2/KPp1p3/2P5/8 w - - 0 1",
+  "solution": [
+   "a8h8",
+   "e6c5",
+   "h8h7"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 1229
+ },
+ {
+  "fen": "3b4/3P4/1ppq1Pkp/R2Q4/8/5p2/N1rp1P1P/6K1 w - - 0 1",
+  "solution": [
+   "d5h5",
+   "g6f6",
+   "a5f5"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1808
+ },
+ {
+  "fen": "8/2r2p2/2kN3P/n2R1p1q/2BP2bQ/3K2P1/b1p3N1/8 w - - 0 1",
+  "solution": [
+   "d5c5",
+   "c6b6",
+   "h4d8"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1669
+ },
+ {
+  "fen": "8/2R5/8/k1K5/8/6p1/2P5/4r3 w - - 0 1",
+  "solution": [
+   "c7a7"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1875
+ },
+ {
+  "fen": "6R1/4Pk2/8/3p3r/6K1/2P5/1p5P/8 w - - 0 1",
+  "solution": [
+   "e7e8q",
+   "f7f6",
+   "g8g6"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1786
+ },
+ {
+  "fen": "8/2Pk4/8/2R1K3/6p1/6P1/1r6/8 w - - 0 1",
+  "solution": [
+   "c7c8q",
+   "d7e7",
+   "c5c7"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1928
+ },
+ {
+  "fen": "7k/6pr/2P3P1/8/6P1/5R2/3Kp3/8 w - - 0 1",
+  "solution": [
+   "f3f8"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1784
+ },
+ {
+  "fen": "k7/4rP2/1p2R3/8/4p3/5pPK/2P5/8 w - - 0 1",
+  "solution": [
+   "e6e7",
+   "f3f2",
+   "f7f8q"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1952
+ },
+ {
+  "fen": "8/6r1/3P4/R1p5/3P4/4K3/2p5/4k3 w - - 0 1",
+  "solution": [
+   "a5a1",
+   "c2c1q",
+   "a1c1"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1947
+ },
+ {
+  "fen": "8/1P2r3/8/5p2/8/K2P1P2/R2p4/6k1 w - - 0 1",
+  "solution": [
+   "b7b8q",
+   "e7e2",
+   "b8b1",
+   "g1f2",
+   "b1d1"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 2056
+ },
+ {
+  "fen": "8/2r3p1/8/4pK1k/3P4/4P3/8/2R5 w - - 0 1",
+  "solution": [
+   "c1h1"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1895
+ },
+ {
+  "fen": "8/8/8/2P4r/1P1pp3/3R4/8/k1K5 w - - 0 1",
+  "solution": [
+   "d3a3"
+  ],
+  "theme": "RookEndgame",
+  "phase": "Endgame",
+  "rating": 1706
+ },
+ {
+  "fen": "8/1kPK4/1P6/P7/1p3p2/3p1p2/8/8 w - - 0 1",
+  "solution": [
+   "c7c8q"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1790
+ },
+ {
+  "fen": "7k/8/4P2K/1P2p3/7p/8/8/8 w - - 0 1",
+  "solution": [
+   "e6e7",
+   "h4h3",
+   "e7e8q"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1733
+ },
+ {
+  "fen": "3k4/8/1P1P4/4K3/1p6/P6P/5pp1/8 w - - 0 1",
+  "solution": [
+   "b6b7",
+   "d8d7",
+   "b7b8q",
+   "d7c6",
+   "b8a8"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1950
+ },
+ {
+  "fen": "8/7P/1p4P1/2P5/6p1/3K4/4p2p/2k5 w - - 0 1",
+  "solution": [
+   "h7h8q",
+   "e2e1n",
+   "d3c3",
+   "c1d1",
+   "h8h6"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1799
+ },
+ {
+  "fen": "8/4P3/k3PK2/8/3p1PP1/8/p6p/8 w - - 0 1",
+  "solution": [
+   "e7e8q",
+   "h2h1q",
+   "e8a4",
+   "a6b6",
+   "a4a2"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1946
+ },
+ {
+  "fen": "7k/5P1p/4p1p1/1p6/6P1/8/P1KP4/8 w - - 0 1",
+  "solution": [
+   "f7f8q"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1662
+ },
+ {
+  "fen": "8/k5p1/8/8/4pp2/6P1/1P6/4K3 w - - 0 1",
+  "solution": [
+   "g3f4",
+   "a7b6",
+   "e1d2",
+   "b6c5",
+   "d2e3"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1926
+ },
+ {
+  "fen": "4K3/7P/8/6k1/8/4Pp2/P5p1/8 w - - 0 1",
+  "solution": [
+   "h7h8q",
+   "g5g6",
+   "h8g8",
+   "g6f6",
+   "g8f7"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1859
+ },
+ {
+  "fen": "1k6/8/1KP1Pp2/8/6p1/8/2P5/8 w - - 0 1",
+  "solution": [
+   "e6e7",
+   "g4g3",
+   "e7e8q"
+  ],
+  "theme": "PawnEndgame",
+  "phase": "Endgame",
+  "rating": 1754
+ },
+ {
+  "fen": "8/3P4/1B1bP2k/6R1/Pnp4p/1r5P/3ppK1B/8 w - - 0 1",
+  "solution": [
+   "f2e2",
+   "b4c6",
+   "g5d5"
+  ],
+  "theme": "HangingPiece",
+  "phase": "Middlegame",
+  "rating": 980
+ },
+ {
+  "fen": "2k5/R3p3/n3r2P/P5Pn/6p1/P3BR1p/K2p3p/8 w - - 0 1",
+  "solution": [
+   "f3f8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1115
+ },
+ {
+  "fen": "6nk/7p/ppp1Bp2/3n4/1P4R1/2BrNbP1/3P1P1K/8 w - - 0 1",
+  "solution": [
+   "g4g8"
+  ],
+  "theme": "BackRankMate",
+  "phase": "Middlegame",
+  "rating": 1118
+ },
+ {
+  "fen": "1k3K2/2qp4/5P2/8/1N6/8/1P6/8 w - - 0 1",
+  "solution": [
+   "b4a6",
+   "b8b7",
+   "a6c7"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1315
+ },
+ {
+  "fen": "k7/6p1/1p6/P2q4/N7/K4P2/8/8 w - - 0 1",
+  "solution": [
+   "a4b6",
+   "a8b7",
+   "b6d5"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1314
+ },
+ {
+  "fen": "8/1KP2N2/8/8/p1r2PP1/3k4/8/8 w - - 0 1",
+  "solution": [
+   "f7e5",
+   "d3e4",
+   "e5c4"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1323
+ },
+ {
+  "fen": "4N3/P7/5p2/7q/p1p3k1/8/8/2K5 w - - 0 1",
+  "solution": [
+   "e8f6",
+   "g4h4",
+   "f6h5"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1476
+ },
+ {
+  "fen": "8/8/1q5P/k7/8/4p3/1P1NK3/8 w - - 0 1",
+  "solution": [
+   "d2c4",
+   "a5a4",
+   "c4b6"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1277
+ },
+ {
+  "fen": "4k3/8/7p/5Np1/4q3/7K/6P1/8 w - - 0 1",
+  "solution": [
+   "f5d6",
+   "e8f8",
+   "d6e4"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1547
+ },
+ {
+  "fen": "8/2P5/4q3/5k2/1K2p3/4P3/2N5/8 w - - 0 1",
+  "solution": [
+   "c2d4",
+   "f5g4",
+   "d4e6"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1529
+ },
+ {
+  "fen": "8/3p4/1P1P4/3k2P1/6qp/8/3K2N1/8 w - - 0 1",
+  "solution": [
+   "g2e3",
+   "d5d6",
+   "e3g4"
+  ],
+  "theme": "Fork",
+  "phase": "Middlegame",
+  "rating": 1463
+ },
+ {
+  "fen": "k1N5/2P5/8/5P2/q7/3p4/1K5P/8 w - - 0 1",
+  "solution": [
+   "c8b6",
+   "a8b7",
+   "b6a4"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1487
+ },
+ {
+  "fen": "3q4/K2k4/2p5/8/1R6/P4P2/8/8 w - - 0 1",
+  "solution": [
+   "b4d4",
+   "d7c8",
+   "d4d8"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1589
+ },
+ {
+  "fen": "8/K7/6R1/2p5/P7/1P6/1q2k3/8 w - - 0 1",
+  "solution": [
+   "g6g2",
+   "e2d3",
+   "g2b2"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1680
+ },
+ {
+  "fen": "8/R7/3Kp1P1/8/3p4/8/5p2/2k2r2 w - - 0 1",
+  "solution": [
+   "a7a1",
+   "c1d2",
+   "a1f1"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1581
+ },
+ {
+  "fen": "4R3/5P2/8/8/3p2k1/3KP3/8/6q1 w - - 0 1",
+  "solution": [
+   "e8g8",
+   "g4h3",
+   "g8g1"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1477
+ },
+ {
+  "fen": "7K/6R1/1p6/2p3P1/6P1/8/3kP3/3q4 w - - 0 1",
+  "solution": [
+   "g7d7",
+   "d2e2",
+   "d7d1"
+  ],
+  "theme": "Skewer",
+  "phase": "Middlegame",
+  "rating": 1520
+ },
+ {
+  "fen": "8/q6P/1k6/1p6/4P3/6P1/1K6/4B3 w - - 0 1",
+  "solution": [
+   "e1f2",
+   "b6b7",
+   "f2a7"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1464
+ },
+ {
+  "fen": "8/P3p3/7K/p7/1B6/1P4p1/1P3k2/6q1 w - - 0 1",
+  "solution": [
+   "b4c5",
+   "f2f1",
+   "c5g1"
+  ],
+  "theme": "Skewer",
+  "phase": "Middlegame",
+  "rating": 1499
+ },
+ {
+  "fen": "8/2Pp2p1/8/8/5R2/7K/1qk5/8 w - - 0 1",
+  "solution": [
+   "f4f2",
+   "c2b1",
+   "f2b2"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1480
+ },
+ {
+  "fen": "8/6B1/1p6/2k5/P1p5/r6P/2K5/8 w - - 0 1",
+  "solution": [
+   "g7f8",
+   "c5d5",
+   "f8a3"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1589
+ },
+ {
+  "fen": "2k5/3r4/1pP3P1/8/8/8/8/5B1K w - - 0 1",
+  "solution": [
+   "f1h3",
+   "c8c7",
+   "c6d7"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1565
+ },
+ {
+  "fen": "8/kPp5/8/2r5/4PB2/5P2/8/5K2 w - - 0 1",
+  "solution": [
+   "f4e3",
+   "a7b7",
+   "e3c5"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1575
+ },
+ {
+  "fen": "8/1k6/2rP4/2p5/1PP5/8/8/KB6 w - - 0 1",
+  "solution": [
+   "b1e4",
+   "b7b6",
+   "e4c6"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1441
+ },
+ {
+  "fen": "8/8/1p1kP3/5Pp1/2P2r2/5p2/8/5KB1 w - - 0 1",
+  "solution": [
+   "g1h2",
+   "f3f2",
+   "h2f4"
+  ],
+  "theme": "Pin",
+  "phase": "Middlegame",
+  "rating": 1365
+ },
+ {
+  "fen": "8/Pp6/5k2/3P2r1/P1p2p2/P5B1/8/1K6 w - - 0 1",
+  "solution": [
+   "g3h4",
+   "f6g6",
+   "h4g5"
+  ],
+  "theme": "Pin",
+  "phase": "Middlegame",
+  "rating": 1447
+ },
+ {
+  "fen": "7k/8/5r2/1P1P2p1/4P3/6B1/K7/8 w - - 0 1",
+  "solution": [
+   "g3e5",
+   "h8g7",
+   "b5b6"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1547
+ },
+ {
+  "fen": "8/8/1P3k2/6rP/4p3/8/K2P4/4B3 w - - 0 1",
+  "solution": [
+   "e1h4",
+   "f6e6",
+   "h4g5"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1500
+ },
+ {
+  "fen": "8/6p1/4pk2/3P2r1/4P1P1/8/3P4/K3B3 w - - 0 1",
+  "solution": [
+   "e1h4",
+   "f6e5",
+   "h4g5"
+  ],
+  "theme": "Pin",
+  "phase": "Middlegame",
+  "rating": 1482
+ },
+ {
+  "fen": "6k1/5r2/1Pp5/2P2B1P/8/8/4K3/8 w - - 0 1",
+  "solution": [
+   "f5e6",
+   "g8h7",
+   "e6f7"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1446
+ },
+ {
+  "fen": "8/k4p2/6Pq/1p6/N2p1P2/4P3/RK6/8 w - - 0 1",
+  "solution": [
+   "a4c5",
+   "a7b6",
+   "g6f7"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1808
+ },
+ {
+  "fen": "8/pPpq1k2/8/2P5/4p3/5N2/4KR2/8 w - - 0 1",
+  "solution": [
+   "f3e5",
+   "f7e7",
+   "e5d7"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1629
+ },
+ {
+  "fen": "8/4ppq1/1P6/3k4/3N4/5p2/P2R3K/8 w - - 0 1",
+  "solution": [
+   "d4f5",
+   "d5c5",
+   "d2c2"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1697
+ },
+ {
+  "fen": "8/2p1p3/k6q/8/8/B4p2/R6P/3K4 w - - 0 1",
+  "solution": [
+   "a3c1",
+   "a6b5",
+   "c1h6"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1565
+ },
+ {
+  "fen": "8/8/1k2qP2/1N6/P7/8/5K1p/1R6 w - - 0 1",
+  "solution": [
+   "b5d4",
+   "b6c5",
+   "d4e6"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Endgame",
+  "rating": 1575
+ },
+ {
+  "fen": "8/4q3/8/5k2/4pN2/3P2P1/7p/5R1K w - - 0 1",
+  "solution": [
+   "f4d5",
+   "f5e6",
+   "d5e7"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1700
+ },
+ {
+  "fen": "1k1q4/8/5p2/2P5/1N6/8/3p1K2/1R6 w - - 0 1",
+  "solution": [
+   "b4c6",
+   "b8c7",
+   "c6d8"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Endgame",
+  "rating": 1786
+ },
+ {
+  "fen": "8/2Pk3q/8/3N4/8/1P3p2/3R4/5K2 w - - 0 1",
+  "solution": [
+   "d5f6",
+   "d7c7",
+   "f6h7"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Endgame",
+  "rating": 1558
+ },
+ {
+  "fen": "7k/1p6/5q2/1P5N/4p3/8/7R/3K4 w - - 0 1",
+  "solution": [
+   "h5f6",
+   "h8g7",
+   "f6e4"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Endgame",
+  "rating": 1514
+ },
+ {
+  "fen": "8/3P1P2/5Np1/4q3/8/8/K6k/8 w - - 0 1",
+  "solution": [
+   "f6g4",
+   "h2h1",
+   "g4e5"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1524
+ },
+ {
+  "fen": "r7/8/k4P2/1N1p4/3p4/1P6/1K3P2/8 w - - 0 1",
+  "solution": [
+   "b5c7",
+   "a6a5",
+   "c7a8"
+  ],
+  "theme": "Fork",
+  "phase": "Middlegame",
+  "rating": 1429
+ },
+ {
+  "fen": "8/Pp4P1/p1q5/4K3/8/1k6/4N3/8 w - - 0 1",
+  "solution": [
+   "e2d4",
+   "b3b2",
+   "d4c6"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1471
+ },
+ {
+  "fen": "8/6k1/5N2/8/1pP2rp1/8/P1P2p2/5K2 w - - 0 1",
+  "solution": [
+   "f6h5",
+   "g7f7",
+   "h5f4"
+  ],
+  "theme": "Fork",
+  "phase": "Middlegame",
+  "rating": 1335
+ },
+ {
+  "fen": "5K2/2p5/8/6k1/P2q1N2/P6P/8/8 w - - 0 1",
+  "solution": [
+   "f4e6",
+   "g5f6",
+   "e6d4"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1346
+ },
+ {
+  "fen": "K7/1P6/3Pp3/2N1p3/8/2k5/1q5P/8 w - - 0 1",
+  "solution": [
+   "c5a4",
+   "c3c2",
+   "a4b2"
+  ],
+  "theme": "Fork",
+  "phase": "Middlegame",
+  "rating": 1277
+ },
+ {
+  "fen": "8/3K1p2/8/7q/4NP2/8/1P6/7k w - - 0 1",
+  "solution": [
+   "e4g3",
+   "h1g2",
+   "g3h5"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1465
+ },
+ {
+  "fen": "5N2/5P2/p4k2/6q1/8/2P5/K6P/8 w - - 0 1",
+  "solution": [
+   "f8h7",
+   "f6f7",
+   "h7g5"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1422
+ },
+ {
+  "fen": "5r2/7p/5N2/6k1/8/1P1P2P1/1K6/8 w - - 0 1",
+  "solution": [
+   "f6h7",
+   "g5f5",
+   "h7f8"
+  ],
+  "theme": "Fork",
+  "phase": "Endgame",
+  "rating": 1512
+ },
+ {
+  "fen": "3r1k2/1P1p3R/4p3/1p6/7K/4P3/8/8 w - - 0 1",
+  "solution": [
+   "h7h8",
+   "f8e7",
+   "h8d8"
+  ],
+  "theme": "Skewer",
+  "phase": "Middlegame",
+  "rating": 1442
+ },
+ {
+  "fen": "1R6/2P1P3/8/p2kp1K1/2pq4/1P6/8/8 w - - 0 1",
+  "solution": [
+   "b8d8",
+   "d5e4",
+   "d8d4"
+  ],
+  "theme": "Skewer",
+  "phase": "Middlegame",
+  "rating": 1568
+ },
+ {
+  "fen": "2R5/2P5/8/1p2k1p1/4q3/7K/8/8 w - - 0 1",
+  "solution": [
+   "c8e8",
+   "e5d6",
+   "e8e4"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1592
+ },
+ {
+  "fen": "5B2/1p6/5pP1/8/5k2/3P4/3q4/5K2 w - - 0 1",
+  "solution": [
+   "f8h6",
+   "f4f5",
+   "h6d2"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1425
+ },
+ {
+  "fen": "8/1K6/2p5/2B5/8/6k1/3P3q/8 w - - 0 1",
+  "solution": [
+   "c5d6",
+   "g3g2",
+   "d6h2"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1439
+ },
+ {
+  "fen": "8/6K1/6P1/3Pp3/6r1/1B3k2/7P/8 w - - 0 1",
+  "solution": [
+   "b3d1",
+   "f3e4",
+   "d1g4"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1524
+ },
+ {
+  "fen": "8/8/3Pp3/7r/p5k1/8/K7/5B2 w - - 0 1",
+  "solution": [
+   "f1e2",
+   "g4g5",
+   "e2h5"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1617
+ },
+ {
+  "fen": "qk6/8/4p1P1/8/8/2p5/8/3R2K1 w - - 0 1",
+  "solution": [
+   "d1d8",
+   "b8a7",
+   "d8a8"
+  ],
+  "theme": "Skewer",
+  "phase": "Endgame",
+  "rating": 1433
+ },
+ {
+  "fen": "8/5r2/8/2Pk1P2/3P3p/8/p2K4/1B6 w - - 0 1",
+  "solution": [
+   "b1a2",
+   "d5d4",
+   "a2f7"
+  ],
+  "theme": "Skewer",
+  "phase": "Middlegame",
+  "rating": 1674
+ },
+ {
+  "fen": "8/3P1kp1/p3n3/8/2P1B3/8/K2PP3/8 w - - 0 1",
+  "solution": [
+   "e4d5",
+   "f7e7",
+   "d5e6"
+  ],
+  "theme": "Pin",
+  "phase": "Middlegame",
+  "rating": 1407
+ },
+ {
+  "fen": "6k1/8/4r3/8/6P1/3pP3/8/3BK3 w - - 0 1",
+  "solution": [
+   "d1b3",
+   "d3d2",
+   "e1d2"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1564
+ },
+ {
+  "fen": "8/P7/5kp1/p7/4Pq2/8/8/4K1R1 w - - 0 1",
+  "solution": [
+   "g1f1",
+   "f4f1",
+   "e1f1"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1406
+ },
+ {
+  "fen": "8/1Bp2k2/4q3/4P3/P1P5/8/1P5K/8 w - - 0 1",
+  "solution": [
+   "b7d5",
+   "e6d5",
+   "c4d5"
+  ],
+  "theme": "Pin",
+  "phase": "Middlegame",
+  "rating": 1396
+ },
+ {
+  "fen": "8/7p/3k3P/2rP3p/2P5/8/2PB4/3K4 w - - 0 1",
+  "solution": [
+   "d2b4",
+   "h5h4",
+   "d1e2"
+  ],
+  "theme": "Pin",
+  "phase": "Middlegame",
+  "rating": 1548
+ },
+ {
+  "fen": "8/4p2p/4Pk1p/5r1P/2P5/P7/7R/4K3 w - - 0 1",
+  "solution": [
+   "h2f2",
+   "f5f2",
+   "e1f2"
+  ],
+  "theme": "Pin",
+  "phase": "Middlegame",
+  "rating": 1418
+ },
+ {
+  "fen": "8/2k5/2Pr4/1P6/2p5/8/8/5KB1 w - - 0 1",
+  "solution": [
+   "g1h2",
+   "c4c3",
+   "h2d6"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1485
+ },
+ {
+  "fen": "8/8/P3k3/8/pPr5/8/8/1B3K2 w - - 0 1",
+  "solution": [
+   "b1a2",
+   "e6d5",
+   "a2c4"
+  ],
+  "theme": "Pin",
+  "phase": "Endgame",
+  "rating": 1414
+ },
+ {
+  "fen": "8/2p1kP2/p7/1p3PrP/8/6B1/5P2/3K4 w - - 0 1",
+  "solution": [
+   "g3h4",
+   "e7f7",
+   "h4g5"
+  ],
+  "theme": "Pin",
+  "phase": "Middlegame",
+  "rating": 1385
+ },
+ {
+  "fen": "8/7q/2k5/8/2B5/7p/2R1PK2/8 w - - 0 1",
+  "solution": [
+   "c4d3",
+   "c6d5",
+   "d3h7"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Endgame",
+  "rating": 1671
+ },
+ {
+  "fen": "3k4/p7/5P2/8/4q3/4P3/1K1NP3/3R4 w - - 0 1",
+  "solution": [
+   "d2e4",
+   "d8e8",
+   "e4g5"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1541
+ },
+ {
+  "fen": "8/3p4/1q5k/P2P4/7B/4p3/2K4R/8 w - - 0 1",
+  "solution": [
+   "h4e1",
+   "h6g7",
+   "a5b6"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1719
+ },
+ {
+  "fen": "8/k1p1P3/7q/8/8/B7/R2p4/1K6 w - - 0 1",
+  "solution": [
+   "a3c5",
+   "a7b7",
+   "a2a7"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Endgame",
+  "rating": 1741
+ },
+ {
+  "fen": "8/1p2k3/4B3/8/q2p2P1/8/4RK2/8 w - - 0 1",
+  "solution": [
+   "e6b3",
+   "e7d6",
+   "b3a4"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Endgame",
+  "rating": 1616
+ },
+ {
+  "fen": "2q5/8/2P5/1k6/6p1/1B1p1P2/1R6/4K3 w - - 0 1",
+  "solution": [
+   "b3e6",
+   "b5c6",
+   "e6c8"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1788
+ },
+ {
+  "fen": "7k/p4p2/4PP2/2p5/3q3B/2P5/8/K6R w - - 0 1",
+  "solution": [
+   "h4f2",
+   "h8g8",
+   "h1g1"
+  ],
+  "theme": "DiscoveredAttack",
+  "phase": "Middlegame",
+  "rating": 1755
+ }
+]

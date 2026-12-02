@@ -1,0 +1,23 @@
+name: coachess_core
+description: Zajednički kod Coachess desktop i mobilne aplikacije (API klijent, modeli, šahovska pravila, widgeti).
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  http_parser: ^4.1.2
+  intl: ^0.20.2
+  provider: ^6.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

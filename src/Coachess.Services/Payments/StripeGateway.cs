@@ -1,0 +1,151 @@
+using Coachess.Model.Exceptions;
+using Coachess.Services.Infrastructure;
+using Microsoft.Extensions.Logging;
+using Stripe;
+
+namespace Coachess.Services.Payments;
+
+public record StripeIntent(string Id, string Status, string ClientSecret, long AmountReceived, string Currency);
+
+public record StripeRefundResult(string Id, string Status);
+
+public record StripeWebhookEvent(string Type, string? PaymentIntentId);
+
+public interface IStripeGateway
+{
+    Task<StripeIntent> CreatePaymentIntentAsync(long amountCents, string description, IDictionary<string, string> metadata, string idempotencyKey);
+    Task<StripeIntent> CreateConfirmedSandboxPaymentAsync(long amountCents, string description, string idempotencyKey);
+    Task<StripeIntent> GetPaymentIntentAsync(string paymentIntentId);
+    Task CancelPaymentIntentAsync(string paymentIntentId);
+    Task<StripeRefundResult> RefundAsync(string paymentIntentId, long amountCents, string idempotencyKey);
+    StripeWebhookEvent ParseWebhook(string json, string signatureHeader);
+}
+
+public sealed class StripeGateway : IStripeGateway
+{
+    public const string HttpClientName = "Stripe";
+
+    private readonly StripeClient _client;
+    private readonly CoachessSettings _settings;
+    private readonly ILogger<StripeGateway> _logger;
+
+    public StripeGateway(IHttpClientFactory httpClientFactory, CoachessSettings settings, ILogger<StripeGateway> logger)
+    {
+        _settings = settings;
+        _logger = logger;
+        _client = new StripeClient(settings.StripeSecretKey, httpClient: new SystemNetHttpClient(httpClientFactory.CreateClient(HttpClientName)));
+    }
+
+    public async Task<StripeIntent> CreatePaymentIntentAsync(long amountCents, string description, IDictionary<string, string> metadata, string idempotencyKey)
+    {
+        try
+        {
+            var service = new PaymentIntentService(_client);
+            var intent = await service.CreateAsync(new PaymentIntentCreateOptions
+            {
+                Amount = amountCents,
+                Currency = _settings.Currency,
+                Description = description,
+                Metadata = new Dictionary<string, string>(metadata),
+                AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions { Enabled = true }
+            }, new RequestOptions { IdempotencyKey = idempotencyKey });
+            return Map(intent);
+        }
+        catch (StripeException ex)
+        {
+            _logger.LogError(ex, "Stripe PaymentIntent creation failed");
+            throw new PaymentProviderException("Platni servis trenutno nije dostupan. Pokušajte ponovo za nekoliko minuta.");
+        }
+    }
+
+    public async Task<StripeIntent> CreateConfirmedSandboxPaymentAsync(long amountCents, string description, string idempotencyKey)
+    {
+        if (!_settings.StripeSecretKey.StartsWith("sk_test_", StringComparison.Ordinal))
+        {
+            throw new BusinessException("Seed uplate se kreiraju isključivo u Stripe sandbox (test) okruženju.");
+        }
+
+        var intent = await new PaymentIntentService(_client).CreateAsync(new PaymentIntentCreateOptions
+        {
+            Amount = amountCents,
+            Currency = _settings.Currency,
+            Description = description,
+            PaymentMethod = "pm_card_visa",
+            Confirm = true,
+            AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions { Enabled = true, AllowRedirects = "never" }
+        }, new RequestOptions { IdempotencyKey = idempotencyKey });
+        return Map(intent);
+    }
+
+    public async Task<StripeIntent> GetPaymentIntentAsync(string paymentIntentId)
+    {
+        try
+        {
+            var intent = await new PaymentIntentService(_client).GetAsync(paymentIntentId);
+            return Map(intent);
+        }
+        catch (StripeException ex)
+        {
+            _logger.LogError(ex, "Stripe PaymentIntent {Id} retrieval failed", paymentIntentId);
+            throw new PaymentProviderException("Status plaćanja trenutno nije moguće provjeriti.");
+        }
+    }
+
+    public async Task CancelPaymentIntentAsync(string paymentIntentId)
+    {
+        try
+        {
+            var service = new PaymentIntentService(_client);
+            var intent = await service.GetAsync(paymentIntentId);
+            if (intent.Status is "requires_payment_method" or "requires_confirmation" or "requires_action")
+            {
+                await service.CancelAsync(paymentIntentId);
+            }
+        }
+        catch (StripeException ex)
+        {
+            _logger.LogWarning(ex, "Stripe PaymentIntent {Id} could not be cancelled", paymentIntentId);
+        }
+    }
+
+    public async Task<StripeRefundResult> RefundAsync(string paymentIntentId, long amountCents, string idempotencyKey)
+    {
+        try
+        {
+            var refund = await new RefundService(_client).CreateAsync(new RefundCreateOptions
+            {
+                PaymentIntent = paymentIntentId,
+                Amount = amountCents
+            }, new RequestOptions { IdempotencyKey = idempotencyKey });
+            return new StripeRefundResult(refund.Id, refund.Status);
+        }
+        catch (StripeException ex)
+        {
+            _logger.LogError(ex, "Stripe refund for {Id} failed", paymentIntentId);
+            throw new PaymentProviderException("Refundacija nije uspjela kod platnog servisa: " + ex.StripeError?.Message);
+        }
+    }
+
+    public StripeWebhookEvent ParseWebhook(string json, string signatureHeader)
+    {
+        if (string.IsNullOrEmpty(_settings.StripeWebhookSecret))
+        {
+            throw new BusinessException("Stripe webhook nije konfigurisan.");
+        }
+
+        try
+        {
+            var stripeEvent = EventUtility.ConstructEvent(json, signatureHeader, _settings.StripeWebhookSecret, throwOnApiVersionMismatch: false);
+            var intentId = (stripeEvent.Data.Object as PaymentIntent)?.Id;
+            return new StripeWebhookEvent(stripeEvent.Type, intentId);
+        }
+        catch (StripeException ex)
+        {
+            _logger.LogWarning(ex, "Invalid Stripe webhook signature");
+            throw new UnauthorizedAppException("Neispravan potpis webhook poruke.");
+        }
+    }
+
+    private static StripeIntent Map(PaymentIntent intent) =>
+        new(intent.Id, intent.Status, intent.ClientSecret, intent.AmountReceived, intent.Currency);
+}

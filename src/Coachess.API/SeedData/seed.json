@@ -1,0 +1,1695 @@
+{
+ "countries": [
+  {
+   "name": "Bosna i Hercegovina",
+   "code": "BA"
+  },
+  {
+   "name": "Hrvatska",
+   "code": "HR"
+  },
+  {
+   "name": "Srbija",
+   "code": "RS"
+  },
+  {
+   "name": "Crna Gora",
+   "code": "ME"
+  },
+  {
+   "name": "Slovenija",
+   "code": "SI"
+  },
+  {
+   "name": "Sjeverna Makedonija",
+   "code": "MK"
+  },
+  {
+   "name": "Njemačka",
+   "code": "DE"
+  },
+  {
+   "name": "Austrija",
+   "code": "AT"
+  },
+  {
+   "name": "Švicarska",
+   "code": "CH"
+  },
+  {
+   "name": "Norveška",
+   "code": "NO"
+  },
+  {
+   "name": "Indija",
+   "code": "IN"
+  },
+  {
+   "name": "Sjedinjene Američke Države",
+   "code": "US"
+  }
+ ],
+ "fideTitles": [
+  {
+   "name": "Grandmaster",
+   "code": "GM"
+  },
+  {
+   "name": "International Master",
+   "code": "IM"
+  },
+  {
+   "name": "FIDE Master",
+   "code": "FM"
+  },
+  {
+   "name": "Candidate Master",
+   "code": "CM"
+  },
+  {
+   "name": "Woman Grandmaster",
+   "code": "WGM"
+  },
+  {
+   "name": "Woman International Master",
+   "code": "WIM"
+  },
+  {
+   "name": "Woman FIDE Master",
+   "code": "WFM"
+  },
+  {
+   "name": "National Master",
+   "code": "NM"
+  }
+ ],
+ "specializations": [
+  "Otvaranja",
+  "Srednja igra",
+  "Završnice",
+  "Taktika",
+  "Poziciona igra"
+ ],
+ "themes": [
+  {
+   "code": "MateIn1",
+   "name": "Mat u 1",
+   "description": "Pronađi potez koji odmah matira."
+  },
+  {
+   "code": "MateIn2",
+   "name": "Mat u 2",
+   "description": "Forsirani mat u dva poteza."
+  },
+  {
+   "code": "BackRankMate",
+   "name": "Mat na zadnjem redu",
+   "description": "Kralj zarobljen vlastitim pješacima na osnovnom redu."
+  },
+  {
+   "code": "Fork",
+   "name": "Viljuška",
+   "description": "Jedna figura istovremeno napada dvije ili više protivničkih figura."
+  },
+  {
+   "code": "Pin",
+   "name": "Vezivanje",
+   "description": "Figura ne smije da se pomjeri jer bi otkrila vrijedniju figuru iza sebe."
+  },
+  {
+   "code": "Skewer",
+   "name": "Ražanj",
+   "description": "Napad na vrijedniju figuru koja se mora skloniti i otkriti figuru iza sebe."
+  },
+  {
+   "code": "DiscoveredAttack",
+   "name": "Otkriveni napad",
+   "description": "Pomjeranjem jedne figure otkriva se napad druge."
+  },
+  {
+   "code": "HangingPiece",
+   "name": "Nebranjena figura",
+   "description": "Uzimanje figure koju protivnik nije zaštitio."
+  },
+  {
+   "code": "RookEndgame",
+   "name": "Topovska završnica",
+   "description": "Tehnika i taktika u završnicama sa topovima."
+  },
+  {
+   "code": "PawnEndgame",
+   "name": "Pješačka završnica",
+   "description": "Opozicija, pravilo kvadrata i proboji pješaka."
+  }
+ ],
+ "categories": [
+  "Otvaranja",
+  "Srednja igra",
+  "Završnice",
+  "Taktika"
+ ],
+ "formats": [
+  {
+   "name": "Švicarski sistem",
+   "description": "Igrači sličnog broja bodova se uparuju svako kolo."
+  },
+  {
+   "name": "Round Robin",
+   "description": "Svaki igrač igra protiv svakog."
+  },
+  {
+   "name": "Arena",
+   "description": "Neprekidno uparivanje u zadanom vremenu."
+  },
+  {
+   "name": "Knockout",
+   "description": "Eliminacioni sistem – poraženi ispadaju."
+  }
+ ],
+ "documentTypes": [
+  {
+   "name": "FIDE certifikat o tituli",
+   "code": "FIDE"
+  },
+  {
+   "name": "Lični dokument",
+   "code": "ID"
+  },
+  {
+   "name": "Trenerska licenca",
+   "code": "LIC"
+  }
+ ],
+ "timeControls": [
+  {
+   "name": "Bullet 1+0",
+   "category": 1,
+   "baseMinutes": 1,
+   "increment": 0
+  },
+  {
+   "name": "Bullet 2+1",
+   "category": 1,
+   "baseMinutes": 2,
+   "increment": 1
+  },
+  {
+   "name": "Blitz 3+0",
+   "category": 2,
+   "baseMinutes": 3,
+   "increment": 0
+  },
+  {
+   "name": "Blitz 3+2",
+   "category": 2,
+   "baseMinutes": 3,
+   "increment": 2
+  },
+  {
+   "name": "Blitz 5+0",
+   "category": 2,
+   "baseMinutes": 5,
+   "increment": 0
+  },
+  {
+   "name": "Rapid 10+0",
+   "category": 3,
+   "baseMinutes": 10,
+   "increment": 0
+  },
+  {
+   "name": "Rapid 15+10",
+   "category": 3,
+   "baseMinutes": 15,
+   "increment": 10
+  },
+  {
+   "name": "Classical 30+0",
+   "category": 4,
+   "baseMinutes": 30,
+   "increment": 0
+  },
+  {
+   "name": "Classical 90+30",
+   "category": 4,
+   "baseMinutes": 90,
+   "increment": 30
+  }
+ ],
+ "plans": [
+  {
+   "name": "Premium mjesečni",
+   "interval": 1,
+   "priceCents": 999,
+   "description": "Neograničene zagonetke, sve video lekcije i premium turniri – naplata svakog mjeseca."
+  },
+  {
+   "name": "Premium godišnji",
+   "interval": 2,
+   "priceCents": 7999,
+   "description": "Sve Premium pogodnosti uz uštedu od 33% – jednokratna godišnja naplata."
+  }
+ ],
+ "users": [
+  {
+   "username": "desktop",
+   "first": "Admir",
+   "last": "Administrator",
+   "email": "desktop@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Admin"
+   ],
+   "rating": 1500,
+   "skill": 1500,
+   "avatar": "avatar-desktop.png"
+  },
+  {
+   "username": "mobile",
+   "first": "Kadir",
+   "last": "Igrač",
+   "email": "mobile@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1480,
+   "skill": 1450,
+   "weakTheme": "RookEndgame",
+   "weakPhase": "Endgame",
+   "avatar": "avatar-mobile.png"
+  },
+  {
+   "username": "coach",
+   "first": "Ivan",
+   "last": "Sokolov",
+   "email": "coach@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player",
+    "Coach"
+   ],
+   "rating": 2480,
+   "skill": 2300,
+   "coach": {
+    "title": "GM",
+    "fideId": "14400011",
+    "fideRating": 2580,
+    "years": 18,
+    "specialization": "Završnice",
+    "price": 4500,
+    "status": "Approved",
+    "bio": "Velemajstor sa preko 18 godina trenerskog iskustva. Specijaliziran za završnice i pripremu otvaranja za takmičare do 2200.",
+    "methodology": "Svaki trening počinje analizom vaših partija, nakon čega gradimo plan rada kroz tematske pozicije i domaće zadatke.",
+    "competitive": "Višestruki prvak BiH, olimpijski reprezentativac, pobjednik međunarodnih open turnira.",
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-coach-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-coach-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-coach.png"
+  },
+  {
+   "username": "elena.kovac",
+   "first": "Elena",
+   "last": "Kovač",
+   "email": "elena.0@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player",
+    "Coach"
+   ],
+   "rating": 2330,
+   "skill": 2240,
+   "coach": {
+    "title": "IM",
+    "fideId": "24611022",
+    "fideRating": 2390,
+    "years": 9,
+    "specialization": "Otvaranja",
+    "price": 3500,
+    "status": "Approved",
+    "bio": "Internacionalni majstor koji pomaže igračima da izgrade solidan repertoar otvaranja. Radim individualno i u manjim grupama, uz jasan plan napretka.",
+    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
+    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "rejection": null,
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-elena.kovac-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-elena.kovac-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-elena.kovac.png"
+  },
+  {
+   "username": "mehmed.sabanovic",
+   "first": "Mehmed",
+   "last": "Šabanović",
+   "email": "mehmed.1@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player",
+    "Coach"
+   ],
+   "rating": 2250,
+   "skill": 2160,
+   "coach": {
+    "title": "FM",
+    "fideId": "14402020",
+    "fideRating": 2310,
+    "years": 12,
+    "specialization": "Taktika",
+    "price": 2500,
+    "status": "Approved",
+    "bio": "FIDE majstor fokusiran na taktičku oštrinu i računanje varijanti. Radim individualno i u manjim grupama, uz jasan plan napretka.",
+    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
+    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "rejection": null,
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-mehmed.sabanovic-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-mehmed.sabanovic-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-mehmed.sabanovic.png"
+  },
+  {
+   "username": "ana.petrovic",
+   "first": "Ana",
+   "last": "Petrović",
+   "email": "ana.2@coachess.ba",
+   "country": "RS",
+   "roles": [
+    "Player",
+    "Coach"
+   ],
+   "rating": 2280,
+   "skill": 2190,
+   "coach": {
+    "title": "WGM",
+    "fideId": "945021",
+    "fideRating": 2340,
+    "years": 7,
+    "specialization": "Poziciona igra",
+    "price": 3000,
+    "status": "Approved",
+    "bio": "Ženski velemajstor – strateško planiranje i razumijevanje pješačkih struktura. Radim individualno i u manjim grupama, uz jasan plan napretka.",
+    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
+    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "rejection": null,
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-ana.petrovic-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-ana.petrovic-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-ana.petrovic.png"
+  },
+  {
+   "username": "jonas.berg",
+   "first": "Jonas",
+   "last": "Berg",
+   "email": "jonas.3@coachess.ba",
+   "country": "NO",
+   "roles": [
+    "Player",
+    "Coach"
+   ],
+   "rating": 2490,
+   "skill": 2400,
+   "coach": {
+    "title": "GM",
+    "fideId": "1504070",
+    "fideRating": 2550,
+    "years": 15,
+    "specialization": "Srednja igra",
+    "price": 6000,
+    "status": "Approved",
+    "bio": "Velemajstor iz Norveške, radi sa juniorima i odraslima na dinamičkoj srednjoj igri. Radim individualno i u manjim grupama, uz jasan plan napretka.",
+    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
+    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "rejection": null,
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-jonas.berg-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-jonas.berg-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-jonas.berg.png"
+  },
+  {
+   "username": "rahul.mehta",
+   "first": "Rahul",
+   "last": "Mehta",
+   "email": "rahul.4@coachess.ba",
+   "country": "IN",
+   "roles": [
+    "Player",
+    "Coach"
+   ],
+   "rating": 2360,
+   "skill": 2270,
+   "coach": {
+    "title": "IM",
+    "fideId": "5003001",
+    "fideRating": 2420,
+    "years": 6,
+    "specialization": "Taktika",
+    "price": 2000,
+    "status": "Approved",
+    "bio": "Brzi i dinamični treninzi taktike za blitz i rapid igrače. Radim individualno i u manjim grupama, uz jasan plan napretka.",
+    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
+    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "rejection": null,
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-rahul.mehta-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-rahul.mehta-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-rahul.mehta.png"
+  },
+  {
+   "username": "selma.hadziabdic",
+   "first": "Selma",
+   "last": "Hadžiabdić",
+   "email": "selma.5@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 2150,
+   "skill": 2060,
+   "coach": {
+    "title": "WIM",
+    "fideId": "14405050",
+    "fideRating": 2210,
+    "years": 5,
+    "specialization": "Završnice",
+    "price": 2200,
+    "status": "Pending",
+    "bio": "Trenerica sa iskustvom u šahovskim školama, fokus na završnice. Radim individualno i u manjim grupama, uz jasan plan napretka.",
+    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
+    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "rejection": null,
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-selma.hadziabdic-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-selma.hadziabdic-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-selma.hadziabdic.png"
+  },
+  {
+   "username": "marko.vidovic",
+   "first": "Marko",
+   "last": "Vidović",
+   "email": "marko.6@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 2230,
+   "skill": 2140,
+   "coach": {
+    "title": "FM",
+    "fideId": "907070",
+    "fideRating": 2290,
+    "years": 4,
+    "specialization": "Otvaranja",
+    "price": 2400,
+    "status": "Pending",
+    "bio": "Mladi FIDE majstor specijaliziran za sicilijansku odbranu. Radim individualno i u manjim grupama, uz jasan plan napretka.",
+    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
+    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "rejection": null,
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-marko.vidovic-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-marko.vidovic-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-marko.vidovic.png"
+  },
+  {
+   "username": "damir.loncar",
+   "first": "Damir",
+   "last": "Lončar",
+   "email": "damir.7@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player"
+   ],
+   "rating": 2090,
+   "skill": 2000,
+   "coach": {
+    "title": "CM",
+    "fideId": "1402030",
+    "fideRating": 2150,
+    "years": 3,
+    "specialization": "Taktika",
+    "price": 1500,
+    "status": "Rejected",
+    "bio": "Kandidat majstor sa iskustvom u online podučavanju. Radim individualno i u manjim grupama, uz jasan plan napretka.",
+    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
+    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "rejection": "Dostavljeni FIDE certifikat nije čitljiv. Molimo pošaljite jasniju kopiju dokumenta.",
+    "documents": [
+     {
+      "type": "FIDE",
+      "file": "doc-damir.loncar-fide.pdf"
+     },
+     {
+      "type": "ID",
+      "file": "doc-damir.loncar-id.pdf"
+     }
+    ]
+   },
+   "avatar": "avatar-damir.loncar.png"
+  },
+  {
+   "username": "ahodzic10",
+   "first": "Amar",
+   "last": "Hodžić",
+   "email": "igrac1@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1288,
+   "skill": 1321,
+   "premium": true,
+   "avatar": "avatar-ahodzic10.png"
+  },
+  {
+   "username": "lbegic11",
+   "first": "Lejla",
+   "last": "Begić",
+   "email": "igrac2@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 2294,
+   "skill": 2186,
+   "premium": false,
+   "avatar": "avatar-lbegic11.png"
+  },
+  {
+   "username": "edelic12",
+   "first": "Emir",
+   "last": "Delić",
+   "email": "igrac3@coachess.ba",
+   "country": "RS",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1387,
+   "skill": 1311,
+   "premium": false,
+   "avatar": "avatar-edelic12.png"
+  },
+  {
+   "username": "amehic13",
+   "first": "Ajla",
+   "last": "Mehić",
+   "email": "igrac4@coachess.ba",
+   "country": "RS",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1671,
+   "skill": 1705,
+   "premium": false,
+   "avatar": "avatar-amehic13.png"
+  },
+  {
+   "username": "hkovacevic14",
+   "first": "Haris",
+   "last": "Kovačević",
+   "email": "igrac5@coachess.ba",
+   "country": "RS",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1458,
+   "skill": 1435,
+   "premium": false,
+   "avatar": "avatar-hkovacevic14.png"
+  },
+  {
+   "username": "ahadzic15",
+   "first": "Amina",
+   "last": "Hadžić",
+   "email": "igrac6@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 915,
+   "skill": 959,
+   "premium": false,
+   "avatar": "avatar-ahadzic15.png"
+  },
+  {
+   "username": "timamovic16",
+   "first": "Tarik",
+   "last": "Imamović",
+   "email": "igrac7@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1460,
+   "skill": 1551,
+   "premium": true,
+   "avatar": "avatar-timamovic16.png"
+  },
+  {
+   "username": "sosmanovic17",
+   "first": "Sara",
+   "last": "Osmanović",
+   "email": "igrac8@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1074,
+   "skill": 1033,
+   "premium": false,
+   "avatar": "avatar-sosmanovic17.png"
+  },
+  {
+   "username": "ksehic18",
+   "first": "Kenan",
+   "last": "Šehić",
+   "email": "igrac9@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1166,
+   "skill": 1194,
+   "premium": false,
+   "avatar": "avatar-ksehic18.png"
+  },
+  {
+   "username": "nalic19",
+   "first": "Nejra",
+   "last": "Alić",
+   "email": "igrac10@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1179,
+   "skill": 1115,
+   "premium": false,
+   "avatar": "avatar-nalic19.png"
+  },
+  {
+   "username": "amujic20",
+   "first": "Adnan",
+   "last": "Mujić",
+   "email": "igrac11@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1168,
+   "skill": 1242,
+   "premium": false,
+   "avatar": "avatar-amujic20.png"
+  },
+  {
+   "username": "mramic21",
+   "first": "Merima",
+   "last": "Ramić",
+   "email": "igrac12@coachess.ba",
+   "country": "RS",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1150,
+   "skill": 1219,
+   "premium": false,
+   "avatar": "avatar-mramic21.png"
+  },
+  {
+   "username": "dhusic22",
+   "first": "Dino",
+   "last": "Husić",
+   "email": "igrac13@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1971,
+   "skill": 1851,
+   "premium": true,
+   "avatar": "avatar-dhusic22.png"
+  },
+  {
+   "username": "ljusic23",
+   "first": "Lamija",
+   "last": "Jusić",
+   "email": "igrac14@coachess.ba",
+   "country": "SI",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1898,
+   "skill": 1838,
+   "premium": false,
+   "avatar": "avatar-ljusic23.png"
+  },
+  {
+   "username": "fkaric24",
+   "first": "Faruk",
+   "last": "Karić",
+   "email": "igrac15@coachess.ba",
+   "country": "RS",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1655,
+   "skill": 1643,
+   "premium": false,
+   "avatar": "avatar-fkaric24.png"
+  },
+  {
+   "username": "eselimovic25",
+   "first": "Ema",
+   "last": "Selimović",
+   "email": "igrac16@coachess.ba",
+   "country": "MK",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1705,
+   "skill": 1738,
+   "premium": false,
+   "avatar": "avatar-eselimovic25.png"
+  },
+  {
+   "username": "mbasic26",
+   "first": "Mirza",
+   "last": "Bašić",
+   "email": "igrac17@coachess.ba",
+   "country": "MK",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1804,
+   "skill": 1725,
+   "premium": false,
+   "avatar": "avatar-mbasic26.png"
+  },
+  {
+   "username": "somerovic27",
+   "first": "Selma",
+   "last": "Omerović",
+   "email": "igrac18@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1655,
+   "skill": 1687,
+   "premium": false,
+   "avatar": "avatar-somerovic27.png"
+  },
+  {
+   "username": "ehalilovic28",
+   "first": "Eldar",
+   "last": "Halilović",
+   "email": "igrac19@coachess.ba",
+   "country": "RS",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1671,
+   "skill": 1717,
+   "premium": true,
+   "avatar": "avatar-ehalilovic28.png"
+  },
+  {
+   "username": "hmusic29",
+   "first": "Hana",
+   "last": "Mušić",
+   "email": "igrac20@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1141,
+   "skill": 1181,
+   "premium": false,
+   "avatar": "avatar-hmusic29.png"
+  },
+  {
+   "username": "dbabic30",
+   "first": "Damir",
+   "last": "Babić",
+   "email": "igrac21@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1479,
+   "skill": 1501,
+   "premium": false,
+   "avatar": "avatar-dbabic30.png"
+  },
+  {
+   "username": "ijuric31",
+   "first": "Iman",
+   "last": "Jurić",
+   "email": "igrac22@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1578,
+   "skill": 1593,
+   "premium": false,
+   "avatar": "avatar-ijuric31.png"
+  },
+  {
+   "username": "bpetrovic32",
+   "first": "Benjamin",
+   "last": "Petrović",
+   "email": "igrac23@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1363,
+   "skill": 1335,
+   "premium": false,
+   "avatar": "avatar-bpetrovic32.png"
+  },
+  {
+   "username": "amaric33",
+   "first": "Alma",
+   "last": "Marić",
+   "email": "igrac24@coachess.ba",
+   "country": "SI",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1369,
+   "skill": 1538,
+   "premium": false,
+   "avatar": "avatar-amaric33.png"
+  },
+  {
+   "username": "vnovak34",
+   "first": "Vedad",
+   "last": "Novak",
+   "email": "igrac25@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1619,
+   "skill": 1586,
+   "premium": true,
+   "avatar": "avatar-vnovak34.png"
+  },
+  {
+   "username": "dhorvat35",
+   "first": "Dženana",
+   "last": "Horvat",
+   "email": "igrac26@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1530,
+   "skill": 1528,
+   "premium": false,
+   "avatar": "avatar-dhorvat35.png"
+  },
+  {
+   "username": "nkos36",
+   "first": "Nedim",
+   "last": "Kos",
+   "email": "igrac27@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1594,
+   "skill": 1550,
+   "premium": false,
+   "avatar": "avatar-nkos36.png"
+  },
+  {
+   "username": "bvukovic37",
+   "first": "Belma",
+   "last": "Vuković",
+   "email": "igrac28@coachess.ba",
+   "country": "MK",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1888,
+   "skill": 1854,
+   "premium": false,
+   "avatar": "avatar-bvukovic37.png"
+  },
+  {
+   "username": "apopovic38",
+   "first": "Armin",
+   "last": "Popović",
+   "email": "igrac29@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 929,
+   "skill": 974,
+   "premium": false,
+   "avatar": "avatar-apopovic38.png"
+  },
+  {
+   "username": "ukurtovic39",
+   "first": "Una",
+   "last": "Kurtović",
+   "email": "igrac30@coachess.ba",
+   "country": "SI",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1100,
+   "skill": 1087,
+   "premium": false,
+   "avatar": "avatar-ukurtovic39.png"
+  },
+  {
+   "username": "lzukic40",
+   "first": "Luka",
+   "last": "Zukić",
+   "email": "igrac31@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1761,
+   "skill": 1731,
+   "premium": true,
+   "avatar": "avatar-lzukic40.png"
+  },
+  {
+   "username": "itopic41",
+   "first": "Ivana",
+   "last": "Topić",
+   "email": "igrac32@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1977,
+   "skill": 2085,
+   "premium": false,
+   "avatar": "avatar-itopic41.png"
+  },
+  {
+   "username": "msmajic42",
+   "first": "Marko",
+   "last": "Smajić",
+   "email": "igrac33@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1581,
+   "skill": 1590,
+   "premium": false,
+   "avatar": "avatar-msmajic42.png"
+  },
+  {
+   "username": "pavdic43",
+   "first": "Petra",
+   "last": "Avdić",
+   "email": "igrac34@coachess.ba",
+   "country": "HR",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1179,
+   "skill": 1172,
+   "premium": false,
+   "avatar": "avatar-pavdic43.png"
+  },
+  {
+   "username": "ncrnkic44",
+   "first": "Nikola",
+   "last": "Crnkić",
+   "email": "igrac35@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1689,
+   "skill": 1678,
+   "premium": false,
+   "avatar": "avatar-ncrnkic44.png"
+  },
+  {
+   "username": "aibric45",
+   "first": "Ana",
+   "last": "Ibrić",
+   "email": "igrac36@coachess.ba",
+   "country": "ME",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1638,
+   "skill": 1607,
+   "premium": false,
+   "avatar": "avatar-aibric45.png"
+  },
+  {
+   "username": "ssaric46",
+   "first": "Stefan",
+   "last": "Sarić",
+   "email": "igrac37@coachess.ba",
+   "country": "RS",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1722,
+   "skill": 1748,
+   "premium": true,
+   "avatar": "avatar-ssaric46.png"
+  },
+  {
+   "username": "mlukic47",
+   "first": "Mia",
+   "last": "Lukić",
+   "email": "igrac38@coachess.ba",
+   "country": "BA",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1137,
+   "skill": 1152,
+   "premium": false,
+   "avatar": "avatar-mlukic47.png"
+  },
+  {
+   "username": "fperic48",
+   "first": "Filip",
+   "last": "Perić",
+   "email": "igrac39@coachess.ba",
+   "country": "SI",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1506,
+   "skill": 1544,
+   "premium": false,
+   "avatar": "avatar-fperic48.png"
+  },
+  {
+   "username": "ltomic49",
+   "first": "Lana",
+   "last": "Tomić",
+   "email": "igrac40@coachess.ba",
+   "country": "MK",
+   "roles": [
+    "Player"
+   ],
+   "rating": 1424,
+   "skill": 1371,
+   "premium": false,
+   "avatar": "avatar-ltomic49.png"
+  }
+ ],
+ "videos": [
+  {
+   "title": "Lucena pozicija bez tajni",
+   "category": "Završnice",
+   "author": "coach",
+   "minutes": 18,
+   "premium": true,
+   "theme": "RookEndgame",
+   "phase": "Endgame",
+   "url": "https://www.youtube.com/results?search_query=rook+endgame+lucena+position",
+   "image": "video-lucena-pozicija-bez-tajni.png",
+   "description": "Video lekcija: Lucena pozicija bez tajni. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Philidorova odbrana u topovskim završnicama",
+   "category": "Završnice",
+   "author": "coach",
+   "minutes": 22,
+   "premium": false,
+   "theme": "RookEndgame",
+   "phase": "Endgame",
+   "url": "https://www.youtube.com/results?search_query=philidor+position+rook+endgame",
+   "image": "video-philidorova-odbrana-u-topovskim-zavrsnicama.png",
+   "description": "Video lekcija: Philidorova odbrana u topovskim završnicama. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Opozicija i pravilo kvadrata",
+   "category": "Završnice",
+   "author": "selma.hadziabdic",
+   "minutes": 14,
+   "premium": false,
+   "theme": "PawnEndgame",
+   "phase": "Endgame",
+   "url": "https://www.youtube.com/results?search_query=king+opposition+pawn+endgame",
+   "image": "video-opozicija-i-pravilo-kvadrata.png",
+   "description": "Video lekcija: Opozicija i pravilo kvadrata. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Sicilijanska Najdorf – osnovni planovi",
+   "category": "Otvaranja",
+   "author": "elena.kovac",
+   "minutes": 27,
+   "premium": true,
+   "theme": null,
+   "phase": "Opening",
+   "url": "https://www.youtube.com/results?search_query=sicilian+najdorf+plans",
+   "image": "video-sicilijanska-najdorf---osnovni-planovi.png",
+   "description": "Video lekcija: Sicilijanska Najdorf – osnovni planovi. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Londonski sistem za klupske igrače",
+   "category": "Otvaranja",
+   "author": "elena.kovac",
+   "minutes": 19,
+   "premium": false,
+   "theme": null,
+   "phase": "Opening",
+   "url": "https://www.youtube.com/results?search_query=london+system+chess",
+   "image": "video-londonski-sistem-za-klupske-igrace.png",
+   "description": "Video lekcija: Londonski sistem za klupske igrače. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Viljuške skakača – 20 primjera",
+   "category": "Taktika",
+   "author": "mehmed.sabanovic",
+   "minutes": 16,
+   "premium": false,
+   "theme": "Fork",
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=knight+fork+chess+tactics",
+   "image": "video-viljuske-skakaca---20-primjera.png",
+   "description": "Video lekcija: Viljuške skakača – 20 primjera. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Vezivanja i kako ih iskoristiti",
+   "category": "Taktika",
+   "author": "mehmed.sabanovic",
+   "minutes": 21,
+   "premium": true,
+   "theme": "Pin",
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=chess+pin+tactics",
+   "image": "video-vezivanja-i-kako-ih-iskoristiti.png",
+   "description": "Video lekcija: Vezivanja i kako ih iskoristiti. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Ražanj: taktika koju svi zaborave",
+   "category": "Taktika",
+   "author": "rahul.mehta",
+   "minutes": 12,
+   "premium": false,
+   "theme": "Skewer",
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=chess+skewer+tactic",
+   "image": "video-razanj--taktika-koju-svi-zaborave.png",
+   "description": "Video lekcija: Ražanj: taktika koju svi zaborave. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Mat na zadnjem redu – prepoznaj opasnost",
+   "category": "Taktika",
+   "author": "rahul.mehta",
+   "minutes": 11,
+   "premium": false,
+   "theme": "BackRankMate",
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=back+rank+mate+chess",
+   "image": "video-mat-na-zadnjem-redu---prepoznaj-opasnost.png",
+   "description": "Video lekcija: Mat na zadnjem redu – prepoznaj opasnost. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Planiranje u srednjoj igri",
+   "category": "Srednja igra",
+   "author": "jonas.berg",
+   "minutes": 31,
+   "premium": true,
+   "theme": null,
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=chess+middlegame+planning",
+   "image": "video-planiranje-u-srednjoj-igri.png",
+   "description": "Video lekcija: Planiranje u srednjoj igri. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Pješačke strukture: izolovani pješak",
+   "category": "Srednja igra",
+   "author": "ana.petrovic",
+   "minutes": 24,
+   "premium": true,
+   "theme": null,
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=isolated+queen+pawn+chess",
+   "image": "video-pjesacke-strukture--izolovani-pjesak.png",
+   "description": "Video lekcija: Pješačke strukture: izolovani pješak. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Otkriveni napadi u praksi",
+   "category": "Taktika",
+   "author": "jonas.berg",
+   "minutes": 15,
+   "premium": false,
+   "theme": "DiscoveredAttack",
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=discovered+attack+chess",
+   "image": "video-otkriveni-napadi-u-praksi.png",
+   "description": "Video lekcija: Otkriveni napadi u praksi. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Kako ne gubiti figure u blitzu",
+   "category": "Taktika",
+   "author": null,
+   "minutes": 10,
+   "premium": false,
+   "theme": "HangingPiece",
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=how+to+stop+blundering+pieces+chess",
+   "image": "video-kako-ne-gubiti-figure-u-blitzu.png",
+   "description": "Video lekcija: Kako ne gubiti figure u blitzu. Praktični primjeri i objašnjenja ključnih ideja."
+  },
+  {
+   "title": "Matni motivi: mat u dva",
+   "category": "Taktika",
+   "author": null,
+   "minutes": 13,
+   "premium": false,
+   "theme": "MateIn2",
+   "phase": "Middlegame",
+   "url": "https://www.youtube.com/results?search_query=mate+in+two+chess+patterns",
+   "image": "video-matni-motivi--mat-u-dva.png",
+   "description": "Video lekcija: Matni motivi: mat u dva. Praktični primjeri i objašnjenja ključnih ideja."
+  }
+ ],
+ "courses": [
+  {
+   "title": "Topovske završnice od nule",
+   "category": "Završnice",
+   "level": 2,
+   "premium": true,
+   "author": "coach",
+   "theme": "RookEndgame",
+   "phase": "Endgame",
+   "image": "course-topovske-zavrsnice-od-nule.png",
+   "description": "Kurs 'Topovske završnice od nule' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "lessons": [
+    {
+     "title": "Aktivnost topa",
+     "content": "U topovskim završnicama aktivan top vrijedi često više od pješaka. Top iza slobodnog pješaka je najjači.",
+     "fen": "8/8/4k3/8/3P4/8/3R4/3K4 w - - 0 1"
+    },
+    {
+     "title": "Lucena pozicija",
+     "content": "Lucena pozicija je ključna dobijena pozicija – gradi se 'most' topom na četvrtom redu.",
+     "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"
+    },
+    {
+     "title": "Philidorova odbrana",
+     "content": "Branilac drži top na šestom redu dok pješak ne napreduje, a zatim napada s leđa.",
+     "fen": "4k3/8/r7/4P3/4K3/8/8/1R6 b - - 0 1"
+    },
+    {
+     "title": "Odsjecanje kralja",
+     "content": "Odsjecanje protivničkog kralja od pješaka po liniji ili redu odlučuje mnoge završnice.",
+     "fen": "8/8/8/3k4/R7/8/4P3/4K3 w - - 0 1"
+    }
+   ]
+  },
+  {
+   "title": "Taktički osnovni kurs",
+   "category": "Taktika",
+   "level": 1,
+   "premium": false,
+   "author": "mehmed.sabanovic",
+   "theme": "Fork",
+   "phase": "Middlegame",
+   "image": "course-takticki-osnovni-kurs.png",
+   "description": "Kurs 'Taktički osnovni kurs' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "lessons": [
+    {
+     "title": "Viljuška",
+     "content": "Viljuška je napad jedne figure na dvije protivničke figure istovremeno.",
+     "fen": "r3k3/8/8/8/8/8/8/4K1N1 w - - 0 1"
+    },
+    {
+     "title": "Vezivanje",
+     "content": "Vezana figura ne može se pomjeriti bez gubitka materijala iza nje.",
+     "fen": "4k3/4r3/8/8/8/8/4R3/4K3 w - - 0 1"
+    },
+    {
+     "title": "Ražanj",
+     "content": "Ražanj je obrnuto vezivanje – napadnuta vrijednija figura se mora skloniti.",
+     "fen": "8/8/8/3k4/8/8/8/R3K2q w - - 0 1"
+    }
+   ]
+  },
+  {
+   "title": "Repertoar za bijele: Londonski sistem",
+   "category": "Otvaranja",
+   "level": 2,
+   "premium": true,
+   "author": "elena.kovac",
+   "theme": null,
+   "phase": "Opening",
+   "image": "course-repertoar-za-bijele--londonski-sistem.png",
+   "description": "Kurs 'Repertoar za bijele: Londonski sistem' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "lessons": [
+    {
+     "title": "Postavka figura",
+     "content": "Lovac na f4, pješaci na d4-e3-c3 i skakač na f3 čine stabilnu postavku.",
+     "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2"
+    },
+    {
+     "title": "Napad na kraljevom krilu",
+     "content": "Skakač na e5 i pješak f4 često vode do jakog napada.",
+     "fen": null
+    },
+    {
+     "title": "Tipične greške",
+     "content": "Prerano izvođenje dame i zanemarivanje razvoja su najčešće greške.",
+     "fen": null
+    }
+   ]
+  },
+  {
+   "title": "Srednja igra: planovi i strukture",
+   "category": "Srednja igra",
+   "level": 3,
+   "premium": true,
+   "author": "jonas.berg",
+   "theme": null,
+   "phase": "Middlegame",
+   "image": "course-srednja-igra--planovi-i-strukture.png",
+   "description": "Kurs 'Srednja igra: planovi i strukture' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "lessons": [
+    {
+     "title": "Procjena pozicije",
+     "content": "Procijenite sigurnost kralja, aktivnost figura i pješačku strukturu prije izbora plana.",
+     "fen": null
+    },
+    {
+     "title": "Manjinski napad",
+     "content": "Napad manjinom pješaka na kraljičinom krilu stvara slabosti protivniku.",
+     "fen": null
+    },
+    {
+     "title": "Dobri i loši lovci",
+     "content": "Lovac ograničen vlastitim pješacima je pasivan – razmijenite ga ili oslobodite.",
+     "fen": null
+    }
+   ]
+  },
+  {
+   "title": "Pješačke završnice",
+   "category": "Završnice",
+   "level": 1,
+   "premium": false,
+   "author": "coach",
+   "theme": "PawnEndgame",
+   "phase": "Endgame",
+   "image": "course-pjesacke-zavrsnice.png",
+   "description": "Kurs 'Pješačke završnice' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "lessons": [
+    {
+     "title": "Pravilo kvadrata",
+     "content": "Kralj stiže slobodnog pješaka ako može ući u njegov kvadrat.",
+     "fen": "8/8/8/8/1p6/8/8/6K1 w - - 0 1"
+    },
+    {
+     "title": "Opozicija",
+     "content": "Kraljevi na rastojanju jednog polja – strana koja nije na potezu ima opoziciju.",
+     "fen": "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1"
+    },
+    {
+     "title": "Proboj",
+     "content": "Tri pješaka protiv tri mogu stvoriti slobodnog pješaka žrtvom.",
+     "fen": "8/ppp5/8/PPP5/8/8/8/k6K w - - 0 1"
+    }
+   ]
+  },
+  {
+   "title": "Brza taktika za blitz",
+   "category": "Taktika",
+   "level": 2,
+   "premium": false,
+   "author": "rahul.mehta",
+   "theme": "HangingPiece",
+   "phase": "Middlegame",
+   "image": "course-brza-taktika-za-blitz.png",
+   "description": "Kurs 'Brza taktika za blitz' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "lessons": [
+    {
+     "title": "Provjeri svaki potez",
+     "content": "Prije svakog poteza provjerite šahove, uzimanja i prijetnje.",
+     "fen": null
+    },
+    {
+     "title": "Nebranjene figure",
+     "content": "Gubitak nebranjene figure je najčešći uzrok poraza u blitzu.",
+     "fen": null
+    }
+   ]
+  }
+ ],
+ "clubs": [
+  {
+   "name": "ŠK Mostar Online",
+   "country": "BA",
+   "owner": "coach",
+   "description": "Online zajednica šahista iz Mostara i okoline – sedmični turniri, analize i druženje.",
+   "logo": "club-sk-mostar-online.png",
+   "posts": [
+    {
+     "title": "Sedmični blitz turnir",
+     "content": "Svakog petka u 20:00 igramo Blitz 3+2. Prijave u aplikaciji!",
+     "image": "post-sk-mostar-online-1.png"
+    },
+    {
+     "title": "Analiza prvenstva kluba",
+     "content": "Objavili smo komentarisane partije sa klupskog prvenstva. Pogledajte i komentarišite.",
+     "image": "post-sk-mostar-online-2.png"
+    }
+   ],
+   "events": [
+    {
+     "title": "Klupski blitz petak",
+     "description": "Arena turnir za članove kluba",
+     "inDays": 5,
+     "location": "Online",
+     "capacity": 40
+    },
+    {
+     "title": "Simultanka sa velemajstorom",
+     "description": "GM Ivan Sokolov igra simultanku protiv 20 članova",
+     "inDays": 12,
+     "location": "Mostar, Hotel Bristol",
+     "capacity": 20
+    }
+   ]
+  },
+  {
+   "name": "Sarajevo Chess Society",
+   "country": "BA",
+   "owner": "jonas.berg",
+   "description": "Klub za igrače svih nivoa sa fokusom na klasični šah i edukaciju.",
+   "logo": "club-sarajevo-chess-society.png",
+   "posts": [
+    {
+     "title": "Novi ciklus predavanja",
+     "content": "Počinje ciklus predavanja o srednjoj igri sa GM Jonasom Bergom.",
+     "image": "post-sarajevo-chess-society-1.png"
+    }
+   ],
+   "events": [
+    {
+     "title": "Predavanje: Planiranje",
+     "description": "Interaktivno predavanje o planiranju u srednjoj igri",
+     "inDays": 9,
+     "location": "Online",
+     "capacity": 50
+    }
+   ]
+  },
+  {
+   "name": "Balkan Tactics Club",
+   "country": "HR",
+   "owner": "mehmed.sabanovic",
+   "description": "Svakodnevne taktičke zagonetke i takmičenja u brzom rješavanju.",
+   "logo": "club-balkan-tactics-club.png",
+   "posts": [
+    {
+     "title": "Zagonetka sedmice",
+     "content": "Riješite novu klupsku zagonetku i podijelite rješenje u komentarima.",
+     "image": "post-balkan-tactics-club-1.png"
+    }
+   ],
+   "events": [
+    {
+     "title": "Puzzle Rush izazov",
+     "description": "Ko riješi najviše zagonetki za 3 minute?",
+     "inDays": 3,
+     "location": "Online",
+     "capacity": null
+    }
+   ]
+  }
+ ],
+ "tournaments": [
+  {
+   "name": "Coachess Winter Open",
+   "format": "Švicarski sistem",
+   "timeControl": "Rapid 15+10",
+   "rounds": 7,
+   "maxPlayers": 64,
+   "entryFee": 1000,
+   "prizeFund": 50000,
+   "startsInDays": 14,
+   "status": "Open",
+   "premiumFree": false,
+   "description": "Najveći zimski online open turnir Coachess zajednice.",
+   "image": "tournament-coachess-winter-open.png"
+  },
+  {
+   "name": "Blitz Arena Petkom",
+   "format": "Arena",
+   "timeControl": "Blitz 3+2",
+   "rounds": 1,
+   "maxPlayers": 200,
+   "entryFee": 0,
+   "prizeFund": 0,
+   "startsInDays": 3,
+   "status": "Open",
+   "premiumFree": false,
+   "description": "Besplatna sedmična blitz arena.",
+   "image": "tournament-blitz-arena-petkom.png"
+  },
+  {
+   "name": "Premium Masters Cup",
+   "format": "Round Robin",
+   "timeControl": "Classical 90+30",
+   "rounds": 9,
+   "maxPlayers": 10,
+   "entryFee": 2500,
+   "prizeFund": 100000,
+   "startsInDays": 30,
+   "status": "Open",
+   "premiumFree": true,
+   "description": "Zatvoreni turnir sa besplatnim ulazom za Premium članove.",
+   "image": "tournament-premium-masters-cup.png"
+  },
+  {
+   "name": "Bullet Knockout",
+   "format": "Knockout",
+   "timeControl": "Bullet 1+0",
+   "rounds": 6,
+   "maxPlayers": 64,
+   "entryFee": 500,
+   "prizeFund": 20000,
+   "startsInDays": 2,
+   "status": "InProgress",
+   "premiumFree": false,
+   "description": "Eliminacioni bullet turnir.",
+   "image": "tournament-bullet-knockout.png"
+  },
+  {
+   "name": "Jesenji Rapid Kup",
+   "format": "Švicarski sistem",
+   "timeControl": "Rapid 10+0",
+   "rounds": 7,
+   "maxPlayers": 48,
+   "entryFee": 800,
+   "prizeFund": 25000,
+   "startsInDays": -40,
+   "status": "Completed",
+   "premiumFree": false,
+   "description": "Jesenji rapid turnir sa 7 kola.",
+   "image": "tournament-jesenji-rapid-kup.png"
+  },
+  {
+   "name": "Ljetni Classical Open",
+   "format": "Švicarski sistem",
+   "timeControl": "Classical 30+0",
+   "rounds": 5,
+   "maxPlayers": 32,
+   "entryFee": 1500,
+   "prizeFund": 30000,
+   "startsInDays": -120,
+   "status": "Completed",
+   "premiumFree": false,
+   "description": "Ljetni turnir klasičnog šaha.",
+   "image": "tournament-ljetni-classical-open.png"
+  },
+  {
+   "name": "Proljetni turnir (priprema)",
+   "format": "Round Robin",
+   "timeControl": "Rapid 15+10",
+   "rounds": 7,
+   "maxPlayers": 8,
+   "entryFee": 1200,
+   "prizeFund": 15000,
+   "startsInDays": 60,
+   "status": "Draft",
+   "premiumFree": false,
+   "description": "Turnir u pripremi – još nije objavljen.",
+   "image": "tournament-proljetni-turnir--priprema.png"
+  }
+ ]
+}
