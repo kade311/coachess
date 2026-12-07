@@ -1488,6 +1488,10 @@ namespace Coachess.Services.Database.Migrations
 
                     b.HasIndex("ProcessedByUserId");
 
+                    b.HasIndex("StripeRefundId")
+                        .IsUnique()
+                        .HasFilter("[StripeRefundId] IS NOT NULL");
+
                     b.ToTable("Refunds");
                 });
 

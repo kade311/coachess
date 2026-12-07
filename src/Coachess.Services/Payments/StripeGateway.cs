@@ -9,7 +9,11 @@ public record StripeIntent(string Id, string Status, string ClientSecret, long A
 
 public record StripeRefundResult(string Id, string Status);
 
-public record StripeWebhookEvent(string Type, string? PaymentIntentId);
+public record StripeRefundInfo(string Id, string? PaymentIntentId, long Amount, string Status, bool CreatedByCoachess, string? Reason);
+
+public record StripeDisputeInfo(string Id, string? PaymentIntentId, long Amount, string? Reason);
+
+public record StripeWebhookEvent(string Type, string? PaymentIntentId, StripeRefundInfo? Refund = null, StripeDisputeInfo? Dispute = null);
 
 public interface IStripeGateway
 {
@@ -17,13 +21,14 @@ public interface IStripeGateway
     Task<StripeIntent> CreateConfirmedSandboxPaymentAsync(long amountCents, string description, string idempotencyKey);
     Task<StripeIntent> GetPaymentIntentAsync(string paymentIntentId);
     Task CancelPaymentIntentAsync(string paymentIntentId);
-    Task<StripeRefundResult> RefundAsync(string paymentIntentId, long amountCents, string idempotencyKey);
+    Task<StripeRefundResult> RefundAsync(string paymentIntentId, long amountCents, int paymentId, string idempotencyKey);
     StripeWebhookEvent ParseWebhook(string json, string signatureHeader);
 }
 
 public sealed class StripeGateway : IStripeGateway
 {
     public const string HttpClientName = "Stripe";
+    public const string CoachessRefundMetadataKey = "coachess_payment_id";
 
     private readonly StripeClient _client;
     private readonly CoachessSettings _settings;
@@ -47,7 +52,7 @@ public sealed class StripeGateway : IStripeGateway
                 Currency = _settings.Currency,
                 Description = description,
                 Metadata = new Dictionary<string, string>(metadata),
-                AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions { Enabled = true }
+                AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions { Enabled = true, AllowRedirects = "never" }
             }, new RequestOptions { IdempotencyKey = idempotencyKey });
             return Map(intent);
         }
@@ -108,14 +113,15 @@ public sealed class StripeGateway : IStripeGateway
         }
     }
 
-    public async Task<StripeRefundResult> RefundAsync(string paymentIntentId, long amountCents, string idempotencyKey)
+    public async Task<StripeRefundResult> RefundAsync(string paymentIntentId, long amountCents, int paymentId, string idempotencyKey)
     {
         try
         {
             var refund = await new RefundService(_client).CreateAsync(new RefundCreateOptions
             {
                 PaymentIntent = paymentIntentId,
-                Amount = amountCents
+                Amount = amountCents,
+                Metadata = new Dictionary<string, string> { [CoachessRefundMetadataKey] = paymentId.ToString(System.Globalization.CultureInfo.InvariantCulture) }
             }, new RequestOptions { IdempotencyKey = idempotencyKey });
             return new StripeRefundResult(refund.Id, refund.Status);
         }
@@ -136,8 +142,16 @@ public sealed class StripeGateway : IStripeGateway
         try
         {
             var stripeEvent = EventUtility.ConstructEvent(json, signatureHeader, _settings.StripeWebhookSecret, throwOnApiVersionMismatch: false);
-            var intentId = (stripeEvent.Data.Object as PaymentIntent)?.Id;
-            return new StripeWebhookEvent(stripeEvent.Type, intentId);
+            return stripeEvent.Data.Object switch
+            {
+                PaymentIntent intent => new StripeWebhookEvent(stripeEvent.Type, intent.Id),
+                Stripe.Refund refund => new StripeWebhookEvent(stripeEvent.Type, refund.PaymentIntentId,
+                    Refund: new StripeRefundInfo(refund.Id, refund.PaymentIntentId, refund.Amount, refund.Status,
+                        refund.Metadata?.ContainsKey(CoachessRefundMetadataKey) == true, refund.Reason)),
+                Dispute dispute => new StripeWebhookEvent(stripeEvent.Type, dispute.PaymentIntentId,
+                    Dispute: new StripeDisputeInfo(dispute.Id, dispute.PaymentIntentId, dispute.Amount, dispute.Reason)),
+                _ => new StripeWebhookEvent(stripeEvent.Type, null)
+            };
         }
         catch (StripeException ex)
         {

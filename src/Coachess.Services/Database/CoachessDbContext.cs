@@ -435,6 +435,7 @@ public class CoachessDbContext(DbContextOptions<CoachessDbContext> options) : Db
         {
             e.Property(x => x.Reason).HasMaxLength(500).IsRequired();
             e.Property(x => x.StripeRefundId).HasMaxLength(100);
+            e.HasIndex(x => x.StripeRefundId).IsUnique().HasFilter("[StripeRefundId] IS NOT NULL");
             e.HasOne(x => x.Payment).WithMany(x => x.Refunds).HasForeignKey(x => x.PaymentId);
             e.HasOne(x => x.ProcessedByUser).WithMany().HasForeignKey(x => x.ProcessedByUserId);
         });

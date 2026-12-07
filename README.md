@@ -106,6 +106,18 @@ stripe listen --forward-to localhost:5000/api/payments/webhook
 ```
 
   Dobijeni `whsec_...` upišite u `STRIPE_WEBHOOK_SECRET`. Webhook i confirm endpoint koriste isti idempotentni postupak finalizacije.
+* Webhook obrađuje sljedeće događaje (za produkcijski endpoint u Stripe Dashboard-u odaberite iste):
+
+| Događaj | Šta se dešava |
+|---|---|
+| `payment_intent.succeeded` | Finalizacija uplate i potvrda rezervacije, prijave ili pretplate |
+| `payment_intent.payment_failed` | Notifikacija korisniku |
+| `refund.created` | Refundacija pokrenuta direktno iz Stripe Dashboard-a se upisuje u bazu; puni povrat otkazuje stavku. Refundacije koje je pokrenuo Coachess (metadata `coachess_payment_id`) se preskaču jer su već upisane |
+| `refund.updated` / `refund.failed` | Refundacija *Na čekanju* prelazi u *Uspješno* ili *Neuspješno*; neuspješna vraća iznos u saldo uplate i obavještava korisnika i administratore |
+| `charge.dispute.created` | Audit zapis i e-mail/notifikacija administratorima |
+
+* Refundacija koju Stripe vrati sa statusom `pending` evidentira se kao *Na čekanju*. Iznos se odmah rezerviše, pa se ista uplata ne može refundirati preko stvarno naplaćenog iznosa.
+* PaymentIntent-i se kreiraju sa `allow_redirects = never`, pa PaymentSheet nudi samo metode plaćanja bez preusmjeravanja (kartice, Google Pay). Mobilnoj aplikaciji zato ne treba povratni URL.
 
 ---
 

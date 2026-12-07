@@ -121,17 +121,97 @@ public sealed class PaymentService(
     {
         var webhook = stripe.ParseWebhook(json, signature);
         logger.LogInformation("Stripe webhook {Type} for {Intent}", webhook.Type, webhook.PaymentIntentId);
-        if (webhook.Type == "payment_intent.succeeded" && webhook.PaymentIntentId is not null)
+        switch (webhook.Type)
         {
-            await FinalizeAsync(webhook.PaymentIntentId);
+            case "payment_intent.succeeded" when webhook.PaymentIntentId is not null:
+                await FinalizeAsync(webhook.PaymentIntentId);
+                break;
+            case "payment_intent.payment_failed" when webhook.PaymentIntentId is not null:
+                var failed = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.StripePaymentIntentId == webhook.PaymentIntentId);
+                if (failed is not null)
+                {
+                    await publisher.NotifyAsync(failed.UserId, "Plaćanje nije uspjelo", $"Plaćanje za '{failed.Description}' nije uspjelo. Pokušajte ponovo.", NotificationType.Payment);
+                }
+
+                break;
+            case "refund.created" when webhook.Refund is not null:
+                await HandleExternalRefundAsync(webhook.Refund);
+                break;
+            case "refund.updated" or "refund.failed" when webhook.Refund is not null:
+                await HandleRefundStatusAsync(webhook.Refund);
+                break;
+            case "charge.dispute.created" when webhook.Dispute is not null:
+                await HandleDisputeAsync(webhook.Dispute);
+                break;
         }
-        else if (webhook.Type == "payment_intent.payment_failed" && webhook.PaymentIntentId is not null)
+    }
+
+    private async Task HandleExternalRefundAsync(StripeRefundInfo info)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var refund = await refunds.RecordExternalRefundAsync(info);
+        if (refund is null)
         {
-            var payment = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.StripePaymentIntentId == webhook.PaymentIntentId);
-            if (payment is not null)
-            {
-                await publisher.NotifyAsync(payment.UserId, "Plaćanje nije uspjelo", $"Plaćanje za '{payment.Description}' nije uspjelo. Pokušajte ponovo.", NotificationType.Payment);
-            }
+            await transaction.RollbackAsync();
+            return;
+        }
+
+        var payment = refund.Payment;
+        if (payment.Status == PaymentStatus.Refunded)
+        {
+            await CancelTargetAfterFullRefundAsync(payment, refund.Reason, null);
+        }
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        logger.LogInformation("Recorded Stripe Dashboard refund {RefundId} for payment {PaymentId}", info.Id, payment.Id);
+        await publisher.NotifyAsync(payment.UserId, "Refundacija izvršena",
+            $"Vraćeno vam je {refund.AmountCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}'.", NotificationType.Payment, sendEmail: true);
+    }
+
+    private async Task HandleRefundStatusAsync(StripeRefundInfo info)
+    {
+        var change = await refunds.UpdateRefundStatusAsync(info);
+        if (change is null)
+        {
+            return;
+        }
+
+        await db.SaveChangesAsync();
+        var payment = change.Refund.Payment;
+        logger.LogInformation("Refund {RefundId} changed from {From} to {To}", info.Id, change.PreviousStatus, change.Refund.Status);
+        if (change.Refund.Status == RefundStatus.Failed)
+        {
+            var message = $"Povrat od {change.Refund.AmountCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}' nije uspio kod Stripe-a.";
+            await publisher.NotifyAsync(payment.UserId, "Refundacija nije uspjela", message + " Administrator je obaviješten.", NotificationType.Payment, sendEmail: true);
+            await NotifyAdminsAsync("Refundacija nije uspjela", $"{message} Transakcija #{payment.Id} – provjerite Stripe Dashboard.");
+        }
+        else if (change.Refund.Status == RefundStatus.Succeeded)
+        {
+            await publisher.NotifyAsync(payment.UserId, "Refundacija završena",
+                $"Povrat od {change.Refund.AmountCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}' je završen.", NotificationType.Payment);
+        }
+    }
+
+    private async Task HandleDisputeAsync(StripeDisputeInfo dispute)
+    {
+        var payment = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.StripePaymentIntentId == dispute.PaymentIntentId);
+        if (payment is not null)
+        {
+            AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, payment.Status.ToString(), payment.Status.ToString(), null, $"Otvoren Stripe spor {dispute.Id} ({dispute.Reason})");
+            await db.SaveChangesAsync();
+        }
+
+        await NotifyAdminsAsync("Otvoren spor (chargeback)",
+            $"Kupac je osporio uplatu {(payment is null ? dispute.PaymentIntentId : $"#{payment.Id} '{payment.Description}'")} u iznosu {dispute.Amount / 100m:0.00}. Razlog: {dispute.Reason}. Odgovorite u Stripe Dashboard-u.");
+    }
+
+    private async Task NotifyAdminsAsync(string title, string message)
+    {
+        var adminIds = await db.Users.Where(u => u.IsActive && u.UserRoles.Any(r => r.Role.Name == Roles.Admin)).Select(u => u.Id).ToListAsync();
+        foreach (var adminId in adminIds)
+        {
+            await publisher.NotifyAsync(adminId, title, message, NotificationType.Payment, sendEmail: true);
         }
     }
 
@@ -293,17 +373,18 @@ public sealed class PaymentService(
         await refunds.RefundAsync(payment, amount, request.Reason, currentUser.UserId);
         if (payment.Status == PaymentStatus.Refunded)
         {
-            await CancelTargetAfterFullRefundAsync(payment, request.Reason);
+            await CancelTargetAfterFullRefundAsync(payment, request.Reason, currentUser.UserId);
         }
 
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await publisher.NotifyAsync(payment.UserId, "Refundacija izvršena",
-            $"Vraćeno vam je {amount / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}'. Razlog: {request.Reason}", NotificationType.Payment, sendEmail: true);
+        var pending = payment.Refunds.OrderByDescending(r => r.Id).First().Status == RefundStatus.Pending;
+        await publisher.NotifyAsync(payment.UserId, pending ? "Refundacija pokrenuta" : "Refundacija izvršena",
+            $"{(pending ? "Pokrenut je povrat" : "Vraćeno vam je")} {amount / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}'. Razlog: {request.Reason}", NotificationType.Payment, sendEmail: true);
         return await GetDetailsAsync(id);
     }
 
-    private async Task CancelTargetAfterFullRefundAsync(Payment payment, string reason)
+    private async Task CancelTargetAfterFullRefundAsync(Payment payment, string reason, int? userId)
     {
         var now = DateTime.UtcNow;
         if (payment.TrainingBookingId is { } bookingId)
@@ -311,10 +392,10 @@ public sealed class PaymentService(
             var booking = await db.TrainingBookings.SingleAsync(b => b.Id == bookingId);
             if (BookingStateMachine.CanTransition(booking.Status, BookingStatus.Cancelled))
             {
-                AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, booking.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, reason);
+                AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, booking.Status.ToString(), nameof(BookingStatus.Cancelled), userId, reason);
                 booking.Status = BookingStatus.Cancelled;
                 booking.CancelledAt = now;
-                booking.CancelledByUserId = currentUser.UserId;
+                booking.CancelledByUserId = userId;
                 booking.CancellationReason = reason;
             }
         }
@@ -323,10 +404,10 @@ public sealed class PaymentService(
             var enrollment = await db.GroupSessionEnrollments.SingleAsync(e => e.Id == enrollmentId);
             if (BookingStateMachine.CanTransition(enrollment.Status, BookingStatus.Cancelled))
             {
-                AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, reason);
+                AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.Status.ToString(), nameof(BookingStatus.Cancelled), userId, reason);
                 enrollment.Status = BookingStatus.Cancelled;
                 enrollment.CancelledAt = now;
-                enrollment.CancelledByUserId = currentUser.UserId;
+                enrollment.CancelledByUserId = userId;
                 enrollment.CancellationReason = reason;
             }
         }
@@ -335,17 +416,17 @@ public sealed class PaymentService(
             var registration = await db.TournamentRegistrations.SingleAsync(r => r.Id == registrationId);
             if (BookingStateMachine.CanTransition(registration.Status, BookingStatus.Cancelled))
             {
-                AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, registration.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, reason);
+                AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, registration.Status.ToString(), nameof(BookingStatus.Cancelled), userId, reason);
                 registration.Status = BookingStatus.Cancelled;
                 registration.CancelledAt = now;
-                registration.CancelledByUserId = currentUser.UserId;
+                registration.CancelledByUserId = userId;
                 registration.CancellationReason = reason;
             }
         }
         else if (payment.SubscriptionId is { } subscriptionId)
         {
             var subscription = await db.Subscriptions.SingleAsync(s => s.Id == subscriptionId);
-            AuditTrail.Record(db, AuditEntityType.Subscription, subscription.Id, subscription.Status.ToString(), nameof(SubscriptionStatus.Cancelled), currentUser.UserId, reason);
+            AuditTrail.Record(db, AuditEntityType.Subscription, subscription.Id, subscription.Status.ToString(), nameof(SubscriptionStatus.Cancelled), userId, reason);
             subscription.Status = SubscriptionStatus.Cancelled;
             subscription.CancelledAt = now;
         }

@@ -7,16 +7,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coachess.Services.Payments;
 
+public sealed record RefundStatusChange(Refund Refund, RefundStatus PreviousStatus);
+
 public interface IRefundProcessor
 {
     Task<long> RefundRemainingAsync(IEnumerable<Payment> payments, string reason, int? processedByUserId);
     Task<long> RefundAsync(Payment payment, long amountCents, string reason, int? processedByUserId);
+    Task<Refund?> RecordExternalRefundAsync(StripeRefundInfo info);
+    Task<RefundStatusChange?> UpdateRefundStatusAsync(StripeRefundInfo info);
     Task CancelPendingAsync(IEnumerable<Payment> payments);
     Task<List<Payment>> LoadPaymentsAsync(PaymentPurpose purpose, int referenceId);
 }
 
-public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe) : IRefundProcessor
+public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe, CoachessSettings settings) : IRefundProcessor
 {
+    public const string DashboardRefundReason = "Refundacija pokrenuta iz Stripe Dashboard-a";
+
     public async Task<long> RefundRemainingAsync(IEnumerable<Payment> payments, string reason, int? processedByUserId)
     {
         long total = 0;
@@ -46,40 +52,68 @@ public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe)
         }
 
         var refundNumber = payment.Refunds.Count + 1;
-        var result = await stripe.RefundAsync(payment.StripePaymentIntentId, amountCents, $"refund-{payment.Id}-{refundNumber}-{amountCents}");
-        var refund = new Refund
-        {
-            Payment = payment,
-            AmountCents = amountCents,
-            StripeRefundId = result.Id,
-            Reason = reason,
-            Status = result.Status is "succeeded" or "pending" ? RefundStatus.Succeeded : RefundStatus.Failed,
-            ProcessedByUserId = processedByUserId,
-            CreatedAt = DateTime.UtcNow
-        };
-        payment.Refunds.Add(refund);
-        if (refund.Status == RefundStatus.Failed)
+        var result = await stripe.RefundAsync(payment.StripePaymentIntentId, amountCents, payment.Id, $"refund-{payment.Id}-{refundNumber}-{amountCents}");
+        var status = MapStatus(result.Status);
+        if (status == RefundStatus.Failed)
         {
             throw new PaymentProviderException("Platni servis je odbio refundaciju.");
         }
 
-        var previousStatus = payment.Status;
-        payment.RefundedAmountCents += amountCents;
-        payment.Status = payment.RefundedAmountCents >= payment.AmountChargedCents ? PaymentStatus.Refunded : PaymentStatus.PartiallyRefunded;
-        if (payment.PayoutStatus == PayoutStatus.Pending && payment.AmountChargedCents > 0)
+        AddRefund(payment, result.Id, amountCents, reason, status, processedByUserId);
+        return amountCents;
+    }
+
+    public async Task<Refund?> RecordExternalRefundAsync(StripeRefundInfo info)
+    {
+        if (info.CreatedByCoachess || info.PaymentIntentId is null || await db.Refunds.AnyAsync(r => r.StripeRefundId == info.Id))
         {
-            var remainingShare = (decimal)(payment.AmountChargedCents - payment.RefundedAmountCents) / payment.AmountChargedCents;
-            var originalPayout = payment.CoachPayoutCents;
-            payment.CoachPayoutCents = (long)Math.Round(originalPayout * remainingShare, MidpointRounding.AwayFromZero);
-            payment.PlatformFeeCents = payment.AmountChargedCents - payment.RefundedAmountCents - payment.CoachPayoutCents;
-            if (payment.CoachPayoutCents == 0)
-            {
-                payment.PayoutStatus = PayoutStatus.NotApplicable;
-            }
+            return null;
         }
 
-        AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, previousStatus.ToString(), payment.Status.ToString(), processedByUserId, reason);
-        return amountCents;
+        var payment = await db.Payments.Include(p => p.Refunds).FirstOrDefaultAsync(p => p.StripePaymentIntentId == info.PaymentIntentId);
+        if (payment is null || payment.Status is not (PaymentStatus.Succeeded or PaymentStatus.PartiallyRefunded))
+        {
+            return null;
+        }
+
+        var status = MapStatus(info.Status);
+        var amount = Math.Min(info.Amount, payment.AmountChargedCents - payment.RefundedAmountCents);
+        if (status == RefundStatus.Failed || amount <= 0)
+        {
+            return null;
+        }
+
+        var reason = string.IsNullOrEmpty(info.Reason) ? DashboardRefundReason : $"{DashboardRefundReason} ({info.Reason})";
+        return AddRefund(payment, info.Id, amount, reason, status, null);
+    }
+
+    public async Task<RefundStatusChange?> UpdateRefundStatusAsync(StripeRefundInfo info)
+    {
+        var refund = await db.Refunds.Include(r => r.Payment).ThenInclude(p => p.Refunds).FirstOrDefaultAsync(r => r.StripeRefundId == info.Id);
+        if (refund is null)
+        {
+            return null;
+        }
+
+        var previous = refund.Status;
+        var status = MapStatus(info.Status);
+        if (status == previous || previous == RefundStatus.Failed)
+        {
+            return null;
+        }
+
+        refund.Status = status;
+        if (status == RefundStatus.Failed)
+        {
+            var payment = refund.Payment;
+            var previousPaymentStatus = payment.Status;
+            payment.RefundedAmountCents = Math.Max(0, payment.RefundedAmountCents - refund.AmountCents);
+            RecalculateAfterRefund(payment);
+            AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, previousPaymentStatus.ToString(), payment.Status.ToString(), null,
+                $"Stripe refundacija {refund.StripeRefundId} nije uspjela – iznos je vraćen u saldo uplate");
+        }
+
+        return new RefundStatusChange(refund, previous);
     }
 
     public async Task CancelPendingAsync(IEnumerable<Payment> payments)
@@ -103,4 +137,52 @@ public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe)
         };
         return query.ToListAsync();
     }
+
+    private Refund AddRefund(Payment payment, string stripeRefundId, long amountCents, string reason, RefundStatus status, int? processedByUserId)
+    {
+        var refund = new Refund
+        {
+            Payment = payment,
+            AmountCents = amountCents,
+            StripeRefundId = stripeRefundId,
+            Reason = reason,
+            Status = status,
+            ProcessedByUserId = processedByUserId,
+            CreatedAt = DateTime.UtcNow
+        };
+        payment.Refunds.Add(refund);
+
+        var previousStatus = payment.Status;
+        payment.RefundedAmountCents += amountCents;
+        RecalculateAfterRefund(payment);
+        AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, previousStatus.ToString(), payment.Status.ToString(), processedByUserId,
+            status == RefundStatus.Pending ? $"{reason} (refundacija u obradi kod Stripe-a)" : reason);
+        return refund;
+    }
+
+    private void RecalculateAfterRefund(Payment payment)
+    {
+        var remaining = payment.AmountChargedCents - payment.RefundedAmountCents;
+        payment.Status = payment.RefundedAmountCents <= 0 ? PaymentStatus.Succeeded
+            : remaining <= 0 ? PaymentStatus.Refunded
+            : PaymentStatus.PartiallyRefunded;
+
+        if (payment.CoachProfileId is null || payment.PayoutStatus == PayoutStatus.Paid)
+        {
+            payment.PlatformFeeCents = payment.CoachProfileId is null ? Math.Max(0, remaining) : payment.PlatformFeeCents;
+            return;
+        }
+
+        var (fee, payout) = PriceCalculator.Split(Math.Max(0, remaining), settings.PlatformCommissionPercent, true);
+        payment.PlatformFeeCents = fee;
+        payment.CoachPayoutCents = payout;
+        payment.PayoutStatus = payout > 0 ? PayoutStatus.Pending : PayoutStatus.NotApplicable;
+    }
+
+    private static RefundStatus MapStatus(string status) => status switch
+    {
+        "succeeded" => RefundStatus.Succeeded,
+        "pending" or "requires_action" => RefundStatus.Pending,
+        _ => RefundStatus.Failed
+    };
 }
