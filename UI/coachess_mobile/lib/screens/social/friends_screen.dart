@@ -81,12 +81,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
     final selected = await showDialog<TimeControl>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: Text('Izazovi ${user.username}'),
+        title: Text(tr('Challenge {name}', {'name': user.username})),
         children: [for (final t in controls) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, t), child: Text(t.name))],
       ),
     );
     if (selected == null) return;
-    await _call(() => _api.post('/api/challenges', {'challengedUserId': user.id, 'timeControlId': selected.id}), 'Izazov je poslan. Partija počinje kada ${user.username} prihvati (Play ekran).');
+    await _call(() => _api.post('/api/challenges', {'challengedUserId': user.id, 'timeControlId': selected.id}), tr('Challenge sent. The game starts when {name} accepts (Play screen).', {'name': user.username}));
   }
 
   Widget _userTile(PublicUser u, {Widget? trailing, String? extra}) => ListTile(
@@ -97,7 +97,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
         title: Text('${u.fullName} (${u.username})'),
         subtitle: Text([
           'ELO ${u.rating}',
-          u.isOnline ? (u.currentActivity ?? 'Online') : 'Offline',
+          u.isOnline ? (u.currentActivity ?? tr('Online')) : tr('Offline'),
           ?extra,
         ].join(' · ')),
         trailing: trailing,
@@ -111,18 +111,18 @@ class _FriendsScreenState extends State<FriendsScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Friends & Social'),
+          title: Text(tr('Friends & Social')),
           bottom: TabBar(tabs: [
-            const Tab(text: 'Prijatelji'),
-            Tab(child: Badge(isLabelVisible: incoming.isNotEmpty, label: Text('${incoming.length}'), child: const Text('Zahtjevi'))),
-            const Tab(text: 'Pronađi'),
+            Tab(text: tr('Friends')),
+            Tab(child: Badge(isLabelVisible: incoming.isNotEmpty, label: Text('${incoming.length}'), child: Text(tr('Requests')))),
+            Tab(text: tr('Find')),
           ]),
         ),
         body: TabBarView(children: [
           _loading
               ? const LoadingView()
               : _friends.isEmpty
-                  ? const EmptyView(message: 'Još nemate prijatelja. Pronađite igrače u kartici "Pronađi".')
+                  ? EmptyView(message: tr('You have no friends yet. Find players on the "Find" tab.'))
                   : RefreshIndicator(
                       onRefresh: _load,
                       child: ListView(children: [
@@ -132,37 +132,37 @@ class _FriendsScreenState extends State<FriendsScreen> {
                               if (v == 'challenge') await _challenge(f.user);
                               if (v == 'message' && context.mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(friend: f.user)));
                               if (v == 'remove' && context.mounted) {
-                                if (await confirmAction(context, title: 'Uklanjanje prijatelja', message: 'Ukloniti ${f.user.username} iz prijatelja?', confirmLabel: 'Ukloni', destructive: true)) {
-                                  await _call(() => _api.delete('/api/friends/${f.friendshipId}'), 'Prijatelj je uklonjen.');
+                                if (await confirmAction(context, title: tr('Remove friend'), message: tr('Remove {name} from your friends?', {'name': f.user.username}), confirmLabel: tr('Remove'), destructive: true)) {
+                                  await _call(() => _api.delete('/api/friends/${f.friendshipId}'), tr('The friend was removed.'));
                                 }
                               }
                             },
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(value: 'challenge', child: ListTile(leading: Icon(Icons.sports_esports), title: Text('Izazovi na partiju'))),
-                              PopupMenuItem(value: 'message', child: ListTile(leading: Icon(Icons.chat_bubble_outline), title: Text('Pošalji poruku'))),
-                              PopupMenuItem(value: 'remove', child: ListTile(leading: Icon(Icons.person_remove), title: Text('Ukloni'))),
+                            itemBuilder: (_) => [
+                              PopupMenuItem(value: 'challenge', child: ListTile(leading: Icon(Icons.sports_esports), title: Text(tr('Challenge to a game')))),
+                              PopupMenuItem(value: 'message', child: ListTile(leading: Icon(Icons.chat_bubble_outline), title: Text(tr('Send a message')))),
+                              PopupMenuItem(value: 'remove', child: ListTile(leading: Icon(Icons.person_remove), title: Text(tr('Remove')))),
                             ],
                           )),
                       ]),
                     ),
           ListView(children: [
-            const SectionTitle('  Dolazni zahtjevi'),
-            if (incoming.isEmpty) const ListTile(title: Text('Nema dolaznih zahtjeva.')),
+            SectionTitle(tr('Incoming requests')),
+            if (incoming.isEmpty) ListTile(title: Text(tr('No incoming requests.'))),
             for (final r in incoming)
               _userTile(r.user, trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(tooltip: 'Odbij', onPressed: () => _call(() => _api.post('/api/friends/${r.friendshipId}/decline'), 'Zahtjev je odbijen.'), icon: const Icon(Icons.close, color: Colors.red)),
-                IconButton(tooltip: 'Prihvati', onPressed: () => _call(() => _api.post('/api/friends/${r.friendshipId}/accept'), '${r.user.username} je sada vaš prijatelj.'), icon: const Icon(Icons.check, color: Colors.green)),
+                IconButton(tooltip: tr('Decline'), onPressed: () => _call(() => _api.post('/api/friends/${r.friendshipId}/decline'), tr('The request was declined.')), icon: const Icon(Icons.close, color: Colors.red)),
+                IconButton(tooltip: tr('Accept'), onPressed: () => _call(() => _api.post('/api/friends/${r.friendshipId}/accept'), tr('{name} is now your friend.', {'name': r.user.username})), icon: const Icon(Icons.check, color: Colors.green)),
               ])),
-            const SectionTitle('  Poslani zahtjevi'),
-            if (outgoing.isEmpty) const ListTile(title: Text('Nema poslanih zahtjeva na čekanju.')),
+            SectionTitle(tr('Sent requests')),
+            if (outgoing.isEmpty) ListTile(title: Text(tr('No pending sent requests.'))),
             for (final r in outgoing)
-              _userTile(r.user, extra: 'čeka odgovor', trailing: TextButton(onPressed: () => _call(() => _api.delete('/api/friends/${r.friendshipId}'), 'Zahtjev je povučen.'), child: const Text('Povuci'))),
+              _userTile(r.user, extra: tr('awaiting a reply'), trailing: TextButton(onPressed: () => _call(() => _api.delete('/api/friends/${r.friendshipId}'), tr('The request was withdrawn.')), child: Text(tr('Withdraw')))),
           ]),
           Column(children: [
             Padding(
               padding: const EdgeInsets.all(12),
               child: TextField(
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Korisničko ime ili ime (min. 2 znaka)'),
+                decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Username or name (min. 2 characters)')),
                 onChanged: (v) {
                   _debounce?.cancel();
                   _debounce = Timer(const Duration(milliseconds: 400), () => _search(v.trim()));
@@ -171,18 +171,18 @@ class _FriendsScreenState extends State<FriendsScreen> {
             ),
             Expanded(
               child: _found == null
-                  ? const EmptyView(message: 'Unesite pojam za pretragu igrača.', icon: Icons.person_search)
+                  ? EmptyView(message: tr('Enter a search term to find players.'), icon: Icons.person_search)
                   : _found!.items.isEmpty
-                      ? const EmptyView(message: 'Nema igrača za zadani pojam.')
+                      ? EmptyView(message: tr('No players match the search.'))
                       : ListView(children: [
                           for (final u in _found!.items)
                             _userTile(u.user, trailing: u.canSendRequest
                                 ? FilledButton.tonal(
                                     onPressed: () async {
-                                      await _call(() => _api.post('/api/friends/requests', {'userId': u.user.id}), 'Zahtjev za prijateljstvo je poslan.');
+                                      await _call(() => _api.post('/api/friends/requests', {'userId': u.user.id}), tr('The friend request was sent.'));
                                       await _search(u.user.username);
                                     },
-                                    child: const Text('Dodaj'),
+                                    child: Text(tr('Add')),
                                   )
                                 : Text(u.friendshipStatus?.label ?? '')),
                         ]),
@@ -236,7 +236,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _send() async {
     final text = _controller.text.trim();
     if (text.isEmpty) {
-      setState(() => _error = 'Poruka ne može biti prazna.');
+      setState(() => _error = tr('The message cannot be empty.'));
       return;
     }
     try {
@@ -283,7 +283,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Row(children: [
-                Expanded(child: TextField(controller: _controller, maxLength: 1000, decoration: InputDecoration(hintText: 'Poruka...', errorText: _error, counterText: ''))),
+                Expanded(child: TextField(controller: _controller, maxLength: 1000, decoration: InputDecoration(hintText: tr('Message...'), errorText: _error, counterText: ''))),
                 IconButton(onPressed: _send, icon: const Icon(Icons.send)),
               ]),
             ),

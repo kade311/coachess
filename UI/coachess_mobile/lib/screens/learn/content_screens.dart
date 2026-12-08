@@ -21,7 +21,7 @@ Future<void> openVideo(BuildContext context, int id) async {
   try {
     final video = VideoGuide.fromJson(await context.read<ApiClient>().post('/api/video-guides/$id/open') as Json);
     if (video.videoUrl == null || !await launchUrl(Uri.parse(video.videoUrl!), mode: LaunchMode.externalApplication)) {
-      if (context.mounted) showError(context, ApiException(0, 'Video nije moguće otvoriti na ovom uređaju.'));
+      if (context.mounted) showError(context, ApiException(0, tr('The video cannot be opened on this device.')));
     }
   } on ApiException catch (e) {
     if (!context.mounted) return;
@@ -83,13 +83,13 @@ class _VideoGuidesScreenState extends State<VideoGuidesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Video Guides')),
+        appBar: AppBar(title: Text(tr('Video guides'))),
         body: Column(children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.all(8),
             child: Row(children: [
-              ChoiceChip(label: const Text('Sva videa'), selected: _categoryId == null, onSelected: (_) {
+              ChoiceChip(label: Text(tr('All videos')), selected: _categoryId == null, onSelected: (_) {
                 setState(() => _categoryId = null);
                 _loader.reload();
               }),
@@ -102,7 +102,7 @@ class _VideoGuidesScreenState extends State<VideoGuidesScreen> {
                   }),
                 ),
               const SizedBox(width: 16),
-              FilterChip(label: const Text('Samo besplatno'), selected: _premium == false, onSelected: (v) {
+              FilterChip(label: Text(tr('Free only')), selected: _premium == false, onSelected: (v) {
                 setState(() => _premium = v ? false : null);
                 _loader.reload();
               }),
@@ -113,7 +113,7 @@ class _VideoGuidesScreenState extends State<VideoGuidesScreen> {
               listenable: _loader,
               builder: (context, _) {
                 if (_loader.items.isEmpty && _loader.loading) return const LoadingView();
-                if (_loader.items.isEmpty) return const EmptyView(message: 'Nema video vodiča u ovoj kategoriji.');
+                if (_loader.items.isEmpty) return EmptyView(message: tr('No video guides in this category.'));
                 final featured = _loader.items.first;
                 return ListView(padding: const EdgeInsets.all(12), children: [
                   Card(
@@ -126,7 +126,7 @@ class _VideoGuidesScreenState extends State<VideoGuidesScreen> {
                           padding: const EdgeInsets.all(12),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
-                              const Chip(label: Text('Istaknuto')),
+                              Chip(label: Text(tr('Featured'))),
                               const Spacer(),
                               if (featured.isPremium) Icon(featured.isLocked ? Icons.lock : Icons.workspace_premium, color: Colors.amber.shade800),
                             ]),
@@ -139,7 +139,7 @@ class _VideoGuidesScreenState extends State<VideoGuidesScreen> {
                     ),
                   ),
                   for (final v in _loader.items.skip(1)) VideoTile(video: v),
-                  if (_loader.hasMore) TextButton(onPressed: _loader.loadMore, child: const Text('Učitaj još')),
+                  if (_loader.hasMore) TextButton(onPressed: _loader.loadMore, child: Text(tr('Load more'))),
                 ]);
               },
             ),
@@ -149,10 +149,10 @@ class _VideoGuidesScreenState extends State<VideoGuidesScreen> {
 }
 
 class CoursesScreen extends StatefulWidget {
-  const CoursesScreen({super.key, this.categoryName, this.title = 'Kursevi i lekcije'});
+  const CoursesScreen({super.key, this.categoryName, this.title});
 
   final String? categoryName;
-  final String title;
+  final String? title;
 
   @override
   State<CoursesScreen> createState() => _CoursesScreenState();
@@ -185,13 +185,13 @@ class _CoursesScreenState extends State<CoursesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(title: Text(widget.title ?? tr('Courses and lessons'))),
         body: _error != null
             ? ErrorView(message: _error!.message, onRetry: _load)
             : _courses == null
                 ? const LoadingView()
                 : _courses!.isEmpty
-                    ? const EmptyView(message: 'Nema dostupnih kurseva.')
+                    ? EmptyView(message: tr('No courses available.'))
                     : RefreshIndicator(
                         onRefresh: _load,
                         child: ListView(padding: const EdgeInsets.all(12), children: [
@@ -201,7 +201,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                                 leading: AuthImage(fileId: c.imageFileId, width: 80, height: 48),
                                 title: Text(c.title),
                                 subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('${c.level.label} · ${c.lessonCount} lekcija · ${c.authorName}'),
+                                  Text('${c.level.label} · ${tr('{n} lessons', {'n': c.lessonCount})} · ${c.authorName}'),
                                   const SizedBox(height: 4),
                                   LinearProgressIndicator(value: c.progress),
                                 ]),
@@ -248,7 +248,7 @@ class _CourseScreenState extends State<CourseScreen> {
   Widget build(BuildContext context) {
     final c = _course;
     return Scaffold(
-      appBar: AppBar(title: Text(c?.title ?? 'Kurs')),
+      appBar: AppBar(title: Text(c?.title ?? tr('Course'))),
       body: c == null
           ? const LoadingView()
           : ListView(padding: const EdgeInsets.all(16), children: [
@@ -256,19 +256,19 @@ class _CourseScreenState extends State<CourseScreen> {
               const SizedBox(height: 12),
               Text(c.description ?? '', style: Theme.of(context).textTheme.bodyLarge),
               const SizedBox(height: 8),
-              Text('Napredak: ${c.completedLessons}/${c.lessonCount} lekcija'),
+              Text(tr('Progress: {done}/{total} lessons', {'done': c.completedLessons, 'total': c.lessonCount})),
               LinearProgressIndicator(value: c.progress),
               if (c.isLocked)
                 Card(
                   color: Colors.amber.shade50,
                   child: ListTile(
                     leading: const Icon(Icons.lock),
-                    title: const Text('Premium kurs'),
-                    subtitle: const Text('Prva lekcija je besplatna, ostale zahtijevaju Coachess Premium.'),
+                    title: Text(tr('Premium course')),
+                    subtitle: Text(tr('The first lesson is free; the others require Coachess Premium.')),
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumScreen())),
                   ),
                 ),
-              const SectionTitle('Lekcije'),
+              SectionTitle(tr('Lessons')),
               for (final l in c.lessons)
                 Card(
                   child: ListTile(
@@ -295,7 +295,7 @@ class LessonScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('Lekcija ${lesson.orderNo}')),
+        appBar: AppBar(title: Text(tr('Lesson {n}', {'n': lesson.orderNo}))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           Text(lesson.title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
@@ -310,16 +310,16 @@ class LessonScreen extends StatelessWidget {
                     try {
                       await context.read<ApiClient>().post('/api/courses/lessons/${lesson.id}/complete');
                       if (!context.mounted) return;
-                      showSuccess(context, 'Lekcija je označena kao završena.');
+                      showSuccess(context, tr('The lesson was marked as completed.'));
                       Navigator.pop(context);
                     } on ApiException catch (e) {
                       if (context.mounted) showError(context, e);
                     }
                   },
             icon: const Icon(Icons.check),
-            label: const Text('Označi lekciju završenom'),
+            label: Text(tr('Mark lesson as completed')),
           ),
-          if (lesson.isCompleted) const DisabledReason(reason: 'Lekcija je već završena.'),
+          if (lesson.isCompleted) DisabledReason(reason: tr('The lesson is already completed.')),
         ]),
       );
 }

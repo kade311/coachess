@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../chess/chess_rules.dart';
+import '../i18n/i18n.dart';
 
 class ChessBoardView extends StatefulWidget {
   const ChessBoardView({
@@ -78,12 +79,12 @@ class _ChessBoardViewState extends State<ChessBoardView> {
   Future<String?> _askPromotion(bool white) => showDialog<String>(
         context: context,
         builder: (ctx) => SimpleDialog(
-          title: const Text('Promocija pješaka'),
+          title: Text(tr('Pawn promotion')),
           children: [
             for (final p in const ['q', 'r', 'b', 'n'])
               SimpleDialogOption(
                 onPressed: () => Navigator.pop(ctx, p),
-                child: Text('${_glyphs[p]}  ${const {'q': 'Dama', 'r': 'Top', 'b': 'Lovac', 'n': 'Skakač'}[p]}', style: const TextStyle(fontSize: 20)),
+                child: Text('${_glyphs[p]}  ${{'q': tr('Queen'), 'r': tr('Rook'), 'b': tr('Bishop'), 'n': tr('Knight')}[p]}', style: const TextStyle(fontSize: 20)),
               ),
           ],
         ),
@@ -98,7 +99,7 @@ class _ChessBoardViewState extends State<ChessBoardView> {
         child: Container(
           color: Colors.grey.shade200,
           alignment: Alignment.center,
-          child: const Text('Neispravna pozicija (FEN)'),
+          child: Text(tr('Invalid position (FEN)')),
         ),
       );
     }
@@ -144,7 +145,11 @@ class _ChessBoardViewState extends State<ChessBoardView> {
             Positioned(left: 2, top: 1, child: Text('${rank + 1}', style: TextStyle(fontSize: cell * 0.16, color: light ? const Color(0xFF769656) : const Color(0xFFEEEED2)))),
           if (row == 7)
             Positioned(right: 2, bottom: 0, child: Text('abcdefgh'[file], style: TextStyle(fontSize: cell * 0.16, color: light ? const Color(0xFF769656) : const Color(0xFFEEEED2)))),
-          if (piece != null)
+          // ♟ (U+265F) is an emoji code point: Android draws it as a black emoji and ignores the
+          // text colour, so pawns are painted as vector shapes instead of using the glyph.
+          if (piece != null && piece.toLowerCase() == 'p')
+            CustomPaint(size: Size.square(cell * 0.8), painter: PawnPainter(white: ChessPosition.isWhitePiece(piece)))
+          else if (piece != null)
             Text(
               _glyphs[piece.toLowerCase()]!,
               style: TextStyle(
@@ -170,4 +175,42 @@ class _ChessBoardViewState extends State<ChessBoardView> {
       ),
     );
   }
+}
+
+/// Pawn drawn from simple vector shapes so it keeps its colour on every platform.
+class PawnPainter extends CustomPainter {
+  const PawnPainter({required this.white});
+
+  final bool white;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final head = Path()..addOval(Rect.fromCircle(center: Offset(w * 0.5, h * 0.27), radius: w * 0.13));
+    final collar = Path()..addRRect(RRect.fromLTRBR(w * 0.37, h * 0.40, w * 0.63, h * 0.47, Radius.circular(w * 0.03)));
+    final body = Path()
+      ..moveTo(w * 0.42, h * 0.46)
+      ..quadraticBezierTo(w * 0.41, h * 0.64, w * 0.30, h * 0.77)
+      ..lineTo(w * 0.70, h * 0.77)
+      ..quadraticBezierTo(w * 0.59, h * 0.64, w * 0.58, h * 0.46)
+      ..close();
+    final base = Path()..addRRect(RRect.fromLTRBR(w * 0.24, h * 0.76, w * 0.76, h * 0.88, Radius.circular(w * 0.04)));
+    var shape = Path.combine(PathOperation.union, head, collar);
+    shape = Path.combine(PathOperation.union, shape, body);
+    shape = Path.combine(PathOperation.union, shape, base);
+
+    canvas.drawPath(shape, Paint()..color = white ? Colors.white : const Color(0xFF1B1B1B));
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * (white ? 0.045 : 0.03)
+        ..strokeJoin = StrokeJoin.round
+        ..color = white ? Colors.black : Colors.white54,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant PawnPainter oldDelegate) => oldDelegate.white != white;
 }

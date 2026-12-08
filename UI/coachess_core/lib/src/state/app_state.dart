@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
+import '../i18n/i18n.dart';
 import '../models/models.dart';
 
 class AuthState extends ChangeNotifier {
@@ -22,7 +23,7 @@ class AuthState extends ChangeNotifier {
     api.token = response.token;
     if (requiredRole != null && !response.user.roles.contains(requiredRole)) {
       await _serverLogout();
-      throw ApiException(403, 'Ovaj račun nema pristup ovoj aplikaciji (potrebna uloga: $requiredRole).');
+      throw ApiException(403, tr('This account cannot use this application (required role: {role}).', {'role': requiredRole}));
     }
     _user = response.user;
     sessionMessage = null;
@@ -56,7 +57,7 @@ class AuthState extends ChangeNotifier {
     try {
       await api.post('/api/auth/logout');
     } on ApiException catch (e) {
-      debugPrint('Odjava na serveru nije uspjela: ${e.message}');
+      debugPrint('Server logout failed: ${e.message}');
     } finally {
       api.token = null;
     }
@@ -66,7 +67,7 @@ class AuthState extends ChangeNotifier {
     api.token = null;
     if (_user != null) {
       _user = null;
-      sessionMessage = 'Sesija je istekla. Prijavite se ponovo.';
+      sessionMessage = tr('Your session has expired. Please sign in again.');
       notifyListeners();
     }
   }

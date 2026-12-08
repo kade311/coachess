@@ -15,14 +15,14 @@ public class ReferenceDto
 
 public class ReferenceUpsertRequest
 {
-    [Required(ErrorMessage = "Naziv je obavezan.")]
-    [StringLength(100, MinimumLength = 2, ErrorMessage = "Naziv mora imati između 2 i 100 znakova.")]
+    [Required(ErrorMessage = "Name is required.")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "The name must have between 2 and 100 characters.")]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(20, ErrorMessage = "Kod može imati najviše 20 znakova.")]
+    [StringLength(20, ErrorMessage = "The code can have at most 20 characters.")]
     public string? Code { get; set; }
 
-    [StringLength(500, ErrorMessage = "Opis može imati najviše 500 znakova.")]
+    [StringLength(500, ErrorMessage = "The description can have at most 500 characters.")]
     public string? Description { get; set; }
 }
 
@@ -38,17 +38,17 @@ public class TimeControlDto
 
 public class TimeControlUpsertRequest
 {
-    [Required(ErrorMessage = "Naziv je obavezan.")]
-    [StringLength(50, MinimumLength = 2, ErrorMessage = "Naziv mora imati između 2 i 50 znakova.")]
+    [Required(ErrorMessage = "Name is required.")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "The name must have between 2 and 50 characters.")]
     public string Name { get; set; } = string.Empty;
 
-    [EnumDataType(typeof(TimeControlCategory), ErrorMessage = "Odaberite kategoriju (Bullet, Blitz, Rapid, Classical).")]
+    [EnumDataType(typeof(TimeControlCategory), ErrorMessage = "Choose a category (Bullet, Blitz, Rapid, Classical).")]
     public TimeControlCategory Category { get; set; }
 
-    [Range(1, 180, ErrorMessage = "Osnovno vrijeme mora biti između 1 i 180 minuta.")]
+    [Range(1, 180, ErrorMessage = "Base time must be between 1 and 180 minutes.")]
     public int BaseMinutes { get; set; }
 
-    [Range(0, 60, ErrorMessage = "Inkrement mora biti između 0 i 60 sekundi.")]
+    [Range(0, 60, ErrorMessage = "Increment must be between 0 and 60 seconds.")]
     public int IncrementSeconds { get; set; }
 }
 
@@ -65,17 +65,17 @@ public class SubscriptionPlanDto
 
 public class SubscriptionPlanUpsertRequest
 {
-    [Required(ErrorMessage = "Naziv je obavezan.")]
-    [StringLength(50, MinimumLength = 2, ErrorMessage = "Naziv mora imati između 2 i 50 znakova.")]
+    [Required(ErrorMessage = "Name is required.")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "The name must have between 2 and 50 characters.")]
     public string Name { get; set; } = string.Empty;
 
-    [EnumDataType(typeof(SubscriptionInterval), ErrorMessage = "Odaberite interval (mjesečno ili godišnje).")]
+    [EnumDataType(typeof(SubscriptionInterval), ErrorMessage = "Choose an interval (monthly or yearly).")]
     public SubscriptionInterval Interval { get; set; }
 
-    [Range(100, 100000, ErrorMessage = "Cijena mora biti između 1,00 i 1000,00 EUR (unos u centima: 100-100000).")]
+    [Range(100, 100000, ErrorMessage = "The price must be between 1.00 and 1000.00 EUR (entered in cents: 100-100000).")]
     public long PriceCents { get; set; }
 
-    [StringLength(500, ErrorMessage = "Opis može imati najviše 500 znakova.")]
+    [StringLength(500, ErrorMessage = "The description can have at most 500 characters.")]
     public string? Description { get; set; }
 
     public bool IsActive { get; set; } = true;

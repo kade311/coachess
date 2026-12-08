@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../api/api_client.dart';
+import '../i18n/i18n.dart';
 import '../models/enums.dart';
 
 class AuthImage extends StatelessWidget {
@@ -64,7 +65,7 @@ class ErrorView extends StatelessWidget {
             Text(message, textAlign: TextAlign.center),
             if (onRetry != null) ...[
               const SizedBox(height: 12),
-              OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Pokušaj ponovo')),
+              OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: Text(tr('Try again'))),
             ],
           ]),
         ),
@@ -163,21 +164,21 @@ class DisabledReason extends StatelessWidget {
       );
 }
 
-Future<bool> confirmAction(BuildContext context, {required String title, required String message, String confirmLabel = 'Potvrdi', bool destructive = false}) async {
+Future<bool> confirmAction(BuildContext context, {required String title, required String message, String? confirmLabel, bool destructive = false}) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Row(children: [
         Expanded(child: Text(title)),
-        IconButton(onPressed: () => Navigator.pop(ctx, false), icon: const Icon(Icons.close), tooltip: 'Zatvori'),
+        IconButton(onPressed: () => Navigator.pop(ctx, false), icon: const Icon(Icons.close), tooltip: tr('Close')),
       ]),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Odustani')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
         FilledButton(
           style: destructive ? FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error) : null,
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? tr('Confirm')),
         ),
       ],
     ),
@@ -185,7 +186,7 @@ Future<bool> confirmAction(BuildContext context, {required String title, require
   return result ?? false;
 }
 
-Future<String?> askReason(BuildContext context, {required String title, required String hint, String confirmLabel = 'Potvrdi', bool required = true}) {
+Future<String?> askReason(BuildContext context, {required String title, required String hint, String? confirmLabel, bool required = true}) {
   final controller = TextEditingController();
   final formKey = GlobalKey<FormState>();
   return showDialog<String>(
@@ -193,7 +194,7 @@ Future<String?> askReason(BuildContext context, {required String title, required
     builder: (ctx) => AlertDialog(
       title: Row(children: [
         Expanded(child: Text(title)),
-        IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close), tooltip: 'Zatvori'),
+        IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close), tooltip: tr('Close')),
       ]),
       content: Form(
         key: formKey,
@@ -203,22 +204,22 @@ Future<String?> askReason(BuildContext context, {required String title, required
             controller: controller,
             maxLines: 4,
             maxLength: 500,
-            decoration: InputDecoration(labelText: 'Razlog', hintText: hint, border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: tr('Reason'), hintText: hint, border: const OutlineInputBorder()),
             validator: (v) {
               final text = v?.trim() ?? '';
               if (!required && text.isEmpty) return null;
-              return text.length < 5 ? 'Razlog mora imati najmanje 5 znakova.' : null;
+              return text.length < 5 ? tr('The reason must have at least 5 characters.') : null;
             },
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Odustani')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
         FilledButton(
           onPressed: () {
             if (formKey.currentState!.validate()) Navigator.pop(ctx, controller.text.trim());
           },
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? tr('Confirm')),
         ),
       ],
     ),
@@ -226,7 +227,7 @@ Future<String?> askReason(BuildContext context, {required String title, required
 }
 
 void showError(BuildContext context, Object error) {
-  final message = error is ApiException ? error.fullMessage : 'Došlo je do neočekivane greške.';
+  final message = error is ApiException ? error.fullMessage : tr('An unexpected error occurred.');
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), backgroundColor: Theme.of(context).colorScheme.error));
 }
 
@@ -244,10 +245,38 @@ class PagerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-        Text('Ukupno: $total'),
+        Text(tr('Total: {n}', {'n': total})),
         const SizedBox(width: 16),
-        IconButton(onPressed: page > 1 ? () => onPage(page - 1) : null, icon: const Icon(Icons.chevron_left), tooltip: 'Prethodna'),
-        Text('Stranica $page / $pageCount'),
-        IconButton(onPressed: page < pageCount ? () => onPage(page + 1) : null, icon: const Icon(Icons.chevron_right), tooltip: 'Sljedeća'),
+        IconButton(onPressed: page > 1 ? () => onPage(page - 1) : null, icon: const Icon(Icons.chevron_left), tooltip: tr('Previous')),
+        Text(tr('Page {page} / {count}', {'page': page, 'count': pageCount})),
+        IconButton(onPressed: page < pageCount ? () => onPage(page + 1) : null, icon: const Icon(Icons.chevron_right), tooltip: tr('Next')),
       ]);
+}
+
+/// Compact EN/BS language picker used in app bars and on the login screens.
+class LanguageSwitcher extends StatelessWidget {
+  const LanguageSwitcher({super.key, this.color});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: I18n.instance,
+        builder: (context, _) => PopupMenuButton<AppLanguage>(
+          tooltip: tr('Language'),
+          initialValue: I18n.instance.language,
+          onSelected: I18n.instance.setLanguage,
+          itemBuilder: (_) => [
+            for (final l in AppLanguage.values) PopupMenuItem(value: l, child: Text('${l.short}  ${l.nativeName}')),
+          ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.language, size: 20, color: color),
+              const SizedBox(width: 4),
+              Text(I18n.instance.language.short, style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+            ]),
+          ),
+        ),
+      );
 }

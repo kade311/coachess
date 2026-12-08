@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Coachess.Model.Exceptions;
+using Coachess.Model.Localization;
 using Coachess.Services.Infrastructure;
 using Coachess.Services.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -60,7 +61,7 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         {
             logger.LogError(ex, "Unhandled exception for {Method} {Path} (user {User}, trace {TraceId})",
                 context.Request.Method, context.Request.Path, context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous", context.TraceIdentifier);
-            var message = environment.IsDevelopment() ? ex.ToString() : $"Došlo je do greške na serveru. Pokušajte ponovo. (Referenca: {context.TraceIdentifier})";
+            var message = environment.IsDevelopment() ? ex.ToString() : L.T($"Something went wrong on the server. Please try again. (Reference: {context.TraceIdentifier})");
             await WriteAsync(context, StatusCodes.Status500InternalServerError, message, null);
         }
     }
@@ -121,7 +122,7 @@ public sealed class GameHub(IGameService games, ILogger<GameHub> logger) : Hub
         if (!await games.IsParticipantAsync(gameId, userId))
         {
             logger.LogWarning("User {UserId} tried to join game {GameId} without being a participant", userId, gameId);
-            throw new HubException("Niste učesnik ove partije.");
+            throw new HubException(L.T($"You are not a player in this game."));
         }
 
         await Groups.AddToGroupAsync(Context.ConnectionId, GameGroup(gameId));

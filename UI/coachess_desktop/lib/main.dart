@@ -12,6 +12,8 @@ const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('bs');
+  await initializeDateFormatting('en');
+  await I18n.instance.load();
   final api = ApiClient(apiBaseUrl);
   runApp(MultiProvider(
     providers: [
@@ -55,12 +57,18 @@ class _CoachessAdminAppState extends State<CoachessAdminApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuilding the whole app with a new key applies a language change to every open screen.
+    return ListenableBuilder(listenable: I18n.instance, builder: (context, _) => _app(I18n.instance.language));
+  }
+
+  Widget _app(AppLanguage language) {
     return MaterialApp(
+      key: ValueKey(language),
       navigatorKey: _navigatorKey,
       title: 'Coachess Admin',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('bs'),
-      supportedLocales: const [Locale('bs'), Locale('en')],
+      locale: Locale(language.name),
+      supportedLocales: const [Locale('en'), Locale('bs')],
       localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E5E4E)),

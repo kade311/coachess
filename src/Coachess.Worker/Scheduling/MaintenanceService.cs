@@ -1,6 +1,7 @@
 using Coachess.Model.Enums;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Coachess.Services.Payments;
 using Coachess.Services.Recommender;
@@ -64,7 +65,7 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, Coache
         var db = scope.ServiceProvider.GetRequiredService<CoachessDbContext>();
         var refunds = scope.ServiceProvider.GetRequiredService<IRefundProcessor>();
         var cutoff = DateTime.UtcNow.AddMinutes(-settings.PendingPaymentTimeoutMinutes);
-        const string reason = "Rezervacija nije plaćena u predviđenom roku.";
+        const string reason = "The booking was not paid in time.";
 
         var bookings = await db.TrainingBookings.Include(b => b.Payments).Where(b => b.Status == BookingStatus.Pending && b.CreatedAt < cutoff).Take(100).ToListAsync(cancellationToken);
         var enrollments = await db.GroupSessionEnrollments.Include(e => e.Payments).Where(e => e.Status == BookingStatus.Pending && e.CreatedAt < cutoff).Take(100).ToListAsync(cancellationToken);
@@ -77,7 +78,7 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, Coache
         foreach (var booking in bookings)
         {
             await refunds.CancelPendingAsync(booking.Payments);
-            Expire(db, AuditEntityType.TrainingBooking, booking.Id, booking.StudentUserId, reason, "Termin oslobođen", $"Rezervacija treninga za {booking.StartsAt:dd.MM.yyyy HH:mm} UTC je otkazana jer nije plaćena.");
+            Expire(db, AuditEntityType.TrainingBooking, booking.Id, booking.StudentUserId, reason, L.Both($"Slot released"), L.Both($"The training booking for {booking.StartsAt:dd.MM.yyyy HH:mm} UTC was cancelled because it was not paid."));
             booking.Status = BookingStatus.Cancelled;
             booking.CancelledAt = DateTime.UtcNow;
             booking.CancellationReason = reason;
@@ -86,7 +87,7 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, Coache
         foreach (var enrollment in enrollments)
         {
             await refunds.CancelPendingAsync(enrollment.Payments);
-            Expire(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.UserId, reason, "Mjesto oslobođeno", "Prijava na grupnu sesiju je otkazana jer nije plaćena.");
+            Expire(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.UserId, reason, L.Both($"Seat released"), L.Both($"The group session registration was cancelled because it was not paid."));
             enrollment.Status = BookingStatus.Cancelled;
             enrollment.CancelledAt = DateTime.UtcNow;
             enrollment.CancellationReason = reason;
@@ -95,7 +96,7 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, Coache
         foreach (var registration in registrations)
         {
             await refunds.CancelPendingAsync(registration.Payments);
-            Expire(db, AuditEntityType.TournamentRegistration, registration.Id, registration.UserId, reason, "Registracija istekla", "Registracija na turnir je otkazana jer kotizacija nije plaćena.");
+            Expire(db, AuditEntityType.TournamentRegistration, registration.Id, registration.UserId, reason, L.Both($"Registration expired"), L.Both($"The tournament registration was cancelled because the entry fee was not paid."));
             registration.Status = BookingStatus.Cancelled;
             registration.CancelledAt = DateTime.UtcNow;
             registration.CancellationReason = reason;
@@ -105,10 +106,10 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, Coache
         logger.LogInformation("Expired {Bookings} bookings, {Enrollments} enrollments and {Registrations} registrations", bookings.Count, enrollments.Count, registrations.Count);
     }
 
-    private static void Expire(CoachessDbContext db, AuditEntityType type, int id, int userId, string reason, string title, string message)
+    private static void Expire(CoachessDbContext db, AuditEntityType type, int id, int userId, string reason, LocalizedText title, LocalizedText message)
     {
         AuditTrail.Record(db, type, id, nameof(BookingStatus.Pending), nameof(BookingStatus.Cancelled), null, reason);
-        db.Notifications.Add(new Notification { UserId = userId, Title = title, Message = message, Type = NotificationType.Booking, CreatedAt = DateTime.UtcNow });
+        db.Notifications.Add(new Notification { UserId = userId, Title = title.En, Message = message.En, TitleBs = title.Bs, MessageBs = message.Bs, Type = NotificationType.Booking, CreatedAt = DateTime.UtcNow });
     }
 
     private async Task ExpireSubscriptionsAsync(CancellationToken cancellationToken)
@@ -120,10 +121,12 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, Coache
         foreach (var subscription in expired)
         {
             subscription.Status = SubscriptionStatus.Expired;
-            AuditTrail.Record(db, AuditEntityType.Subscription, subscription.Id, nameof(SubscriptionStatus.Active), nameof(SubscriptionStatus.Expired), null, "Istek perioda pretplate");
+            AuditTrail.Record(db, AuditEntityType.Subscription, subscription.Id, nameof(SubscriptionStatus.Active), nameof(SubscriptionStatus.Expired), null, "Subscription period ended");
             db.Notifications.Add(new Notification
             {
-                UserId = subscription.UserId, Title = "Premium pretplata je istekla", Message = "Obnovite Coachess Premium da zadržite neograničene zagonetke i video lekcije.",
+                UserId = subscription.UserId,
+                Title = "Premium subscription expired", Message = "Renew Coachess Premium to keep unlimited puzzles and video lessons.",
+                TitleBs = "Premium pretplata je istekla", MessageBs = "Obnovite Coachess Premium da zadržite neograničene zagonetke i video lekcije.",
                 Type = NotificationType.Payment, CreatedAt = now
             });
         }

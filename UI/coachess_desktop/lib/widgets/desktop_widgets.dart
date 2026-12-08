@@ -39,10 +39,10 @@ class KpiCard extends StatelessWidget {
 }
 
 class SearchField extends StatefulWidget {
-  const SearchField({super.key, required this.onChanged, this.hint = 'Pretraga...', this.width = 280});
+  const SearchField({super.key, required this.onChanged, this.hint, this.width = 280});
 
   final ValueChanged<String> onChanged;
-  final String hint;
+  final String? hint;
   final double width;
 
   @override
@@ -62,7 +62,7 @@ class _SearchFieldState extends State<SearchField> {
   Widget build(BuildContext context) => SizedBox(
         width: widget.width,
         child: TextField(
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: widget.hint),
+          decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: widget.hint ?? tr('Search...')),
           onChanged: (value) {
             _debounce?.cancel();
             _debounce = Timer(const Duration(milliseconds: 400), () => widget.onChanged(value.trim()));
@@ -79,7 +79,7 @@ class DialogHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
-        IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close), tooltip: 'Zatvori'),
+        IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close), tooltip: tr('Close')),
       ]);
 }
 
@@ -87,7 +87,7 @@ Future<void> saveBytes(BuildContext context, Uint8List bytes, String suggestedNa
   final location = await getSaveLocation(suggestedName: suggestedName, acceptedTypeGroups: [XTypeGroup(label: label, extensions: [extension])]);
   if (location == null) return;
   await File(location.path).writeAsBytes(bytes);
-  if (context.mounted) showSuccess(context, 'Datoteka je sačuvana: ${location.path}');
+  if (context.mounted) showSuccess(context, tr('File saved: {path}', {'path': location.path}));
 }
 
 Future<void> openDocument(BuildContext context, ApiClient api, int fileId, String fileName) async {
@@ -97,7 +97,7 @@ Future<void> openDocument(BuildContext context, ApiClient api, int fileId, Strin
     final file = File('${dir.path}${Platform.pathSeparator}$fileName');
     await file.writeAsBytes(bytes);
     if (!await launchUrl(Uri.file(file.path)) && context.mounted) {
-      showError(context, ApiException(0, 'Dokument nije moguće otvoriti. Sačuvan je na: ${file.path}'));
+      showError(context, ApiException(0, tr('The document could not be opened. It was saved to: {path}', {'path': file.path})));
     }
   } on ApiException catch (e) {
     if (context.mounted) showError(context, e);
@@ -105,7 +105,7 @@ Future<void> openDocument(BuildContext context, ApiClient api, int fileId, Strin
 }
 
 Future<({List<int> bytes, String name, String contentType})?> pickImage() async {
-  final file = await openFile(acceptedTypeGroups: const [XTypeGroup(label: 'Slike (PNG, JPEG)', extensions: ['png', 'jpg', 'jpeg'])]);
+  final file = await openFile(acceptedTypeGroups: [XTypeGroup(label: tr('Images (PNG, JPEG)'), extensions: const ['png', 'jpg', 'jpeg'])]);
   if (file == null) return null;
   final name = file.name.toLowerCase();
   return (bytes: await file.readAsBytes(), name: file.name, contentType: name.endsWith('.png') ? 'image/png' : 'image/jpeg');
@@ -147,6 +147,7 @@ class DropdownFilter<T> extends StatelessWidget {
         width: width,
         child: DropdownButtonFormField<T?>(
           initialValue: value,
+          isExpanded: true,
           decoration: InputDecoration(labelText: label),
           items: items.entries.map((e) => DropdownMenuItem<T?>(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis))).toList(),
           onChanged: onChanged,

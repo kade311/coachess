@@ -40,32 +40,32 @@ public class PuzzleSearch : BaseSearch
 
 public class PuzzleUpsertRequest
 {
-    [Required(ErrorMessage = "Naziv je obavezan.")]
-    [StringLength(120, MinimumLength = 3, ErrorMessage = "Naziv mora imati između 3 i 120 znakova.")]
+    [Required(ErrorMessage = "Name is required.")]
+    [StringLength(120, MinimumLength = 3, ErrorMessage = "The name must have between 3 and 120 characters.")]
     public string Title { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "FEN je obavezan.")]
-    [RegularExpression(@"^([pnbrqkPNBRQK1-8]{1,8}/){7}[pnbrqkPNBRQK1-8]{1,8} [wb] (-|[KQkq]{1,4}) (-|[a-h][36]) \d+ \d+$", ErrorMessage = "FEN mora biti u standardnom formatu, npr. 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1.")]
+    [Required(ErrorMessage = "FEN is required.")]
+    [RegularExpression(@"^([pnbrqkPNBRQK1-8]{1,8}/){7}[pnbrqkPNBRQK1-8]{1,8} [wb] (-|[KQkq]{1,4}) (-|[a-h][36]) \d+ \d+$", ErrorMessage = "FEN must be in the standard format, e.g. 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1.")]
     public string Fen { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Rješenje je obavezno.")]
-    [RegularExpression(@"^([a-h][1-8][a-h][1-8][qrbn]?)( [a-h][1-8][a-h][1-8][qrbn]?)*$", ErrorMessage = "Rješenje unesite kao UCI poteze odvojene razmakom, npr. d1d8 ili e2e4 e7e5 g1f3.")]
+    [Required(ErrorMessage = "Solution is required.")]
+    [RegularExpression(@"^([a-h][1-8][a-h][1-8][qrbn]?)( [a-h][1-8][a-h][1-8][qrbn]?)*$", ErrorMessage = "Enter the solution as UCI moves separated by spaces, e.g. d1d8 or e2e4 e7e5 g1f3.")]
     public string SolutionMoves { get; set; } = string.Empty;
 
-    [Range(400, 3000, ErrorMessage = "ELO težina mora biti između 400 i 3000.")]
+    [Range(400, 3000, ErrorMessage = "ELO difficulty must be between 400 and 3000.")]
     public int Rating { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite motiv iz liste.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a theme from the list.")]
     public int PuzzleThemeId { get; set; }
 
-    [EnumDataType(typeof(GamePhase), ErrorMessage = "Odaberite fazu igre.")]
+    [EnumDataType(typeof(GamePhase), ErrorMessage = "Choose a game phase.")]
     public GamePhase Phase { get; set; }
 
-    [EnumDataType(typeof(WeaknessTarget), ErrorMessage = "Odaberite ciljanu slabost za sistem preporuke.")]
+    [EnumDataType(typeof(WeaknessTarget), ErrorMessage = "Choose the targeted weakness for the recommender.")]
     public WeaknessTarget TargetWeakness { get; set; }
 
-    [Required(ErrorMessage = "Cilj zadatka je obavezan.")]
-    [StringLength(200, MinimumLength = 5, ErrorMessage = "Cilj mora imati između 5 i 200 znakova.")]
+    [Required(ErrorMessage = "The puzzle goal is required.")]
+    [StringLength(200, MinimumLength = 5, ErrorMessage = "The goal must have between 5 and 200 characters.")]
     public string Goal { get; set; } = string.Empty;
 
     public int? ClubId { get; set; }
@@ -77,13 +77,13 @@ public class PuzzleAttemptRequest
 {
     public bool Solved { get; set; }
 
-    [Range(1, 3600, ErrorMessage = "Vrijeme rješavanja mora biti između 1 i 3600 sekundi.")]
+    [Range(1, 3600, ErrorMessage = "Solving time must be between 1 and 3600 seconds.")]
     public int TimeSpentSeconds { get; set; }
 
-    [Range(0, 50, ErrorMessage = "Broj grešaka mora biti između 0 i 50.")]
+    [Range(0, 50, ErrorMessage = "The number of mistakes must be between 0 and 50.")]
     public int MistakesCount { get; set; }
 
-    [EnumDataType(typeof(PuzzleMode), ErrorMessage = "Nepoznat režim rješavanja.")]
+    [EnumDataType(typeof(PuzzleMode), ErrorMessage = "Unknown solving mode.")]
     public PuzzleMode Mode { get; set; }
 
     public int? RecommendationLogId { get; set; }
@@ -125,7 +125,7 @@ public class PuzzleBatchRequest
     public int? PuzzleThemeId { get; set; }
     public int? MinRating { get; set; }
     public int? MaxRating { get; set; }
-    [Range(1, 50, ErrorMessage = "Broj zagonetki mora biti između 1 i 50.")]
+    [Range(1, 50, ErrorMessage = "The number of puzzles must be between 1 and 50.")]
     public int Count { get; set; } = 20;
 }
 
@@ -279,8 +279,8 @@ public class GameAnalysisDto
 
 public class MakeMoveRequest
 {
-    [Required(ErrorMessage = "Potez je obavezan.")]
-    [RegularExpression("^[a-h][1-8][a-h][1-8][qrbn]?$", ErrorMessage = "Potez mora biti u UCI formatu, npr. e2e4 ili e7e8q.")]
+    [Required(ErrorMessage = "A move is required.")]
+    [RegularExpression("^[a-h][1-8][a-h][1-8][qrbn]?$", ErrorMessage = "The move must be in UCI format, e.g. e2e4 or e7e8q.")]
     public string Move { get; set; } = string.Empty;
 
     public GameEndReason ClaimedEnd { get; set; }
@@ -288,31 +288,31 @@ public class MakeMoveRequest
 
 public class ComputerGameRequest
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite vremensku kontrolu.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a time control.")]
     public int TimeControlId { get; set; }
 
-    [Range(1, 5, ErrorMessage = "Težina računara mora biti između 1 i 5.")]
+    [Range(1, 5, ErrorMessage = "Computer strength must be between 1 and 5.")]
     public int Level { get; set; }
 
     public bool PlayAsWhite { get; set; } = true;
 
-    [Required(ErrorMessage = "Potezi su obavezni.")]
-    [RegularExpression(@"^([a-h][1-8][a-h][1-8][qrbn]?)( [a-h][1-8][a-h][1-8][qrbn]?)*$", ErrorMessage = "Potezi moraju biti UCI potezi odvojeni razmakom.")]
+    [Required(ErrorMessage = "Moves are required.")]
+    [RegularExpression(@"^([a-h][1-8][a-h][1-8][qrbn]?)( [a-h][1-8][a-h][1-8][qrbn]?)*$", ErrorMessage = "Moves must be UCI moves separated by spaces.")]
     public string Moves { get; set; } = string.Empty;
 
-    [EnumDataType(typeof(GameResult), ErrorMessage = "Nepoznat rezultat.")]
+    [EnumDataType(typeof(GameResult), ErrorMessage = "Unknown result.")]
     public GameResult Result { get; set; }
 
-    [EnumDataType(typeof(GameEndReason), ErrorMessage = "Nepoznat razlog završetka.")]
+    [EnumDataType(typeof(GameEndReason), ErrorMessage = "Unknown end reason.")]
     public GameEndReason EndReason { get; set; }
 
-    [Required(ErrorMessage = "Vremena poteza su obavezna.")]
+    [Required(ErrorMessage = "Move times are required.")]
     public string MoveClocksMs { get; set; } = string.Empty;
 }
 
 public class MatchmakingRequest
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite vremensku kontrolu.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a time control.")]
     public int TimeControlId { get; set; }
 }
 

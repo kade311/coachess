@@ -5,45 +5,45 @@ namespace Coachess.Model.Dtos;
 
 public class LoginRequest
 {
-    [Required(ErrorMessage = "Korisničko ime je obavezno.")]
+    [Required(ErrorMessage = "Username is required.")]
     public string Username { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Lozinka je obavezna.")]
+    [Required(ErrorMessage = "Password is required.")]
     public string Password { get; set; } = string.Empty;
 }
 
 public class RegisterRequest
 {
-    [Required(ErrorMessage = "Ime je obavezno.")]
-    [StringLength(50, MinimumLength = 2, ErrorMessage = "Ime mora imati između 2 i 50 znakova.")]
+    [Required(ErrorMessage = "First name is required.")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "First name must have between 2 and 50 characters.")]
     public string FirstName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Prezime je obavezno.")]
-    [StringLength(50, MinimumLength = 2, ErrorMessage = "Prezime mora imati između 2 i 50 znakova.")]
+    [Required(ErrorMessage = "Last name is required.")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "Last name must have between 2 and 50 characters.")]
     public string LastName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Korisničko ime je obavezno.")]
-    [RegularExpression("^[a-zA-Z0-9_.]{3,30}$", ErrorMessage = "Korisničko ime mora imati 3-30 znakova: slova, brojevi, tačka ili donja crta.")]
+    [Required(ErrorMessage = "Username is required.")]
+    [RegularExpression("^[a-zA-Z0-9_.]{3,30}$", ErrorMessage = "Username must have 3-30 characters: letters, digits, dot or underscore.")]
     public string Username { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "E-mail je obavezan.")]
-    [EmailAddress(ErrorMessage = "Unesite e-mail u formatu ime@domena.com.")]
+    [Required(ErrorMessage = "E-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter the e-mail in the format name@domain.com.")]
     [StringLength(100)]
     public string Email { get; set; } = string.Empty;
 
-    [RegularExpression(@"^\+?[0-9 ]{6,20}$", ErrorMessage = "Telefon mora biti u formatu +387 61 234 567 (6-20 cifara).")]
+    [RegularExpression(@"^\+?[0-9 ]{6,20}$", ErrorMessage = "Phone must be in the format +387 61 234 567 (6-20 digits).")]
     public string? PhoneNumber { get; set; }
 
-    [Required(ErrorMessage = "Država je obavezna.")]
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite državu iz liste.")]
+    [Required(ErrorMessage = "Country is required.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a country from the list.")]
     public int CountryId { get; set; }
 
-    [Required(ErrorMessage = "Lozinka je obavezna.")]
-    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,64}$", ErrorMessage = "Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.")]
+    [Required(ErrorMessage = "Password is required.")]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,64}$", ErrorMessage = "Password must have at least 8 characters, at least one letter and one digit.")]
     public string Password { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Potvrda lozinke je obavezna.")]
-    [Compare(nameof(Password), ErrorMessage = "Lozinke se ne podudaraju.")]
+    [Required(ErrorMessage = "Password confirmation is required.")]
+    [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
@@ -56,39 +56,39 @@ public class AuthResponse
 
 public class ForgotPasswordRequest
 {
-    [Required(ErrorMessage = "E-mail je obavezan.")]
-    [EmailAddress(ErrorMessage = "Unesite e-mail u formatu ime@domena.com.")]
+    [Required(ErrorMessage = "E-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter the e-mail in the format name@domain.com.")]
     public string Email { get; set; } = string.Empty;
 }
 
 public class ResetPasswordRequest
 {
-    [Required(ErrorMessage = "E-mail je obavezan.")]
-    [EmailAddress(ErrorMessage = "Unesite e-mail u formatu ime@domena.com.")]
+    [Required(ErrorMessage = "E-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter the e-mail in the format name@domain.com.")]
     public string Email { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Kod je obavezan.")]
-    [RegularExpression("^[0-9]{6}$", ErrorMessage = "Kod mora imati tačno 6 cifara.")]
+    [Required(ErrorMessage = "Code is required.")]
+    [RegularExpression("^[0-9]{6}$", ErrorMessage = "The code must have exactly 6 digits.")]
     public string Code { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Nova lozinka je obavezna.")]
-    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,64}$", ErrorMessage = "Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.")]
+    [Required(ErrorMessage = "New password is required.")]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,64}$", ErrorMessage = "Password must have at least 8 characters, at least one letter and one digit.")]
     public string NewPassword { get; set; } = string.Empty;
 
-    [Compare(nameof(NewPassword), ErrorMessage = "Lozinke se ne podudaraju.")]
+    [Compare(nameof(NewPassword), ErrorMessage = "The passwords do not match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
 public class ChangePasswordRequest
 {
-    [Required(ErrorMessage = "Trenutna lozinka je obavezna.")]
+    [Required(ErrorMessage = "Current password is required.")]
     public string CurrentPassword { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Nova lozinka je obavezna.")]
-    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,64}$", ErrorMessage = "Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.")]
+    [Required(ErrorMessage = "New password is required.")]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,64}$", ErrorMessage = "Password must have at least 8 characters, at least one letter and one digit.")]
     public string NewPassword { get; set; } = string.Empty;
 
-    [Compare(nameof(NewPassword), ErrorMessage = "Lozinke se ne podudaraju.")]
+    [Compare(nameof(NewPassword), ErrorMessage = "The passwords do not match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
@@ -122,25 +122,25 @@ public class UserSearch : BaseSearch
 
 public class UpdateProfileRequest
 {
-    [Required(ErrorMessage = "Ime je obavezno.")]
-    [StringLength(50, MinimumLength = 2, ErrorMessage = "Ime mora imati između 2 i 50 znakova.")]
+    [Required(ErrorMessage = "First name is required.")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "First name must have between 2 and 50 characters.")]
     public string FirstName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Prezime je obavezno.")]
-    [StringLength(50, MinimumLength = 2, ErrorMessage = "Prezime mora imati između 2 i 50 znakova.")]
+    [Required(ErrorMessage = "Last name is required.")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "Last name must have between 2 and 50 characters.")]
     public string LastName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "E-mail je obavezan.")]
-    [EmailAddress(ErrorMessage = "Unesite e-mail u formatu ime@domena.com.")]
+    [Required(ErrorMessage = "E-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter the e-mail in the format name@domain.com.")]
     public string Email { get; set; } = string.Empty;
 
-    [RegularExpression(@"^\+?[0-9 ]{6,20}$", ErrorMessage = "Telefon mora biti u formatu +387 61 234 567 (6-20 cifara).")]
+    [RegularExpression(@"^\+?[0-9 ]{6,20}$", ErrorMessage = "Phone must be in the format +387 61 234 567 (6-20 digits).")]
     public string? PhoneNumber { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite državu iz liste.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a country from the list.")]
     public int CountryId { get; set; }
 
-    [StringLength(1000, ErrorMessage = "Biografija može imati najviše 1000 znakova.")]
+    [StringLength(1000, ErrorMessage = "The biography can have at most 1000 characters.")]
     public string? Bio { get; set; }
 }
 
@@ -148,13 +148,13 @@ public class AdminUpdateUserRequest : UpdateProfileRequest
 {
     public bool IsActive { get; set; }
 
-    [MinLength(1, ErrorMessage = "Korisnik mora imati barem jednu ulogu.")]
+    [MinLength(1, ErrorMessage = "A user must have at least one role.")]
     public List<string> Roles { get; set; } = [];
 
-    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,64}$", ErrorMessage = "Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.")]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,64}$", ErrorMessage = "Password must have at least 8 characters, at least one letter and one digit.")]
     public string? NewPassword { get; set; }
 
-    [Compare(nameof(NewPassword), ErrorMessage = "Lozinke se ne podudaraju.")]
+    [Compare(nameof(NewPassword), ErrorMessage = "The passwords do not match.")]
     public string? ConfirmPassword { get; set; }
 }
 

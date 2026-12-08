@@ -2,16 +2,17 @@ using System.Text;
 using System.Text.Json.Serialization;
 using Coachess.API.Infrastructure;
 using Coachess.Model.Common;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
 using Coachess.Services.Database.Seed;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Coachess.Services.Payments;
 using Coachess.Services.Recommender;
 using Coachess.Services.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -84,8 +85,8 @@ builder.Services
 builder.Services.Configure<ApiBehaviorOptions>(o => o.InvalidModelStateResponseFactory = context =>
 {
     var errors = context.ModelState.Where(e => e.Value?.Errors.Count > 0)
-        .ToDictionary(e => e.Key, e => e.Value!.Errors.Select(x => string.IsNullOrEmpty(x.ErrorMessage) ? "Neispravna vrijednost." : x.ErrorMessage).ToArray());
-    return new BadRequestObjectResult(new ErrorResponse { Title = "Provjerite unesene podatke.", Status = 400, Errors = errors });
+        .ToDictionary(e => e.Key, e => e.Value!.Errors.Select(x => string.IsNullOrEmpty(x.ErrorMessage) ? L.T($"Invalid value.") : L.Text(x.ErrorMessage)).ToArray());
+    return new BadRequestObjectResult(new ErrorResponse { Title = L.T($"Please check the entered data."), Status = 400, Errors = errors });
 });
 builder.Services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -121,7 +122,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
             var revocation = context.HttpContext.RequestServices.GetRequiredService<ITokenRevocationService>();
             if (jti is null || await revocation.IsRevokedAsync(jti))
             {
-                context.Fail("Token je opozvan.");
+                context.Fail("The token has been revoked.");
             }
         }
     };
@@ -139,7 +140,7 @@ builder.Services.AddSwaggerGen(c =>
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT",
-        Description = "Unesite JWT token dobijen sa /api/auth/login"
+        Description = "Enter the JWT token returned by /api/auth/login"
     });
     c.AddSecurityRequirement(document => new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("Bearer", document)] = [] });
 });
@@ -148,6 +149,11 @@ var app = builder.Build();
 
 await DatabaseInitializer.InitializeAsync(app.Services, app.Logger);
 
+// English is the default; the apps send "Accept-Language: bs" when Bosnian is selected.
+app.UseRequestLocalization(new RequestLocalizationOptions()
+    .SetDefaultCulture("en-US")
+    .AddSupportedCultures("en-US", "bs-Latn-BA")
+    .AddSupportedUICultures("en", "en-US", "bs", "bs-Latn-BA"));
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSwagger();
 app.UseSwaggerUI();

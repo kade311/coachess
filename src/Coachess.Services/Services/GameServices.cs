@@ -3,9 +3,10 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
+using Coachess.Model.Localization;
 using Coachess.Model.Messaging;
-using Coachess.Services.Database;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -42,7 +43,7 @@ public sealed class GameService(
         var userId = currentUser.UserId;
         var row = await db.Games.AsNoTracking().Where(g => g.Id == id && (g.WhiteUserId == userId || g.BlackUserId == userId || currentUser.IsAdmin))
                       .Select(Row).FirstOrDefaultAsync()
-                  ?? throw new NotFoundException("Partija nije pronađena.");
+                  ?? throw new NotFoundException(L.T($"Game not found."));
         return ToDto(row);
     }
 
@@ -72,13 +73,14 @@ public sealed class GameService(
         var items = rows.Select(g =>
         {
             var isWhite = g.WhiteUserId == userId;
-            var opponent = (isWhite ? g.Black : g.White) ?? $"Računar (nivo {g.ComputerLevel})";
-            var outcome = g.Status != GameStatus.Finished ? "U toku"
-                : g.Result == GameResult.Draw ? "Remi"
-                : (g.Result == GameResult.WhiteWins) == isWhite ? "Pobjeda" : "Poraz";
+            var opponent = (isWhite ? g.Black : g.White) ?? L.T($"Computer (level {g.ComputerLevel})");
+            // Codes; the apps show them in the selected language.
+            var outcome = g.Status != GameStatus.Finished ? "InProgress"
+                : g.Result == GameResult.Draw ? "Draw"
+                : (g.Result == GameResult.WhiteWins) == isWhite ? "Win" : "Loss";
             return new GameListItemDto
             {
-                Id = g.Id, OpponentName = opponent, MyColor = isWhite ? "Bijeli" : "Crni", TimeControlName = g.TimeControl, Status = g.Status, Result = g.Result,
+                Id = g.Id, OpponentName = opponent, MyColor = isWhite ? "White" : "Black", TimeControlName = g.TimeControl, Status = g.Status, Result = g.Result,
                 Outcome = outcome, RatingChange = isWhite ? g.WhiteRatingChange : g.BlackRatingChange, AnalysisStatus = g.AnalysisStatus, StartedAt = g.StartedAt
             };
         }).ToList();
@@ -93,7 +95,7 @@ public sealed class GameService(
         var whiteToMove = moves.Count % 2 == 0;
         if ((whiteToMove ? game.WhiteUserId : game.BlackUserId) != userId)
         {
-            throw new BusinessException("Nije vaš potez.");
+            throw new BusinessException(L.T($"It is not your move."));
         }
 
         var now = DateTime.UtcNow;
@@ -169,14 +171,14 @@ public sealed class GameService(
         var whiteToMove = moves.Count % 2 == 0;
         if (moves.Count < 2 || !game.LastMoveAt.HasValue)
         {
-            throw new BusinessException("Sat još nije pokrenut.");
+            throw new BusinessException(L.T($"The clock has not started yet."));
         }
 
         var elapsed = (long)(DateTime.UtcNow - game.LastMoveAt.Value).TotalMilliseconds;
         var remaining = (whiteToMove ? game.WhiteTimeMs : game.BlackTimeMs) - elapsed;
         if (remaining > 0)
         {
-            throw new BusinessException("Protivniku još nije isteklo vrijeme.");
+            throw new BusinessException(L.T($"Your opponent's time has not run out yet."));
         }
 
         if (whiteToMove)
@@ -196,12 +198,12 @@ public sealed class GameService(
     public async Task<GameDto> SaveComputerGameAsync(ComputerGameRequest request)
     {
         var timeControl = await db.TimeControls.AsNoTracking().FirstOrDefaultAsync(t => t.Id == request.TimeControlId)
-                          ?? throw new ValidationAppException(nameof(request.TimeControlId), "Odabrana vremenska kontrola ne postoji.");
+                          ?? throw new ValidationAppException(nameof(request.TimeControlId), L.T($"The selected time control does not exist."));
         var moves = SplitMoves(request.Moves);
         var clocks = SplitMoves(request.MoveClocksMs);
         if (clocks.Count != moves.Count || clocks.Any(c => !long.TryParse(c, out var v) || v < 0))
         {
-            throw new ValidationAppException(nameof(request.MoveClocksMs), "Za svaki potez mora postojati preostalo vrijeme na satu (ms).");
+            throw new ValidationAppException(nameof(request.MoveClocksMs), L.T($"Every move must have the remaining clock time (ms)."));
         }
 
         var userId = currentUser.UserId;
@@ -257,10 +259,10 @@ public sealed class GameService(
         var userId = currentUser.UserId;
         var game = await db.Games.Include(g => g.TimeControl).Include(g => g.WhiteUser).Include(g => g.BlackUser)
                        .FirstOrDefaultAsync(g => g.Id == id && (g.WhiteUserId == userId || g.BlackUserId == userId))
-                   ?? throw new NotFoundException("Partija nije pronađena.");
+                   ?? throw new NotFoundException(L.T($"Game not found."));
         if (game.Status != GameStatus.InProgress)
         {
-            throw new BusinessException("Partija je završena.");
+            throw new BusinessException(L.T($"The game is over."));
         }
 
         return game;
@@ -294,7 +296,7 @@ public sealed class GameService(
 
         foreach (var playerId in new[] { game.WhiteUserId, game.BlackUserId }.OfType<int>())
         {
-            await publisher.NotifyAsync(playerId, "Partija završena", $"Partija #{game.Id} je završena ({DescribeResult(result, reason)}).", NotificationType.Game);
+            await publisher.NotifyAsync(playerId, $"Game over", $"Game #{game.Id} is over ({DescribeResult(result, reason)}).", NotificationType.Game);
         }
     }
 
@@ -306,26 +308,32 @@ public sealed class GameService(
         }
         catch (DbUpdateConcurrencyException)
         {
-            throw new ConflictException("Stanje partije se promijenilo. Osvježite tablu.");
+            throw new ConflictException(L.T($"The game state has changed. Refresh the board."));
         }
     }
 
     internal static List<string> SplitMoves(string value) => value.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
 
-    private static string DescribeResult(GameResult result, GameEndReason reason) => result switch
+    // Returned as FormattableString so the notification translates it into each language.
+    private static FormattableString DescribeResult(GameResult result, GameEndReason reason)
     {
-        GameResult.WhiteWins => "pobjeda bijelog",
-        GameResult.BlackWins => "pobjeda crnog",
-        GameResult.Draw => "remi",
-        _ => "prekinuta"
-    } + reason switch
-    {
-        GameEndReason.Checkmate => ", mat",
-        GameEndReason.Resignation => ", predaja",
-        GameEndReason.Timeout => ", isteklo vrijeme",
-        GameEndReason.Stalemate => ", pat",
-        _ => string.Empty
-    };
+        FormattableString outcome = result switch
+        {
+            GameResult.WhiteWins => $"white won",
+            GameResult.BlackWins => $"black won",
+            GameResult.Draw => $"draw",
+            _ => $"aborted"
+        };
+        FormattableString how = reason switch
+        {
+            GameEndReason.Checkmate => $", checkmate",
+            GameEndReason.Resignation => $", resignation",
+            GameEndReason.Timeout => $", time ran out",
+            GameEndReason.Stalemate => $", stalemate",
+            _ => $""
+        };
+        return $"{outcome}{how}";
+    }
 
     private sealed class GameRow
     {
@@ -387,7 +395,7 @@ public sealed class GameService(
 
     private static GameDto ToDto(GameRow g)
     {
-        var computer = $"Računar (nivo {g.ComputerLevel})";
+        var computer = L.T($"Computer (level {g.ComputerLevel})");
         return new GameDto
         {
             Id = g.Id, WhiteUserId = g.WhiteUserId, BlackUserId = g.BlackUserId, WhiteName = g.WhiteName ?? computer, BlackName = g.BlackName ?? computer,
@@ -435,10 +443,10 @@ public sealed class MatchmakingService(CoachessDbContext db, ICurrentUserService
     {
         var userId = currentUser.UserId;
         var timeControl = await db.TimeControls.FirstOrDefaultAsync(t => t.Id == request.TimeControlId)
-                          ?? throw new ValidationAppException(nameof(request.TimeControlId), "Odabrana vremenska kontrola ne postoji.");
+                          ?? throw new ValidationAppException(nameof(request.TimeControlId), L.T($"The selected time control does not exist."));
         if (await db.Games.AnyAsync(g => g.Status == GameStatus.InProgress && !g.IsVsComputer && (g.WhiteUserId == userId || g.BlackUserId == userId)))
         {
-            throw new ConflictException("Već imate partiju u toku. Završite je prije traženja novog protivnika.");
+            throw new ConflictException(L.T($"You already have a game in progress. Finish it before looking for a new opponent."));
         }
 
         var now = DateTime.UtcNow;
@@ -462,7 +470,7 @@ public sealed class MatchmakingService(CoachessDbContext db, ICurrentUserService
     public async Task<MatchmakingTicketDto> GetAsync(int ticketId)
     {
         var ticket = await db.MatchmakingTickets.Include(t => t.TimeControl).FirstOrDefaultAsync(t => t.Id == ticketId && t.UserId == currentUser.UserId)
-                     ?? throw new NotFoundException("Zahtjev za matchmaking nije pronađen.");
+                     ?? throw new NotFoundException(L.T($"Matchmaking request not found."));
         if (ticket.Status == MatchmakingStatus.Searching)
         {
             await TryMatchAsync(ticket, ticket.TimeControl);
@@ -480,10 +488,10 @@ public sealed class MatchmakingService(CoachessDbContext db, ICurrentUserService
     public async Task<MatchmakingTicketDto> CancelAsync(int ticketId)
     {
         var ticket = await db.MatchmakingTickets.FirstOrDefaultAsync(t => t.Id == ticketId && t.UserId == currentUser.UserId)
-                     ?? throw new NotFoundException("Zahtjev za matchmaking nije pronađen.");
+                     ?? throw new NotFoundException(L.T($"Matchmaking request not found."));
         if (ticket.Status != MatchmakingStatus.Searching)
         {
-            throw new BusinessException("Protivnik je već pronađen ili je pretraga otkazana.");
+            throw new BusinessException(L.T($"An opponent has already been found or the search was cancelled."));
         }
 
         ticket.Status = MatchmakingStatus.Cancelled;

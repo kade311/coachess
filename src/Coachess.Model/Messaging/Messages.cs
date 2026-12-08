@@ -23,6 +23,8 @@ public class NotificationMessage
     public int UserId { get; init; }
     public required string Title { get; init; }
     public required string Message { get; init; }
+    public string? TitleBs { get; init; }
+    public string? MessageBs { get; init; }
     public NotificationType Type { get; init; }
     public bool SendEmail { get; init; }
 }

@@ -5,8 +5,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -18,6 +19,7 @@ public interface IPaymentService
     PaymentConfigDto GetConfig();
     Task<PaymentIntentDto> CreateAsync(CreatePaymentRequest request);
     Task<PaymentDto> ConfirmAsync(int paymentId);
+    Task AbandonAsync(int paymentId);
     Task HandleWebhookAsync(string json, string signature);
     Task<PagedResult<PaymentDto>> GetMineAsync(PaymentSearch search);
     Task<PagedResult<PaymentDto>> SearchAsync(PaymentSearch search);
@@ -49,7 +51,7 @@ public sealed class PaymentService(
         var existing = await refunds.LoadPaymentsAsync(request.Purpose, request.ReferenceId);
         if (existing.Any(p => p.Status is PaymentStatus.Succeeded or PaymentStatus.PartiallyRefunded))
         {
-            throw new ConflictException("Ova stavka je već plaćena.");
+            throw new ConflictException(L.T($"This item has already been paid."));
         }
 
         var pending = existing.FirstOrDefault(p => p.Status == PaymentStatus.Pending);
@@ -59,7 +61,7 @@ public sealed class PaymentService(
             if (intent.Status == "succeeded")
             {
                 await FinalizeAsync(pending.StripePaymentIntentId);
-                throw new ConflictException("Ova stavka je već plaćena.");
+                throw new ConflictException(L.T($"This item has already been paid."));
             }
 
             if (intent.Status != "canceled")
@@ -100,7 +102,7 @@ public sealed class PaymentService(
     public async Task<PaymentDto> ConfirmAsync(int paymentId)
     {
         var payment = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.Id == paymentId && p.UserId == currentUser.UserId)
-                      ?? throw new NotFoundException("Plaćanje nije pronađeno.");
+                      ?? throw new NotFoundException(L.T($"Payment not found."));
         if (payment.Status == PaymentStatus.Pending)
         {
             var intent = await stripe.GetPaymentIntentAsync(payment.StripePaymentIntentId);
@@ -110,7 +112,7 @@ public sealed class PaymentService(
             }
             else if (intent.Status is "requires_payment_method" or "canceled")
             {
-                throw new BusinessException("Plaćanje nije završeno. Provjerite podatke kartice i pokušajte ponovo.");
+                throw new BusinessException(L.T($"The payment was not completed. Check the card details and try again."));
             }
         }
 
@@ -130,7 +132,7 @@ public sealed class PaymentService(
                 var failed = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.StripePaymentIntentId == webhook.PaymentIntentId);
                 if (failed is not null)
                 {
-                    await publisher.NotifyAsync(failed.UserId, "Plaćanje nije uspjelo", $"Plaćanje za '{failed.Description}' nije uspjelo. Pokušajte ponovo.", NotificationType.Payment);
+                    await publisher.NotifyAsync(failed.UserId, $"Payment failed", $"The payment for '{failed.Description}' failed. Please try again.", NotificationType.Payment);
                 }
 
                 break;
@@ -165,8 +167,8 @@ public sealed class PaymentService(
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         logger.LogInformation("Recorded Stripe Dashboard refund {RefundId} for payment {PaymentId}", info.Id, payment.Id);
-        await publisher.NotifyAsync(payment.UserId, "Refundacija izvršena",
-            $"Vraćeno vam je {refund.AmountCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}'.", NotificationType.Payment, sendEmail: true);
+        await publisher.NotifyAsync(payment.UserId, $"Refund completed",
+            $"{refund.AmountCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} for '{payment.Description}' has been refunded to you.", NotificationType.Payment, sendEmail: true);
     }
 
     private async Task HandleRefundStatusAsync(StripeRefundInfo info)
@@ -182,14 +184,17 @@ public sealed class PaymentService(
         logger.LogInformation("Refund {RefundId} changed from {From} to {To}", info.Id, change.PreviousStatus, change.Refund.Status);
         if (change.Refund.Status == RefundStatus.Failed)
         {
-            var message = $"Povrat od {change.Refund.AmountCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}' nije uspio kod Stripe-a.";
-            await publisher.NotifyAsync(payment.UserId, "Refundacija nije uspjela", message + " Administrator je obaviješten.", NotificationType.Payment, sendEmail: true);
-            await NotifyAdminsAsync("Refundacija nije uspjela", $"{message} Transakcija #{payment.Id} – provjerite Stripe Dashboard.");
+            var amount = change.Refund.AmountCents / 100m;
+            var currency = payment.Currency.ToUpperInvariant();
+            await publisher.NotifyAsync(payment.UserId, $"Refund failed",
+                $"The refund of {amount:0.00} {currency} for '{payment.Description}' failed at Stripe. An administrator has been notified.", NotificationType.Payment, sendEmail: true);
+            await NotifyAdminsAsync($"Refund failed",
+                $"The refund of {amount:0.00} {currency} for '{payment.Description}' failed at Stripe. Transaction #{payment.Id} – check the Stripe Dashboard.");
         }
         else if (change.Refund.Status == RefundStatus.Succeeded)
         {
-            await publisher.NotifyAsync(payment.UserId, "Refundacija završena",
-                $"Povrat od {change.Refund.AmountCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}' je završen.", NotificationType.Payment);
+            await publisher.NotifyAsync(payment.UserId, $"Refund finished",
+                $"The refund of {change.Refund.AmountCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} for '{payment.Description}' is complete.", NotificationType.Payment);
         }
     }
 
@@ -198,15 +203,16 @@ public sealed class PaymentService(
         var payment = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.StripePaymentIntentId == dispute.PaymentIntentId);
         if (payment is not null)
         {
-            AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, payment.Status.ToString(), payment.Status.ToString(), null, $"Otvoren Stripe spor {dispute.Id} ({dispute.Reason})");
+            AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, payment.Status.ToString(), payment.Status.ToString(), null, $"Stripe dispute {dispute.Id} opened ({dispute.Reason})");
             await db.SaveChangesAsync();
         }
 
-        await NotifyAdminsAsync("Otvoren spor (chargeback)",
-            $"Kupac je osporio uplatu {(payment is null ? dispute.PaymentIntentId : $"#{payment.Id} '{payment.Description}'")} u iznosu {dispute.Amount / 100m:0.00}. Razlog: {dispute.Reason}. Odgovorite u Stripe Dashboard-u.");
+        var target = payment is null ? dispute.PaymentIntentId : $"#{payment.Id} '{payment.Description}'";
+        await NotifyAdminsAsync($"Dispute opened (chargeback)",
+            $"A customer disputed payment {target} for {dispute.Amount / 100m:0.00}. Reason: {dispute.Reason}. Respond in the Stripe Dashboard.");
     }
 
-    private async Task NotifyAdminsAsync(string title, string message)
+    private async Task NotifyAdminsAsync(FormattableString title, FormattableString message)
     {
         var adminIds = await db.Users.Where(u => u.IsActive && u.UserRoles.Any(r => r.Role.Name == Roles.Admin)).Select(u => u.Id).ToListAsync();
         foreach (var adminId in adminIds)
@@ -223,7 +229,7 @@ public sealed class PaymentService(
             return;
         }
 
-        var notifications = new List<(int UserId, string Title, string Message)>();
+        var notifications = new List<(int UserId, FormattableString Title, FormattableString Message)>();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var claimed = await db.Payments
             .Where(p => p.StripePaymentIntentId == paymentIntentId && p.Status == PaymentStatus.Pending)
@@ -240,17 +246,17 @@ public sealed class PaymentService(
         payment.PlatformFeeCents = fee;
         payment.CoachPayoutCents = payout;
         payment.PayoutStatus = payout > 0 ? PayoutStatus.Pending : PayoutStatus.NotApplicable;
-        AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, PaymentStatus.Pending.ToString(), PaymentStatus.Succeeded.ToString(), payment.UserId, "Stripe potvrda");
+        AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, PaymentStatus.Pending.ToString(), PaymentStatus.Succeeded.ToString(), payment.UserId, "Stripe confirmation");
 
         var applied = await ApplyEffectsAsync(payment, notifications);
         if (!applied)
         {
-            await refunds.RefundRemainingAsync([payment], "Automatski povrat: rezervacija više nije aktivna u trenutku uplate.", null);
-            notifications.Add((payment.UserId, "Uplata vraćena", $"Rezervacija '{payment.Description}' je istekla prije potvrde uplate, pa je iznos automatski vraćen."));
+            await refunds.RefundRemainingAsync([payment], "Automatic refund: the booking was no longer active when the payment arrived.", null);
+            notifications.Add((payment.UserId, $"Payment refunded", $"The booking '{payment.Description}' expired before the payment was confirmed, so the amount was refunded automatically."));
         }
         else
         {
-            notifications.Add((payment.UserId, "Plaćanje uspješno", $"Uplata od {payment.AmountChargedCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}' je potvrđena."));
+            notifications.Add((payment.UserId, $"Payment successful", $"Your payment of {payment.AmountChargedCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} for '{payment.Description}' is confirmed."));
         }
 
         await db.SaveChangesAsync();
@@ -262,7 +268,7 @@ public sealed class PaymentService(
         }
     }
 
-    private async Task<bool> ApplyEffectsAsync(Payment payment, List<(int, string, string)> notifications)
+    private async Task<bool> ApplyEffectsAsync(Payment payment, List<(int, FormattableString, FormattableString)> notifications)
     {
         switch (payment.Purpose)
         {
@@ -276,8 +282,8 @@ public sealed class PaymentService(
 
                 booking.Status = BookingStatus.Confirmed;
                 booking.ConfirmedAt = DateTime.UtcNow;
-                AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed), payment.UserId, "Uplata potvrđena");
-                notifications.Add((booking.CoachProfile.UserId, "Nova potvrđena sesija", $"Rezervisan je trening za {booking.StartsAt:dd.MM.yyyy HH:mm} UTC."));
+                AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed), payment.UserId, "Payment confirmed");
+                notifications.Add((booking.CoachProfile.UserId, $"New confirmed session", $"A training session was booked for {booking.StartsAt:dd.MM.yyyy HH:mm} UTC."));
                 return true;
             }
             case PaymentPurpose.GroupSession:
@@ -290,8 +296,8 @@ public sealed class PaymentService(
 
                 enrollment.Status = BookingStatus.Confirmed;
                 enrollment.ConfirmedAt = DateTime.UtcNow;
-                AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed), payment.UserId, "Uplata potvrđena");
-                notifications.Add((enrollment.GroupSession.CoachProfile.UserId, "Novi učesnik grupne sesije", $"Novi učesnik je potvrdio mjesto na '{enrollment.GroupSession.Title}'."));
+                AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed), payment.UserId, "Payment confirmed");
+                notifications.Add((enrollment.GroupSession.CoachProfile.UserId, $"New group session participant", $"A new participant confirmed a seat in '{enrollment.GroupSession.Title}'."));
                 return true;
             }
             case PaymentPurpose.Tournament:
@@ -304,7 +310,7 @@ public sealed class PaymentService(
 
                 registration.Status = BookingStatus.Confirmed;
                 registration.ConfirmedAt = DateTime.UtcNow;
-                AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed), payment.UserId, "Kotizacija plaćena");
+                AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed), payment.UserId, "Entry fee paid");
                 return true;
             }
             default:
@@ -324,16 +330,59 @@ public sealed class PaymentService(
                     ? subscription.StartsAt.Value.AddYears(1)
                     : subscription.StartsAt.Value.AddMonths(1);
                 subscription.Status = SubscriptionStatus.Active;
-                AuditTrail.Record(db, AuditEntityType.Subscription, subscription.Id, nameof(SubscriptionStatus.Pending), nameof(SubscriptionStatus.Active), payment.UserId, "Pretplata plaćena");
+                AuditTrail.Record(db, AuditEntityType.Subscription, subscription.Id, nameof(SubscriptionStatus.Pending), nameof(SubscriptionStatus.Active), payment.UserId, "Subscription paid");
                 return true;
             }
         }
     }
 
-    public Task<PagedResult<PaymentDto>> GetMineAsync(PaymentSearch search)
+    public async Task<PagedResult<PaymentDto>> GetMineAsync(PaymentSearch search)
     {
         search.UserId = currentUser.UserId;
-        return SearchAsync(search);
+        var query = Filter(search).Where(p => p.Status != PaymentStatus.Cancelled);
+        var total = await query.CountAsync();
+        var items = await query.OrderByDescending(p => p.CreatedAt).Skip(search.Skip).Take(search.PageSize).Select(ToDto()).ToListAsync();
+        return new PagedResult<PaymentDto> { Items = items, TotalCount = total, Page = search.Page, PageSize = search.PageSize };
+    }
+
+    public async Task AbandonAsync(int paymentId)
+    {
+        var payment = await db.Payments.FirstOrDefaultAsync(p => p.Id == paymentId && p.UserId == currentUser.UserId)
+                      ?? throw new NotFoundException(L.T($"Payment not found."));
+        if (payment.Status != PaymentStatus.Pending)
+        {
+            return;
+        }
+
+        var intent = await stripe.GetPaymentIntentAsync(payment.StripePaymentIntentId);
+        if (intent.Status is "succeeded" or "processing")
+        {
+            // The customer did pay after all - keep the payment and let confirmation/webhook finish it.
+            if (intent.Status == "succeeded")
+            {
+                await FinalizeAsync(payment.StripePaymentIntentId);
+            }
+
+            return;
+        }
+
+        await stripe.CancelPaymentIntentAsync(payment.StripePaymentIntentId);
+        payment.Status = PaymentStatus.Cancelled;
+        AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, nameof(PaymentStatus.Pending), nameof(PaymentStatus.Cancelled), payment.UserId,
+            "Checkout abandoned by the user");
+
+        if (payment.Purpose == PaymentPurpose.Subscription && payment.SubscriptionId is { } subscriptionId)
+        {
+            var subscription = await db.Subscriptions.FirstOrDefaultAsync(s => s.Id == subscriptionId && s.Status == SubscriptionStatus.Pending);
+            if (subscription is not null)
+            {
+                subscription.Status = SubscriptionStatus.Cancelled;
+                subscription.CancelledAt = DateTime.UtcNow;
+            }
+        }
+
+        await db.SaveChangesAsync();
+        logger.LogInformation("Payment {PaymentId} abandoned at checkout and cancelled", payment.Id);
     }
 
     public async Task<PagedResult<PaymentDto>> SearchAsync(PaymentSearch search)
@@ -347,7 +396,7 @@ public sealed class PaymentService(
     public async Task<PaymentDetailsDto> GetDetailsAsync(int id)
     {
         var dto = await db.Payments.AsNoTracking().Where(p => p.Id == id).Select(ToDto()).FirstOrDefaultAsync()
-                  ?? throw new NotFoundException("Transakcija nije pronađena.");
+                  ?? throw new NotFoundException(L.T($"Transaction not found."));
         var refundRows = await db.Refunds.AsNoTracking().Where(r => r.PaymentId == id).OrderByDescending(r => r.CreatedAt)
             .Select(r => new RefundDto
             {
@@ -367,7 +416,7 @@ public sealed class PaymentService(
     public async Task<PaymentDetailsDto> RefundAsync(int id, RefundRequest request)
     {
         var payment = await db.Payments.Include(p => p.Refunds).FirstOrDefaultAsync(p => p.Id == id)
-                      ?? throw new NotFoundException("Transakcija nije pronađena.");
+                      ?? throw new NotFoundException(L.T($"Transaction not found."));
         var amount = request.AmountCents ?? payment.AmountChargedCents - payment.RefundedAmountCents;
         await using var transaction = await db.Database.BeginTransactionAsync();
         await refunds.RefundAsync(payment, amount, request.Reason, currentUser.UserId);
@@ -379,8 +428,18 @@ public sealed class PaymentService(
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         var pending = payment.Refunds.OrderByDescending(r => r.Id).First().Status == RefundStatus.Pending;
-        await publisher.NotifyAsync(payment.UserId, pending ? "Refundacija pokrenuta" : "Refundacija izvršena",
-            $"{(pending ? "Pokrenut je povrat" : "Vraćeno vam je")} {amount / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}'. Razlog: {request.Reason}", NotificationType.Payment, sendEmail: true);
+        var refunded = amount / 100m;
+        var currency = payment.Currency.ToUpperInvariant();
+        if (pending)
+        {
+            await publisher.NotifyAsync(payment.UserId, $"Refund started",
+                $"A refund of {refunded:0.00} {currency} for '{payment.Description}' has been started. Reason: {request.Reason}", NotificationType.Payment, sendEmail: true);
+        }
+        else
+        {
+            await publisher.NotifyAsync(payment.UserId, $"Refund completed",
+                $"{refunded:0.00} {currency} for '{payment.Description}' has been refunded to you. Reason: {request.Reason}", NotificationType.Payment, sendEmail: true);
+        }
         return await GetDetailsAsync(id);
     }
 
@@ -438,12 +497,12 @@ public sealed class PaymentService(
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.PayoutStatus, PayoutStatus.Paid));
         if (updated == 0)
         {
-            throw new BusinessException("Isplata za ovu transakciju nije na čekanju.");
+            throw new BusinessException(L.T($"The payout for this transaction is not pending."));
         }
 
         var payment = await db.Payments.AsNoTracking().Where(p => p.Id == id).Select(ToDto()).SingleAsync();
         var coachUserId = await db.Payments.Where(p => p.Id == id).Select(p => p.CoachProfile!.UserId).SingleAsync();
-        await publisher.NotifyAsync(coachUserId, "Isplata izvršena", $"Isplaćeno vam je {payment.CoachPayoutCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} za '{payment.Description}'.", NotificationType.Payment);
+        await publisher.NotifyAsync(coachUserId, $"Payout completed", $"You have been paid {payment.CoachPayoutCents / 100m:0.00} {payment.Currency.ToUpperInvariant()} for '{payment.Description}'.", NotificationType.Payment);
         return payment;
     }
 
@@ -475,7 +534,7 @@ public sealed class PaymentService(
     {
         if (to < from)
         {
-            throw new ValidationAppException("to", "Datum 'do' mora biti nakon datuma 'od'.");
+            throw new ValidationAppException("to", L.T($"The 'to' date must be after the 'from' date."));
         }
 
         var end = to.Date.AddDays(1);
@@ -592,9 +651,9 @@ public sealed class PaymentService(
             : new ActionAvailability
             {
                 Allowed = false,
-                Reason = p.Status == PaymentStatus.Refunded ? "Iznos je već u potpunosti vraćen."
-                    : p.Status == PaymentStatus.Pending ? "Uplata još nije naplaćena."
-                    : "Refundirati se mogu samo uspješne uplate."
+                Reason = p.Status == PaymentStatus.Refunded ? L.Text("The amount has already been fully refunded.")
+                    : p.Status == PaymentStatus.Pending ? L.Text("The payment has not been charged yet.")
+                    : L.Text("Only successful payments can be refunded.")
             }
     };
 
@@ -606,45 +665,45 @@ public sealed class PaymentService(
             {
                 var b = await db.TrainingBookings.AsNoTracking().Where(x => x.Id == referenceId && x.StudentUserId == userId)
                             .Select(x => new { x.Status, x.PriceCents, x.StartsAt, x.CoachProfileId, Coach = x.CoachProfile.User.FirstName + " " + x.CoachProfile.User.LastName })
-                            .FirstOrDefaultAsync() ?? throw new NotFoundException("Rezervacija nije pronađena.");
+                            .FirstOrDefaultAsync() ?? throw new NotFoundException(L.T($"Booking not found."));
                 EnsurePending(b.Status);
                 if (b.StartsAt <= DateTime.UtcNow)
                 {
-                    throw new BusinessException("Termin je prošao i više se ne može platiti.");
+                    throw new BusinessException(L.T($"This slot has passed and can no longer be paid."));
                 }
 
-                return (b.PriceCents, $"Individualni trening – {b.Coach} ({b.StartsAt:dd.MM.yyyy HH:mm} UTC)", b.CoachProfileId);
+                return (b.PriceCents, $"Private training – {b.Coach} ({b.StartsAt:dd.MM.yyyy HH:mm} UTC)", b.CoachProfileId);
             }
             case PaymentPurpose.GroupSession:
             {
                 var e = await db.GroupSessionEnrollments.AsNoTracking().Where(x => x.Id == referenceId && x.UserId == userId)
                             .Select(x => new { x.Status, x.PriceCents, x.GroupSession.Title, x.GroupSession.CoachProfileId })
-                            .FirstOrDefaultAsync() ?? throw new NotFoundException("Prijava na grupnu sesiju nije pronađena.");
+                            .FirstOrDefaultAsync() ?? throw new NotFoundException(L.T($"Group session registration not found."));
                 EnsurePending(e.Status);
-                return (e.PriceCents, $"Grupna sesija – {e.Title}", e.CoachProfileId);
+                return (e.PriceCents, $"Group session – {e.Title}", e.CoachProfileId);
             }
             case PaymentPurpose.Tournament:
             {
                 var r = await db.TournamentRegistrations.AsNoTracking().Where(x => x.Id == referenceId && x.UserId == userId)
                             .Select(x => new { x.Status, x.PriceCents, x.Tournament.Name })
-                            .FirstOrDefaultAsync() ?? throw new NotFoundException("Registracija na turnir nije pronađena.");
+                            .FirstOrDefaultAsync() ?? throw new NotFoundException(L.T($"Tournament registration not found."));
                 EnsurePending(r.Status);
-                return (r.PriceCents, $"Kotizacija – {r.Name}", null);
+                return (r.PriceCents, $"Entry fee – {r.Name}", null);
             }
             case PaymentPurpose.Subscription:
             {
                 var s = await db.Subscriptions.AsNoTracking().Where(x => x.Id == referenceId && x.UserId == userId)
                             .Select(x => new { x.Status, x.PriceCents, x.SubscriptionPlan.Name })
-                            .FirstOrDefaultAsync() ?? throw new NotFoundException("Pretplata nije pronađena.");
+                            .FirstOrDefaultAsync() ?? throw new NotFoundException(L.T($"Subscription not found."));
                 if (s.Status != SubscriptionStatus.Pending)
                 {
-                    throw new ConflictException("Pretplata je već aktivirana ili otkazana.");
+                    throw new ConflictException(L.T($"The subscription is already active or cancelled."));
                 }
 
                 return (s.PriceCents, $"Coachess Premium – {s.Name}", null);
             }
             default:
-                throw new BusinessException("Nepoznata svrha plaćanja.");
+                throw new BusinessException(L.T($"Unknown payment purpose."));
         }
     }
 
@@ -652,7 +711,7 @@ public sealed class PaymentService(
     {
         if (status != BookingStatus.Pending)
         {
-            throw new ConflictException(status == BookingStatus.Confirmed ? "Ova stavka je već plaćena." : "Rezervacija nije aktivna i ne može se platiti.");
+            throw new ConflictException(status == BookingStatus.Confirmed ? L.T($"This item has already been paid.") : L.T($"The booking is not active and cannot be paid."));
         }
     }
 

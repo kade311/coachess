@@ -1,8 +1,9 @@
 using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -53,7 +54,7 @@ public sealed class ReferenceService<T>(CoachessDbContext db, IMemoryCache cache
 
     public async Task<ReferenceDto> GetAsync(int id)
     {
-        var entity = await db.Set<T>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id) ?? throw new NotFoundException("Zapis nije pronađen.");
+        var entity = await db.Set<T>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id) ?? throw new NotFoundException(L.T($"Record not found."));
         var usage = await UsageAsync([id]);
         return Map(entity, usage.GetValueOrDefault(id));
     }
@@ -70,7 +71,7 @@ public sealed class ReferenceService<T>(CoachessDbContext db, IMemoryCache cache
 
     public async Task<ReferenceDto> UpdateAsync(int id, ReferenceUpsertRequest request)
     {
-        var entity = await db.Set<T>().FirstOrDefaultAsync(x => x.Id == id) ?? throw new NotFoundException("Zapis nije pronađen.");
+        var entity = await db.Set<T>().FirstOrDefaultAsync(x => x.Id == id) ?? throw new NotFoundException(L.T($"Record not found."));
         await EnsureUniqueAsync(request, id);
         entity.Name = request.Name.Trim();
         entity.Code = Normalize(request.Code);
@@ -82,11 +83,11 @@ public sealed class ReferenceService<T>(CoachessDbContext db, IMemoryCache cache
 
     public async Task DeleteAsync(int id)
     {
-        var entity = await db.Set<T>().FirstOrDefaultAsync(x => x.Id == id) ?? throw new NotFoundException("Zapis nije pronađen.");
+        var entity = await db.Set<T>().FirstOrDefaultAsync(x => x.Id == id) ?? throw new NotFoundException(L.T($"Record not found."));
         var usage = (await UsageAsync([id])).GetValueOrDefault(id);
         if (usage > 0)
         {
-            throw new ConflictException($"Zapis '{entity.Name}' nije moguće obrisati jer ga koristi {usage} drugih zapisa.");
+            throw new ConflictException(L.T($"The record '{entity.Name}' cannot be deleted because {usage} other records use it."));
         }
 
         db.Set<T>().Remove(entity);
@@ -99,13 +100,13 @@ public sealed class ReferenceService<T>(CoachessDbContext db, IMemoryCache cache
         var name = request.Name.Trim();
         if (await db.Set<T>().AnyAsync(x => x.Name == name && x.Id != id))
         {
-            throw new ValidationAppException(nameof(request.Name), "Zapis sa ovim nazivom već postoji.");
+            throw new ValidationAppException(nameof(request.Name), L.T($"A record with this name already exists."));
         }
 
         var code = Normalize(request.Code);
         if (code is not null && await db.Set<T>().AnyAsync(x => x.Code == code && x.Id != id))
         {
-            throw new ValidationAppException(nameof(request.Code), "Zapis sa ovim kodom već postoji.");
+            throw new ValidationAppException(nameof(request.Code), L.T($"A record with this code already exists."));
         }
     }
 
@@ -201,7 +202,7 @@ public sealed class TimeControlService(CoachessDbContext db, IMemoryCache cache)
     {
         if (await db.TimeControls.AnyAsync(t => t.Name == request.Name.Trim()))
         {
-            throw new ValidationAppException(nameof(request.Name), "Vremenska kontrola sa ovim nazivom već postoji.");
+            throw new ValidationAppException(nameof(request.Name), L.T($"A time control with this name already exists."));
         }
 
         var entity = new TimeControl { Name = request.Name.Trim(), Category = request.Category, BaseMinutes = request.BaseMinutes, IncrementSeconds = request.IncrementSeconds };
@@ -213,10 +214,10 @@ public sealed class TimeControlService(CoachessDbContext db, IMemoryCache cache)
 
     public async Task<TimeControlDto> UpdateAsync(int id, TimeControlUpsertRequest request)
     {
-        var entity = await db.TimeControls.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException("Vremenska kontrola nije pronađena.");
+        var entity = await db.TimeControls.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException(L.T($"Time control not found."));
         if (await db.TimeControls.AnyAsync(t => t.Name == request.Name.Trim() && t.Id != id))
         {
-            throw new ValidationAppException(nameof(request.Name), "Vremenska kontrola sa ovim nazivom već postoji.");
+            throw new ValidationAppException(nameof(request.Name), L.T($"A time control with this name already exists."));
         }
 
         entity.Name = request.Name.Trim();
@@ -230,12 +231,12 @@ public sealed class TimeControlService(CoachessDbContext db, IMemoryCache cache)
 
     public async Task DeleteAsync(int id)
     {
-        var entity = await db.TimeControls.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException("Vremenska kontrola nije pronađena.");
+        var entity = await db.TimeControls.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException(L.T($"Time control not found."));
         var used = await db.Games.AnyAsync(g => g.TimeControlId == id) || await db.Tournaments.AnyAsync(t => t.TimeControlId == id)
                    || await db.MatchmakingTickets.AnyAsync(t => t.TimeControlId == id) || await db.Challenges.AnyAsync(c => c.TimeControlId == id);
         if (used)
         {
-            throw new ConflictException($"Vremensku kontrolu '{entity.Name}' nije moguće obrisati jer se koristi u partijama ili turnirima.");
+            throw new ConflictException(L.T($"The time control '{entity.Name}' cannot be deleted because it is used in games or tournaments."));
         }
 
         db.TimeControls.Remove(entity);
@@ -288,7 +289,7 @@ public sealed class SubscriptionPlanService(CoachessDbContext db, IMemoryCache c
     {
         if (await db.SubscriptionPlans.AnyAsync(p => p.Name == request.Name.Trim()))
         {
-            throw new ValidationAppException(nameof(request.Name), "Plan sa ovim nazivom već postoji.");
+            throw new ValidationAppException(nameof(request.Name), L.T($"A plan with this name already exists."));
         }
 
         var entity = new SubscriptionPlan { Name = request.Name.Trim(), Interval = request.Interval, PriceCents = request.PriceCents, Description = request.Description, IsActive = request.IsActive };
@@ -300,10 +301,10 @@ public sealed class SubscriptionPlanService(CoachessDbContext db, IMemoryCache c
 
     public async Task<SubscriptionPlanDto> UpdateAsync(int id, SubscriptionPlanUpsertRequest request)
     {
-        var entity = await db.SubscriptionPlans.FirstOrDefaultAsync(p => p.Id == id) ?? throw new NotFoundException("Plan nije pronađen.");
+        var entity = await db.SubscriptionPlans.FirstOrDefaultAsync(p => p.Id == id) ?? throw new NotFoundException(L.T($"Plan not found."));
         if (await db.SubscriptionPlans.AnyAsync(p => p.Name == request.Name.Trim() && p.Id != id))
         {
-            throw new ValidationAppException(nameof(request.Name), "Plan sa ovim nazivom već postoji.");
+            throw new ValidationAppException(nameof(request.Name), L.T($"A plan with this name already exists."));
         }
 
         entity.Name = request.Name.Trim();
@@ -318,10 +319,10 @@ public sealed class SubscriptionPlanService(CoachessDbContext db, IMemoryCache c
 
     public async Task DeleteAsync(int id)
     {
-        var entity = await db.SubscriptionPlans.FirstOrDefaultAsync(p => p.Id == id) ?? throw new NotFoundException("Plan nije pronađen.");
+        var entity = await db.SubscriptionPlans.FirstOrDefaultAsync(p => p.Id == id) ?? throw new NotFoundException(L.T($"Plan not found."));
         if (await db.Subscriptions.AnyAsync(s => s.SubscriptionPlanId == id))
         {
-            throw new ConflictException($"Plan '{entity.Name}' ima evidentirane pretplate i ne može se obrisati. Umjesto brisanja ga deaktivirajte.");
+            throw new ConflictException(L.T($"The plan '{entity.Name}' has subscriptions and cannot be deleted. Deactivate it instead."));
         }
 
         db.SubscriptionPlans.Remove(entity);

@@ -2,8 +2,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -40,7 +41,7 @@ public sealed class UserService(
     public async Task<UserDto> SetProfileImageAsync(int fileId)
     {
         var file = await db.StoredFiles.FirstOrDefaultAsync(f => f.Id == fileId && f.OwnerUserId == currentUser.UserId && f.Category == FileCategory.Avatar)
-                   ?? throw new NotFoundException("Slika nije pronađena.");
+                   ?? throw new NotFoundException(L.T($"Image not found."));
         var user = await db.Users.FirstAsync(u => u.Id == currentUser.UserId);
         user.ProfileImageId = file.Id;
         await db.SaveChangesAsync();
@@ -74,21 +75,21 @@ public sealed class UserService(
 
     public async Task<UserDto> GetByIdAsync(int id) =>
         await db.Users.AsNoTracking().Where(u => u.Id == id).Select(Projections.UserToDto(DateTime.UtcNow)).FirstOrDefaultAsync()
-        ?? throw new NotFoundException("Korisnik nije pronađen.");
+        ?? throw new NotFoundException(L.T($"User not found."));
 
     public async Task<UserDto> AdminUpdateAsync(int id, AdminUpdateUserRequest request)
     {
         var user = await db.Users.Include(u => u.UserRoles).FirstOrDefaultAsync(u => u.Id == id)
-                   ?? throw new NotFoundException("Korisnik nije pronađen.");
+                   ?? throw new NotFoundException(L.T($"User not found."));
         if (id == currentUser.UserId && (!request.IsActive || !request.Roles.Contains(Roles.Admin)))
         {
-            throw new BusinessException("Ne možete deaktivirati vlastiti račun niti sebi ukloniti administratorsku ulogu.");
+            throw new BusinessException(L.T($"You cannot deactivate your own account or remove your own administrator role."));
         }
 
         var unknown = request.Roles.Except(Roles.All).ToList();
         if (unknown.Count > 0)
         {
-            throw new ValidationAppException(nameof(request.Roles), $"Nepoznate uloge: {string.Join(", ", unknown)}.");
+            throw new ValidationAppException(nameof(request.Roles), L.T($"Unknown roles: {string.Join(", ", unknown)}."));
         }
 
         await ApplyProfileAsync(user, request);
@@ -126,12 +127,12 @@ public sealed class UserService(
         var email = request.Email.Trim().ToLowerInvariant();
         if (await db.Users.AnyAsync(u => u.Email == email && u.Id != user.Id))
         {
-            throw new ValidationAppException(nameof(request.Email), "Ova e-mail adresa je već u upotrebi.");
+            throw new ValidationAppException(nameof(request.Email), L.T($"This e-mail address is already in use."));
         }
 
         if (!await db.Countries.AnyAsync(c => c.Id == request.CountryId))
         {
-            throw new ValidationAppException(nameof(request.CountryId), "Odabrana država ne postoji.");
+            throw new ValidationAppException(nameof(request.CountryId), L.T($"The selected country does not exist."));
         }
 
         user.FirstName = request.FirstName.Trim();
@@ -157,7 +158,7 @@ public sealed class FileService(CoachessDbContext db, ICurrentUserService curren
         FileValidation.Validate(data, contentType, allowed);
         if (category is FileCategory.Thumbnail or FileCategory.CourseImage or FileCategory.TournamentImage && !currentUser.IsAdmin && !currentUser.IsInRole(Roles.Coach))
         {
-            throw new ForbiddenException("Nemate pravo postavljati ovu vrstu slike.");
+            throw new ForbiddenException(L.T($"You are not allowed to upload this kind of image."));
         }
 
         var file = new StoredFile
@@ -179,10 +180,10 @@ public sealed class FileService(CoachessDbContext db, ICurrentUserService curren
     {
         var meta = await db.StoredFiles.AsNoTracking().Where(f => f.Id == id)
             .Select(f => new { f.Category, f.OwnerUserId }).FirstOrDefaultAsync()
-                   ?? throw new NotFoundException("Datoteka nije pronađena.");
+                   ?? throw new NotFoundException(L.T($"File not found."));
         if (meta.Category == FileCategory.CoachDocument && !currentUser.IsAdmin && meta.OwnerUserId != currentUser.UserId)
         {
-            throw new ForbiddenException("Nemate pravo pristupa ovom dokumentu.");
+            throw new ForbiddenException(L.T($"You are not allowed to access this document."));
         }
 
         var file = await db.StoredFiles.AsNoTracking().Where(f => f.Id == id)
@@ -211,12 +212,23 @@ public sealed class NotificationService(CoachessDbContext db, ICurrentUserServic
 
         if (!string.IsNullOrWhiteSpace(search.Search))
         {
-            query = query.Where(n => n.Title.Contains(search.Search) || n.Message.Contains(search.Search));
+            query = query.Where(n => n.Title.Contains(search.Search) || n.Message.Contains(search.Search)
+                                     || (n.TitleBs != null && n.TitleBs.Contains(search.Search))
+                                     || (n.MessageBs != null && n.MessageBs.Contains(search.Search)));
         }
 
+        var bosnian = L.IsBosnian(L.Current);
         var total = await query.CountAsync();
         var items = await query.OrderByDescending(n => n.CreatedAt).Skip(search.Skip).Take(search.PageSize)
-            .Select(n => new NotificationDto { Id = n.Id, Title = n.Title, Message = n.Message, Type = n.Type, IsRead = n.IsRead, CreatedAt = n.CreatedAt })
+            .Select(n => new NotificationDto
+            {
+                Id = n.Id,
+                Title = bosnian && n.TitleBs != null ? n.TitleBs : n.Title,
+                Message = bosnian && n.MessageBs != null ? n.MessageBs : n.Message,
+                Type = n.Type,
+                IsRead = n.IsRead,
+                CreatedAt = n.CreatedAt
+            })
             .ToListAsync();
         return new PagedResult<NotificationDto> { Items = items, TotalCount = total, Page = search.Page, PageSize = search.PageSize };
     }
@@ -229,7 +241,7 @@ public sealed class NotificationService(CoachessDbContext db, ICurrentUserServic
             .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true).SetProperty(n => n.ReadAt, DateTime.UtcNow));
         if (updated == 0)
         {
-            throw new NotFoundException("Notifikacija nije pronađena.");
+            throw new NotFoundException(L.T($"Notification not found."));
         }
     }
 

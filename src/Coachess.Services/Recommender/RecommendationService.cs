@@ -4,9 +4,10 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
+using Coachess.Model.Localization;
 using Coachess.Model.Messaging;
-using Coachess.Services.Database;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Coachess.Services.Services;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,14 @@ namespace Coachess.Services.Recommender;
 
 public static class RecommendationCache
 {
-    public static string ForUser(int userId) => "recommendations:" + userId;
+    /// <summary>Cache key per user and language (explanations are written in the request language).</summary>
+    public static string ForUser(int userId, string? language = null) => $"recommendations:{userId}:{language ?? L.Current}";
+
+    public static void Invalidate(Microsoft.Extensions.Caching.Memory.IMemoryCache cache, int userId)
+    {
+        cache.Remove(ForUser(userId, L.English));
+        cache.Remove(ForUser(userId, L.BosnianCode));
+    }
 }
 
 public interface IRecommendationService
@@ -35,7 +43,7 @@ public sealed class RecommendationService(
     private const double TargetSuccess = 0.65;
     private const int CandidateLimit = 300;
     private const int RatingWindow = 600;
-    private static readonly CultureInfo Bs = CultureInfo.GetCultureInfo("bs-Latn-BA");
+    private static CultureInfo Culture => L.Culture(L.Current);
 
     public async Task<IReadOnlyList<RecommendedPuzzleDto>> GetPuzzleRecommendationsAsync(int count)
     {
@@ -67,7 +75,7 @@ public sealed class RecommendationService(
 
         if (candidateIds.Count == 0)
         {
-            throw new NotFoundException("Trenutno nema dostupnih zagonetki za preporuku.");
+            throw new NotFoundException(L.T($"There are no puzzles available for a recommendation right now."));
         }
 
         var since = now.AddHours(-12);
@@ -114,11 +122,12 @@ public sealed class RecommendationService(
             var expectedGain = (int)Math.Round(EloMath.PuzzleK * (1 - EloMath.Expected(state.PuzzleRating, s.Puzzle.Rating)));
             var reasons = new List<string> { s.Weakness.Sentence };
             reasons.Add(model is null
-                ? $"Personalizovani model se još trenira, pa je šansa za uspjeh ({s.Probability.ToString("P0", Bs)}) procijenjena iz razlike rejtinga."
-                : $"Model ({algorithm}, v{model.Version}) procjenjuje {s.Probability.ToString("P0", Bs)} šanse da je riješiš – optimalna zona učenja je 55–75%.");
-            reasons.AddRange(contributions[i].Take(2).Select(c =>
-                $"{c.Label}: {FormatValue(c.Feature, c.Value)} → {(c.Contribution >= 0 ? "povećava" : "smanjuje")} šansu za {Math.Abs(c.Contribution * 100):0} p.p."));
-            reasons.Add($"Očekivani dobitak nakon uspješnog rješenja: +{expectedGain} ELO.");
+                ? L.T($"The personalized model is still being trained, so the chance of success ({s.Probability.ToString("P0", Culture)}) is estimated from the rating difference.")
+                : L.T($"The model ({algorithm}, v{model.Version}) estimates a {s.Probability.ToString("P0", Culture)} chance that you solve it – the optimal learning zone is 55–75%."));
+            reasons.AddRange(contributions[i].Take(2).Select(c => c.Contribution >= 0
+                ? L.T($"{c.Label}: {FormatValue(c.Feature, c.Value)} → raises the chance by {Math.Abs(c.Contribution * 100):0} pp")
+                : L.T($"{c.Label}: {FormatValue(c.Feature, c.Value)} → lowers the chance by {Math.Abs(c.Contribution * 100):0} pp")));
+            reasons.Add(L.T($"Expected gain after a correct solution: +{expectedGain} ELO."));
 
             var log = new RecommendationLog
             {
@@ -215,7 +224,7 @@ public sealed class RecommendationService(
             {
                 ContentType = "Course", Id = c.Id, Title = c.Title, CategoryName = c.Category, IsPremium = c.IsPremium, IsLocked = c.IsPremium && !unlocked,
                 ImageFileId = c.ImageFileId, Score = Math.Round(score, 3),
-                Reason = ContentReason(match) + (levelFit >= 1 ? " Nivo kursa odgovara tvom rejtingu." : string.Empty)
+                Reason = ContentReason(match) + (levelFit >= 1 ? L.T($" The course level matches your rating.") : string.Empty)
             });
         }
 
@@ -264,13 +273,13 @@ public sealed class RecommendationService(
             items.Add(new WeaknessArea
             {
                 ThemeId = meta.ThemeId,
-                Area = "Motiv: " + meta.ThemeName,
+                Area = L.T($"Theme: {meta.ThemeName}"),
                 PredictedSuccess = predicted,
                 ObservedAccuracy = double.IsNaN(observed) ? 0 : observed,
                 Severity = severity,
                 Explanation = theme is null
-                    ? $"Motiv '{meta.ThemeName}' još nisi vježbao; model procjenjuje {predicted.ToString("P0", Bs)} uspješnosti na tvom nivou."
-                    : $"Model procjenjuje {predicted.ToString("P0", Bs)} uspješnosti u motivu '{meta.ThemeName}' (tvoja stvarna uspješnost {observed.ToString("P0", Bs)} u {theme.Attempts} pokušaja)."
+                    ? L.T($"You have not practised the theme '{meta.ThemeName}' yet; the model estimates {predicted.ToString("P0", Culture)} success at your level.")
+                    : L.T($"The model estimates {predicted.ToString("P0", Culture)} success in the theme '{meta.ThemeName}' (your actual success is {observed.ToString("P0", Culture)} in {theme.Attempts} attempts).")
             });
         }
 
@@ -285,11 +294,11 @@ public sealed class RecommendationService(
             items.Add(new WeaknessArea
             {
                 Phase = phase,
-                Area = "Faza: " + PhaseName(phase),
+                Area = L.T($"Phase: {PhaseName(phase)}"),
                 PredictedSuccess = accuracy / 100,
                 ObservedAccuracy = accuracy / 100,
                 Severity = state.PhaseSeverity(phase),
-                Explanation = $"Preciznost u {PhaseLocative(phase)} u posljednjih {games} analiziranih partija je {accuracy:0}% uz {blunders:0.0} grubih grešaka po partiji."
+                Explanation = L.T($"Your accuracy in {PhaseLocative(phase)} over the last {games} analysed games is {accuracy:0}% with {blunders:0.0} blunders per game.")
             });
         }
 
@@ -316,7 +325,7 @@ public sealed class RecommendationService(
             var list = FeatureCatalog.All.Select((f, j) => new FeatureContributionDto
                 {
                     Feature = f.Name,
-                    Label = f.Label,
+                    Label = L.Text(f.Label),
                     Value = Math.Round(f.Get(items[i].Row), 3),
                     Contribution = Math.Round(items[i].Probability - predictions[i * FeatureCatalog.All.Count + j], 4)
                 })
@@ -342,25 +351,25 @@ public sealed class RecommendationService(
 
         if (puzzle.Target == WeaknessTarget.TimeTrouble && tag >= Math.Max(themeWeak, phaseWeak))
         {
-            return (score, $"U vremenskoj oskudici praviš prosječno {state.TimeTroubleRate:0.0} grubih grešaka po partiji – ova zagonetka trenira brzo prepoznavanje motiva.",
-                "Preporučeno zbog grešaka u vremenskoj oskudici");
+            return (score, L.T($"In time trouble you make {state.TimeTroubleRate:0.0} blunders per game on average – this puzzle trains fast pattern recognition."),
+                L.T($"Recommended because of mistakes in time trouble"));
         }
 
         if (phaseWeak >= themeWeak && games > 0)
         {
-            var where = rookEndgame ? "topovskim završnicama" : PhaseLocative(puzzle.Phase);
-            return (score, $"Tvoja preciznost u {where} u posljednjih {games} analiziranih partija je {phaseAccuracy:0}% (ukupni prosjek {state.OverallAccuracy:0}%).",
-                $"Odabrano na osnovu niže preciznosti u {where} u posljednjih {games} partija");
+            FormattableString where = rookEndgame ? $"rook endgames" : PhaseLocative(puzzle.Phase);
+            return (score, L.T($"Your accuracy in {where} over the last {games} analysed games is {phaseAccuracy:0}% (overall average {state.OverallAccuracy:0}%)."),
+                L.T($"Chosen because of lower accuracy in {where} over the last {games} games"));
         }
 
         if (theme is null)
         {
-            return (score, $"Motiv '{puzzle.ThemeName}' još nisi vježbao – zagonetka proširuje tvoj taktički repertoar.",
-                $"Novi motiv za tebe: {puzzle.ThemeName}");
+            return (score, L.T($"You have not practised the theme '{puzzle.ThemeName}' yet – this puzzle widens your tactical repertoire."),
+                L.T($"A new theme for you: {puzzle.ThemeName}"));
         }
 
-        return (score, $"U motivu '{puzzle.ThemeName}' rješavaš {(theme.Solved / (double)theme.Attempts).ToString("P0", Bs)} zadataka ({theme.Attempts} pokušaja).",
-            $"Vježba slabijeg motiva: {puzzle.ThemeName}");
+        return (score, L.T($"In the theme '{puzzle.ThemeName}' you solve {(theme.Solved / (double)theme.Attempts).ToString("P0", Culture)} of the puzzles ({theme.Attempts} attempts)."),
+            L.T($"Practice of a weaker theme: {puzzle.ThemeName}"));
     }
 
     private static double ColdStartProbability(PuzzleFeatureRow row) =>
@@ -382,26 +391,27 @@ public sealed class RecommendationService(
         return candidates.OrderByDescending(c => c.Severity).FirstOrDefault();
     }
 
-    private static string ContentReason(WeaknessArea area) => "Preporučeno jer: " + area.Explanation;
+    private static string ContentReason(WeaknessArea area) => L.T($"Recommended because: {area.Explanation}");
 
     private static string FormatValue(string feature, double value)
     {
         var format = FeatureCatalog.Get(feature).Format;
-        return format == "P0" ? value.ToString("P0", Bs) : value.ToString(format, Bs);
+        return format == "P0" ? value.ToString("P0", Culture) : value.ToString(format, Culture);
     }
 
-    private static string PhaseName(GamePhase phase) => phase switch
+    // FormattableString so that the enclosing sentence translates them with the right grammatical case.
+    private static FormattableString PhaseName(GamePhase phase) => phase switch
     {
-        GamePhase.Opening => "otvaranje",
-        GamePhase.Middlegame => "srednja igra",
-        _ => "završnica"
+        GamePhase.Opening => $"opening",
+        GamePhase.Middlegame => $"middlegame",
+        _ => $"endgame"
     };
 
-    private static string PhaseLocative(GamePhase phase) => phase switch
+    private static FormattableString PhaseLocative(GamePhase phase) => phase switch
     {
-        GamePhase.Opening => "otvaranjima",
-        GamePhase.Middlegame => "srednjoj igri",
-        _ => "završnicama"
+        GamePhase.Opening => $"openings",
+        GamePhase.Middlegame => $"the middlegame",
+        _ => $"endgames"
     };
 
     private static string Truncate(string value, int max) => value.Length <= max ? value : value[..max];
@@ -456,7 +466,7 @@ public sealed class RecommenderAdminService(
             Id = m.Id, Version = m.Version, Algorithm = m.Algorithm, TrainedAt = m.TrainedAt, TrainingSamples = m.TrainingSamples, TestSamples = m.TestSamples,
             Auc = m.Auc, Accuracy = m.Accuracy, F1Score = m.F1Score, LogLoss = m.LogLoss, BaselineAuc = m.BaselineAuc, IsActive = m.IsActive,
             FeatureImportance = (JsonSerializer.Deserialize<List<FeatureImportanceEntry>>(m.FeatureImportanceJson) ?? [])
-                .Select(f => new FeatureImportanceDto { Feature = f.Feature, Label = FeatureCatalog.Get(f.Feature).Label, AucDrop = f.AucDrop }).ToList()
+                .Select(f => new FeatureImportanceDto { Feature = f.Feature, Label = L.Text(FeatureCatalog.Get(f.Feature).Label), AucDrop = f.AucDrop }).ToList()
         }).ToList();
         return new PagedResult<RecommenderModelDto> { Items = items, TotalCount = total, Page = search.Page, PageSize = search.PageSize };
     }
@@ -465,7 +475,7 @@ public sealed class RecommenderAdminService(
     {
         if (!await db.RecommenderModels.AnyAsync(m => m.Id == id))
         {
-            throw new NotFoundException("Model nije pronađen.");
+            throw new NotFoundException(L.T($"Model not found."));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -474,7 +484,7 @@ public sealed class RecommenderAdminService(
         await transaction.CommitAsync();
         modelStore.Invalidate();
         var page = await GetModelsAsync(new BaseSearch { PageSize = Paging.MaxPageSize });
-        return page.Items.FirstOrDefault(m => m.Id == id) ?? throw new NotFoundException("Model nije pronađen.");
+        return page.Items.FirstOrDefault(m => m.Id == id) ?? throw new NotFoundException(L.T($"Model not found."));
     }
 
     public Task RequestTrainingAsync() =>

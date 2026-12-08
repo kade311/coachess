@@ -1,51 +1,51 @@
 {
  "countries": [
   {
-   "name": "Bosna i Hercegovina",
+   "name": "Bosnia and Herzegovina",
    "code": "BA"
   },
   {
-   "name": "Hrvatska",
+   "name": "Croatia",
    "code": "HR"
   },
   {
-   "name": "Srbija",
+   "name": "Serbia",
    "code": "RS"
   },
   {
-   "name": "Crna Gora",
+   "name": "Montenegro",
    "code": "ME"
   },
   {
-   "name": "Slovenija",
+   "name": "Slovenia",
    "code": "SI"
   },
   {
-   "name": "Sjeverna Makedonija",
+   "name": "North Macedonia",
    "code": "MK"
   },
   {
-   "name": "Njemačka",
+   "name": "Germany",
    "code": "DE"
   },
   {
-   "name": "Austrija",
+   "name": "Austria",
    "code": "AT"
   },
   {
-   "name": "Švicarska",
+   "name": "Switzerland",
    "code": "CH"
   },
   {
-   "name": "Norveška",
+   "name": "Norway",
    "code": "NO"
   },
   {
-   "name": "Indija",
+   "name": "India",
    "code": "IN"
   },
   {
-   "name": "Sjedinjene Američke Države",
+   "name": "United States",
    "code": "US"
   }
  ],
@@ -84,99 +84,99 @@
   }
  ],
  "specializations": [
-  "Otvaranja",
-  "Srednja igra",
-  "Završnice",
-  "Taktika",
-  "Poziciona igra"
+  "Openings",
+  "Middlegame",
+  "Endgames",
+  "Tactics",
+  "Positional play"
  ],
  "themes": [
   {
    "code": "MateIn1",
-   "name": "Mat u 1",
-   "description": "Pronađi potez koji odmah matira."
+   "name": "Mate in 1",
+   "description": "Find the move that mates immediately."
   },
   {
    "code": "MateIn2",
-   "name": "Mat u 2",
-   "description": "Forsirani mat u dva poteza."
+   "name": "Mate in 2",
+   "description": "A forced mate in two moves."
   },
   {
    "code": "BackRankMate",
-   "name": "Mat na zadnjem redu",
-   "description": "Kralj zarobljen vlastitim pješacima na osnovnom redu."
+   "name": "Back rank mate",
+   "description": "A king trapped on the back rank by its own pawns."
   },
   {
    "code": "Fork",
-   "name": "Viljuška",
-   "description": "Jedna figura istovremeno napada dvije ili više protivničkih figura."
+   "name": "Fork",
+   "description": "One piece attacks two or more enemy pieces at the same time."
   },
   {
    "code": "Pin",
-   "name": "Vezivanje",
-   "description": "Figura ne smije da se pomjeri jer bi otkrila vrijedniju figuru iza sebe."
+   "name": "Pin",
+   "description": "A piece cannot move because it would expose a more valuable piece behind it."
   },
   {
    "code": "Skewer",
-   "name": "Ražanj",
-   "description": "Napad na vrijedniju figuru koja se mora skloniti i otkriti figuru iza sebe."
+   "name": "Skewer",
+   "description": "An attack on a valuable piece that has to move away and expose the piece behind it."
   },
   {
    "code": "DiscoveredAttack",
-   "name": "Otkriveni napad",
-   "description": "Pomjeranjem jedne figure otkriva se napad druge."
+   "name": "Discovered attack",
+   "description": "Moving one piece uncovers an attack by another."
   },
   {
    "code": "HangingPiece",
-   "name": "Nebranjena figura",
-   "description": "Uzimanje figure koju protivnik nije zaštitio."
+   "name": "Hanging piece",
+   "description": "Capturing a piece the opponent left unprotected."
   },
   {
    "code": "RookEndgame",
-   "name": "Topovska završnica",
-   "description": "Tehnika i taktika u završnicama sa topovima."
+   "name": "Rook endgame",
+   "description": "Technique and tactics in endgames with rooks."
   },
   {
    "code": "PawnEndgame",
-   "name": "Pješačka završnica",
-   "description": "Opozicija, pravilo kvadrata i proboji pješaka."
+   "name": "Pawn endgame",
+   "description": "Opposition, the rule of the square and pawn breakthroughs."
   }
  ],
  "categories": [
-  "Otvaranja",
-  "Srednja igra",
-  "Završnice",
-  "Taktika"
+  "Openings",
+  "Middlegame",
+  "Endgames",
+  "Tactics"
  ],
  "formats": [
   {
-   "name": "Švicarski sistem",
-   "description": "Igrači sličnog broja bodova se uparuju svako kolo."
+   "name": "Swiss system",
+   "description": "Players with a similar score are paired every round."
   },
   {
    "name": "Round Robin",
-   "description": "Svaki igrač igra protiv svakog."
+   "description": "Every player plays against everyone else."
   },
   {
    "name": "Arena",
-   "description": "Neprekidno uparivanje u zadanom vremenu."
+   "description": "Continuous pairing within a set time."
   },
   {
    "name": "Knockout",
-   "description": "Eliminacioni sistem – poraženi ispadaju."
+   "description": "Elimination system – losers are knocked out."
   }
  ],
  "documentTypes": [
   {
-   "name": "FIDE certifikat o tituli",
+   "name": "FIDE title certificate",
    "code": "FIDE"
   },
   {
-   "name": "Lični dokument",
+   "name": "Identity document",
    "code": "ID"
   },
   {
-   "name": "Trenerska licenca",
+   "name": "Coaching licence",
    "code": "LIC"
   }
  ],
@@ -238,16 +238,16 @@
  ],
  "plans": [
   {
-   "name": "Premium mjesečni",
+   "name": "Premium monthly",
    "interval": 1,
    "priceCents": 999,
-   "description": "Neograničene zagonetke, sve video lekcije i premium turniri – naplata svakog mjeseca."
+   "description": "Unlimited puzzles, all video lessons and premium tournaments – billed every month."
   },
   {
-   "name": "Premium godišnji",
+   "name": "Premium yearly",
    "interval": 2,
    "priceCents": 7999,
-   "description": "Sve Premium pogodnosti uz uštedu od 33% – jednokratna godišnja naplata."
+   "description": "All Premium benefits with a 33% saving – billed once a year."
   }
  ],
  "users": [
@@ -296,12 +296,12 @@
     "fideId": "14400011",
     "fideRating": 2580,
     "years": 18,
-    "specialization": "Završnice",
+    "specialization": "Endgames",
     "price": 4500,
     "status": "Approved",
-    "bio": "Velemajstor sa preko 18 godina trenerskog iskustva. Specijaliziran za završnice i pripremu otvaranja za takmičare do 2200.",
-    "methodology": "Svaki trening počinje analizom vaših partija, nakon čega gradimo plan rada kroz tematske pozicije i domaće zadatke.",
-    "competitive": "Višestruki prvak BiH, olimpijski reprezentativac, pobjednik međunarodnih open turnira.",
+    "bio": "Grandmaster with over 18 years of coaching experience. Specialised in endgames and opening preparation for players up to 2200.",
+    "methodology": "Every session starts with an analysis of your games, after which we build a work plan through thematic positions and homework.",
+    "competitive": "Multiple champion of Bosnia and Herzegovina, Olympiad team member, winner of international open tournaments.",
     "documents": [
      {
       "type": "FIDE",
@@ -332,12 +332,12 @@
     "fideId": "24611022",
     "fideRating": 2390,
     "years": 9,
-    "specialization": "Otvaranja",
+    "specialization": "Openings",
     "price": 3500,
     "status": "Approved",
-    "bio": "Internacionalni majstor koji pomaže igračima da izgrade solidan repertoar otvaranja. Radim individualno i u manjim grupama, uz jasan plan napretka.",
-    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
-    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "bio": "International Master who helps players build a solid opening repertoire. I work individually and in small groups, with a clear plan of progress.",
+    "methodology": "A combination of game analysis, thematic positions and practical play with commentary.",
+    "competitive": "Took part in many international tournaments and team championships.",
     "rejection": null,
     "documents": [
      {
@@ -369,12 +369,12 @@
     "fideId": "14402020",
     "fideRating": 2310,
     "years": 12,
-    "specialization": "Taktika",
+    "specialization": "Tactics",
     "price": 2500,
     "status": "Approved",
-    "bio": "FIDE majstor fokusiran na taktičku oštrinu i računanje varijanti. Radim individualno i u manjim grupama, uz jasan plan napretka.",
-    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
-    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "bio": "FIDE Master focused on tactical sharpness and calculating variations. I work individually and in small groups, with a clear plan of progress.",
+    "methodology": "A combination of game analysis, thematic positions and practical play with commentary.",
+    "competitive": "Took part in many international tournaments and team championships.",
     "rejection": null,
     "documents": [
      {
@@ -406,12 +406,12 @@
     "fideId": "945021",
     "fideRating": 2340,
     "years": 7,
-    "specialization": "Poziciona igra",
+    "specialization": "Positional play",
     "price": 3000,
     "status": "Approved",
-    "bio": "Ženski velemajstor – strateško planiranje i razumijevanje pješačkih struktura. Radim individualno i u manjim grupama, uz jasan plan napretka.",
-    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
-    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "bio": "Woman Grandmaster – strategic planning and understanding pawn structures. I work individually and in small groups, with a clear plan of progress.",
+    "methodology": "A combination of game analysis, thematic positions and practical play with commentary.",
+    "competitive": "Took part in many international tournaments and team championships.",
     "rejection": null,
     "documents": [
      {
@@ -443,12 +443,12 @@
     "fideId": "1504070",
     "fideRating": 2550,
     "years": 15,
-    "specialization": "Srednja igra",
+    "specialization": "Middlegame",
     "price": 6000,
     "status": "Approved",
-    "bio": "Velemajstor iz Norveške, radi sa juniorima i odraslima na dinamičkoj srednjoj igri. Radim individualno i u manjim grupama, uz jasan plan napretka.",
-    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
-    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "bio": "Grandmaster from Norway, working with juniors and adults on a dynamic middlegame. I work individually and in small groups, with a clear plan of progress.",
+    "methodology": "A combination of game analysis, thematic positions and practical play with commentary.",
+    "competitive": "Took part in many international tournaments and team championships.",
     "rejection": null,
     "documents": [
      {
@@ -480,12 +480,12 @@
     "fideId": "5003001",
     "fideRating": 2420,
     "years": 6,
-    "specialization": "Taktika",
+    "specialization": "Tactics",
     "price": 2000,
     "status": "Approved",
-    "bio": "Brzi i dinamični treninzi taktike za blitz i rapid igrače. Radim individualno i u manjim grupama, uz jasan plan napretka.",
-    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
-    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "bio": "Fast and dynamic tactics training for blitz and rapid players. I work individually and in small groups, with a clear plan of progress.",
+    "methodology": "A combination of game analysis, thematic positions and practical play with commentary.",
+    "competitive": "Took part in many international tournaments and team championships.",
     "rejection": null,
     "documents": [
      {
@@ -516,12 +516,12 @@
     "fideId": "14405050",
     "fideRating": 2210,
     "years": 5,
-    "specialization": "Završnice",
+    "specialization": "Endgames",
     "price": 2200,
     "status": "Pending",
-    "bio": "Trenerica sa iskustvom u šahovskim školama, fokus na završnice. Radim individualno i u manjim grupama, uz jasan plan napretka.",
-    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
-    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "bio": "Coach with experience in chess schools, focused on endgames. I work individually and in small groups, with a clear plan of progress.",
+    "methodology": "A combination of game analysis, thematic positions and practical play with commentary.",
+    "competitive": "Took part in many international tournaments and team championships.",
     "rejection": null,
     "documents": [
      {
@@ -552,12 +552,12 @@
     "fideId": "907070",
     "fideRating": 2290,
     "years": 4,
-    "specialization": "Otvaranja",
+    "specialization": "Openings",
     "price": 2400,
     "status": "Pending",
-    "bio": "Mladi FIDE majstor specijaliziran za sicilijansku odbranu. Radim individualno i u manjim grupama, uz jasan plan napretka.",
-    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
-    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
+    "bio": "Young FIDE Master specialised in the Sicilian Defence. I work individually and in small groups, with a clear plan of progress.",
+    "methodology": "A combination of game analysis, thematic positions and practical play with commentary.",
+    "competitive": "Took part in many international tournaments and team championships.",
     "rejection": null,
     "documents": [
      {
@@ -588,13 +588,13 @@
     "fideId": "1402030",
     "fideRating": 2150,
     "years": 3,
-    "specialization": "Taktika",
+    "specialization": "Tactics",
     "price": 1500,
     "status": "Rejected",
-    "bio": "Kandidat majstor sa iskustvom u online podučavanju. Radim individualno i u manjim grupama, uz jasan plan napretka.",
-    "methodology": "Kombinacija analize partija, tematskih pozicija i praktične igre sa komentarima.",
-    "competitive": "Učesnik brojnih međunarodnih turnira i ekipnih prvenstava.",
-    "rejection": "Dostavljeni FIDE certifikat nije čitljiv. Molimo pošaljite jasniju kopiju dokumenta.",
+    "bio": "Candidate Master with experience in online teaching. I work individually and in small groups, with a clear plan of progress.",
+    "methodology": "A combination of game analysis, thematic positions and practical play with commentary.",
+    "competitive": "Took part in many international tournaments and team championships.",
+    "rejection": "The submitted FIDE certificate is not readable. Please send a clearer copy of the document.",
     "documents": [
      {
       "type": "FIDE",
@@ -1171,8 +1171,8 @@
  ],
  "videos": [
   {
-   "title": "Lucena pozicija bez tajni",
-   "category": "Završnice",
+   "title": "The Lucena position made simple",
+   "category": "Endgames",
    "author": "coach",
    "minutes": 18,
    "premium": true,
@@ -1180,11 +1180,11 @@
    "phase": "Endgame",
    "url": "https://www.youtube.com/results?search_query=rook+endgame+lucena+position",
    "image": "video-lucena-pozicija-bez-tajni.png",
-   "description": "Video lekcija: Lucena pozicija bez tajni. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: The Lucena position made simple. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Philidorova odbrana u topovskim završnicama",
-   "category": "Završnice",
+   "title": "Philidor's defence in rook endgames",
+   "category": "Endgames",
    "author": "coach",
    "minutes": 22,
    "premium": false,
@@ -1192,11 +1192,11 @@
    "phase": "Endgame",
    "url": "https://www.youtube.com/results?search_query=philidor+position+rook+endgame",
    "image": "video-philidorova-odbrana-u-topovskim-zavrsnicama.png",
-   "description": "Video lekcija: Philidorova odbrana u topovskim završnicama. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Philidor's defence in rook endgames. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Opozicija i pravilo kvadrata",
-   "category": "Završnice",
+   "title": "Opposition and the rule of the square",
+   "category": "Endgames",
    "author": "selma.hadziabdic",
    "minutes": 14,
    "premium": false,
@@ -1204,11 +1204,11 @@
    "phase": "Endgame",
    "url": "https://www.youtube.com/results?search_query=king+opposition+pawn+endgame",
    "image": "video-opozicija-i-pravilo-kvadrata.png",
-   "description": "Video lekcija: Opozicija i pravilo kvadrata. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Opposition and the rule of the square. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Sicilijanska Najdorf – osnovni planovi",
-   "category": "Otvaranja",
+   "title": "Sicilian Najdorf – basic plans",
+   "category": "Openings",
    "author": "elena.kovac",
    "minutes": 27,
    "premium": true,
@@ -1216,11 +1216,11 @@
    "phase": "Opening",
    "url": "https://www.youtube.com/results?search_query=sicilian+najdorf+plans",
    "image": "video-sicilijanska-najdorf---osnovni-planovi.png",
-   "description": "Video lekcija: Sicilijanska Najdorf – osnovni planovi. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Sicilian Najdorf – basic plans. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Londonski sistem za klupske igrače",
-   "category": "Otvaranja",
+   "title": "The London System for club players",
+   "category": "Openings",
    "author": "elena.kovac",
    "minutes": 19,
    "premium": false,
@@ -1228,11 +1228,11 @@
    "phase": "Opening",
    "url": "https://www.youtube.com/results?search_query=london+system+chess",
    "image": "video-londonski-sistem-za-klupske-igrace.png",
-   "description": "Video lekcija: Londonski sistem za klupske igrače. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: The London System for club players. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Viljuške skakača – 20 primjera",
-   "category": "Taktika",
+   "title": "Knight forks – 20 examples",
+   "category": "Tactics",
    "author": "mehmed.sabanovic",
    "minutes": 16,
    "premium": false,
@@ -1240,11 +1240,11 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=knight+fork+chess+tactics",
    "image": "video-viljuske-skakaca---20-primjera.png",
-   "description": "Video lekcija: Viljuške skakača – 20 primjera. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Knight forks – 20 examples. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Vezivanja i kako ih iskoristiti",
-   "category": "Taktika",
+   "title": "Pins and how to exploit them",
+   "category": "Tactics",
    "author": "mehmed.sabanovic",
    "minutes": 21,
    "premium": true,
@@ -1252,11 +1252,11 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=chess+pin+tactics",
    "image": "video-vezivanja-i-kako-ih-iskoristiti.png",
-   "description": "Video lekcija: Vezivanja i kako ih iskoristiti. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Pins and how to exploit them. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Ražanj: taktika koju svi zaborave",
-   "category": "Taktika",
+   "title": "The skewer: the tactic everyone forgets",
+   "category": "Tactics",
    "author": "rahul.mehta",
    "minutes": 12,
    "premium": false,
@@ -1264,11 +1264,11 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=chess+skewer+tactic",
    "image": "video-razanj--taktika-koju-svi-zaborave.png",
-   "description": "Video lekcija: Ražanj: taktika koju svi zaborave. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: The skewer: the tactic everyone forgets. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Mat na zadnjem redu – prepoznaj opasnost",
-   "category": "Taktika",
+   "title": "Back rank mate – spot the danger",
+   "category": "Tactics",
    "author": "rahul.mehta",
    "minutes": 11,
    "premium": false,
@@ -1276,11 +1276,11 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=back+rank+mate+chess",
    "image": "video-mat-na-zadnjem-redu---prepoznaj-opasnost.png",
-   "description": "Video lekcija: Mat na zadnjem redu – prepoznaj opasnost. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Back rank mate – spot the danger. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Planiranje u srednjoj igri",
-   "category": "Srednja igra",
+   "title": "Planning in the middlegame",
+   "category": "Middlegame",
    "author": "jonas.berg",
    "minutes": 31,
    "premium": true,
@@ -1288,11 +1288,11 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=chess+middlegame+planning",
    "image": "video-planiranje-u-srednjoj-igri.png",
-   "description": "Video lekcija: Planiranje u srednjoj igri. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Planning in the middlegame. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Pješačke strukture: izolovani pješak",
-   "category": "Srednja igra",
+   "title": "Pawn structures: the isolated pawn",
+   "category": "Middlegame",
    "author": "ana.petrovic",
    "minutes": 24,
    "premium": true,
@@ -1300,11 +1300,11 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=isolated+queen+pawn+chess",
    "image": "video-pjesacke-strukture--izolovani-pjesak.png",
-   "description": "Video lekcija: Pješačke strukture: izolovani pješak. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Pawn structures: the isolated pawn. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Otkriveni napadi u praksi",
-   "category": "Taktika",
+   "title": "Discovered attacks in practice",
+   "category": "Tactics",
    "author": "jonas.berg",
    "minutes": 15,
    "premium": false,
@@ -1312,11 +1312,11 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=discovered+attack+chess",
    "image": "video-otkriveni-napadi-u-praksi.png",
-   "description": "Video lekcija: Otkriveni napadi u praksi. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Discovered attacks in practice. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Kako ne gubiti figure u blitzu",
-   "category": "Taktika",
+   "title": "How to stop losing pieces in blitz",
+   "category": "Tactics",
    "author": null,
    "minutes": 10,
    "premium": false,
@@ -1324,11 +1324,11 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=how+to+stop+blundering+pieces+chess",
    "image": "video-kako-ne-gubiti-figure-u-blitzu.png",
-   "description": "Video lekcija: Kako ne gubiti figure u blitzu. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: How to stop losing pieces in blitz. Practical examples and explanations of the key ideas."
   },
   {
-   "title": "Matni motivi: mat u dva",
-   "category": "Taktika",
+   "title": "Mating patterns: mate in two",
+   "category": "Tactics",
    "author": null,
    "minutes": 13,
    "premium": false,
@@ -1336,174 +1336,174 @@
    "phase": "Middlegame",
    "url": "https://www.youtube.com/results?search_query=mate+in+two+chess+patterns",
    "image": "video-matni-motivi--mat-u-dva.png",
-   "description": "Video lekcija: Matni motivi: mat u dva. Praktični primjeri i objašnjenja ključnih ideja."
+   "description": "Video lesson: Mating patterns: mate in two. Practical examples and explanations of the key ideas."
   }
  ],
  "courses": [
   {
-   "title": "Topovske završnice od nule",
-   "category": "Završnice",
+   "title": "Rook endgames from scratch",
+   "category": "Endgames",
    "level": 2,
    "premium": true,
    "author": "coach",
    "theme": "RookEndgame",
    "phase": "Endgame",
    "image": "course-topovske-zavrsnice-od-nule.png",
-   "description": "Kurs 'Topovske završnice od nule' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "description": "The course 'Rook endgames from scratch' with interactive lessons and positions on the board.",
    "lessons": [
     {
-     "title": "Aktivnost topa",
-     "content": "U topovskim završnicama aktivan top vrijedi često više od pješaka. Top iza slobodnog pješaka je najjači.",
+     "title": "Rook activity",
+     "content": "In rook endgames an active rook is often worth more than a pawn. A rook behind a passed pawn is strongest.",
      "fen": "8/8/4k3/8/3P4/8/3R4/3K4 w - - 0 1"
     },
     {
-     "title": "Lucena pozicija",
-     "content": "Lucena pozicija je ključna dobijena pozicija – gradi se 'most' topom na četvrtom redu.",
+     "title": "The Lucena position",
+     "content": "The Lucena position is the key winning position – you build a 'bridge' with the rook on the fourth rank.",
      "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"
     },
     {
-     "title": "Philidorova odbrana",
-     "content": "Branilac drži top na šestom redu dok pješak ne napreduje, a zatim napada s leđa.",
+     "title": "Philidor's defence",
+     "content": "The defender keeps the rook on the sixth rank until the pawn advances, then attacks from behind.",
      "fen": "4k3/8/r7/4P3/4K3/8/8/1R6 b - - 0 1"
     },
     {
-     "title": "Odsjecanje kralja",
-     "content": "Odsjecanje protivničkog kralja od pješaka po liniji ili redu odlučuje mnoge završnice.",
+     "title": "Cutting off the king",
+     "content": "Cutting the enemy king off from the pawn along a file or rank decides many endgames.",
      "fen": "8/8/8/3k4/R7/8/4P3/4K3 w - - 0 1"
     }
    ]
   },
   {
-   "title": "Taktički osnovni kurs",
-   "category": "Taktika",
+   "title": "Basic tactics course",
+   "category": "Tactics",
    "level": 1,
    "premium": false,
    "author": "mehmed.sabanovic",
    "theme": "Fork",
    "phase": "Middlegame",
    "image": "course-takticki-osnovni-kurs.png",
-   "description": "Kurs 'Taktički osnovni kurs' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "description": "The course 'Basic tactics course' with interactive lessons and positions on the board.",
    "lessons": [
     {
-     "title": "Viljuška",
-     "content": "Viljuška je napad jedne figure na dvije protivničke figure istovremeno.",
+     "title": "Fork",
+     "content": "A fork is an attack by one piece on two enemy pieces at the same time.",
      "fen": "r3k3/8/8/8/8/8/8/4K1N1 w - - 0 1"
     },
     {
-     "title": "Vezivanje",
-     "content": "Vezana figura ne može se pomjeriti bez gubitka materijala iza nje.",
+     "title": "Pin",
+     "content": "A pinned piece cannot move without losing the material behind it.",
      "fen": "4k3/4r3/8/8/8/8/4R3/4K3 w - - 0 1"
     },
     {
-     "title": "Ražanj",
-     "content": "Ražanj je obrnuto vezivanje – napadnuta vrijednija figura se mora skloniti.",
+     "title": "Skewer",
+     "content": "A skewer is a reversed pin – the attacked, more valuable piece has to move away.",
      "fen": "8/8/8/3k4/8/8/8/R3K2q w - - 0 1"
     }
    ]
   },
   {
-   "title": "Repertoar za bijele: Londonski sistem",
-   "category": "Otvaranja",
+   "title": "A repertoire for White: the London System",
+   "category": "Openings",
    "level": 2,
    "premium": true,
    "author": "elena.kovac",
    "theme": null,
    "phase": "Opening",
    "image": "course-repertoar-za-bijele--londonski-sistem.png",
-   "description": "Kurs 'Repertoar za bijele: Londonski sistem' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "description": "The course 'A repertoire for White: the London System' with interactive lessons and positions on the board.",
    "lessons": [
     {
-     "title": "Postavka figura",
-     "content": "Lovac na f4, pješaci na d4-e3-c3 i skakač na f3 čine stabilnu postavku.",
+     "title": "Piece setup",
+     "content": "A bishop on f4, pawns on d4-e3-c3 and a knight on f3 make a solid setup.",
      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2"
     },
     {
-     "title": "Napad na kraljevom krilu",
-     "content": "Skakač na e5 i pješak f4 često vode do jakog napada.",
+     "title": "Kingside attack",
+     "content": "A knight on e5 and a pawn on f4 often lead to a strong attack.",
      "fen": null
     },
     {
-     "title": "Tipične greške",
-     "content": "Prerano izvođenje dame i zanemarivanje razvoja su najčešće greške.",
+     "title": "Typical mistakes",
+     "content": "Bringing the queen out too early and neglecting development are the most common mistakes.",
      "fen": null
     }
    ]
   },
   {
-   "title": "Srednja igra: planovi i strukture",
-   "category": "Srednja igra",
+   "title": "Middlegame: plans and structures",
+   "category": "Middlegame",
    "level": 3,
    "premium": true,
    "author": "jonas.berg",
    "theme": null,
    "phase": "Middlegame",
    "image": "course-srednja-igra--planovi-i-strukture.png",
-   "description": "Kurs 'Srednja igra: planovi i strukture' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "description": "The course 'Middlegame: plans and structures' with interactive lessons and positions on the board.",
    "lessons": [
     {
-     "title": "Procjena pozicije",
-     "content": "Procijenite sigurnost kralja, aktivnost figura i pješačku strukturu prije izbora plana.",
+     "title": "Evaluating the position",
+     "content": "Assess king safety, piece activity and the pawn structure before choosing a plan.",
      "fen": null
     },
     {
-     "title": "Manjinski napad",
-     "content": "Napad manjinom pješaka na kraljičinom krilu stvara slabosti protivniku.",
+     "title": "The minority attack",
+     "content": "Attacking with a pawn minority on the queenside creates weaknesses for the opponent.",
      "fen": null
     },
     {
-     "title": "Dobri i loši lovci",
-     "content": "Lovac ograničen vlastitim pješacima je pasivan – razmijenite ga ili oslobodite.",
+     "title": "Good and bad bishops",
+     "content": "A bishop blocked by its own pawns is passive – trade it or free it.",
      "fen": null
     }
    ]
   },
   {
-   "title": "Pješačke završnice",
-   "category": "Završnice",
+   "title": "Pawn endgames",
+   "category": "Endgames",
    "level": 1,
    "premium": false,
    "author": "coach",
    "theme": "PawnEndgame",
    "phase": "Endgame",
    "image": "course-pjesacke-zavrsnice.png",
-   "description": "Kurs 'Pješačke završnice' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "description": "The course 'Pawn endgames' with interactive lessons and positions on the board.",
    "lessons": [
     {
-     "title": "Pravilo kvadrata",
-     "content": "Kralj stiže slobodnog pješaka ako može ući u njegov kvadrat.",
+     "title": "The rule of the square",
+     "content": "The king catches a passed pawn if it can enter the pawn's square.",
      "fen": "8/8/8/8/1p6/8/8/6K1 w - - 0 1"
     },
     {
-     "title": "Opozicija",
-     "content": "Kraljevi na rastojanju jednog polja – strana koja nije na potezu ima opoziciju.",
+     "title": "Opposition",
+     "content": "Kings one square apart – the side that is not to move has the opposition.",
      "fen": "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1"
     },
     {
-     "title": "Proboj",
-     "content": "Tri pješaka protiv tri mogu stvoriti slobodnog pješaka žrtvom.",
+     "title": "Breakthrough",
+     "content": "Three pawns against three can create a passed pawn with a sacrifice.",
      "fen": "8/ppp5/8/PPP5/8/8/8/k6K w - - 0 1"
     }
    ]
   },
   {
-   "title": "Brza taktika za blitz",
-   "category": "Taktika",
+   "title": "Quick tactics for blitz",
+   "category": "Tactics",
    "level": 2,
    "premium": false,
    "author": "rahul.mehta",
    "theme": "HangingPiece",
    "phase": "Middlegame",
    "image": "course-brza-taktika-za-blitz.png",
-   "description": "Kurs 'Brza taktika za blitz' kroz interaktivne lekcije sa pozicijama na tabli.",
+   "description": "The course 'Quick tactics for blitz' with interactive lessons and positions on the board.",
    "lessons": [
     {
-     "title": "Provjeri svaki potez",
-     "content": "Prije svakog poteza provjerite šahove, uzimanja i prijetnje.",
+     "title": "Check every move",
+     "content": "Before every move, look for checks, captures and threats.",
      "fen": null
     },
     {
-     "title": "Nebranjene figure",
-     "content": "Gubitak nebranjene figure je najčešći uzrok poraza u blitzu.",
+     "title": "Hanging pieces",
+     "content": "Losing an unprotected piece is the most common reason for losing in blitz.",
      "fen": null
     }
    ]
@@ -1511,34 +1511,34 @@
  ],
  "clubs": [
   {
-   "name": "ŠK Mostar Online",
+   "name": "Mostar Online Chess Club",
    "country": "BA",
    "owner": "coach",
-   "description": "Online zajednica šahista iz Mostara i okoline – sedmični turniri, analize i druženje.",
+   "description": "An online community of chess players from Mostar and the area – weekly tournaments, analysis and socialising.",
    "logo": "club-sk-mostar-online.png",
    "posts": [
     {
-     "title": "Sedmični blitz turnir",
-     "content": "Svakog petka u 20:00 igramo Blitz 3+2. Prijave u aplikaciji!",
+     "title": "Weekly blitz tournament",
+     "content": "Every Friday at 20:00 we play Blitz 3+2. Register in the app!",
      "image": "post-sk-mostar-online-1.png"
     },
     {
-     "title": "Analiza prvenstva kluba",
-     "content": "Objavili smo komentarisane partije sa klupskog prvenstva. Pogledajte i komentarišite.",
+     "title": "Club championship analysis",
+     "content": "We have published annotated games from the club championship. Take a look and comment.",
      "image": "post-sk-mostar-online-2.png"
     }
    ],
    "events": [
     {
-     "title": "Klupski blitz petak",
-     "description": "Arena turnir za članove kluba",
+     "title": "Club blitz Friday",
+     "description": "Arena tournament for club members",
      "inDays": 5,
      "location": "Online",
      "capacity": 40
     },
     {
-     "title": "Simultanka sa velemajstorom",
-     "description": "GM Ivan Sokolov igra simultanku protiv 20 članova",
+     "title": "Simul with a grandmaster",
+     "description": "GM Ivan Sokolov plays a simul against 20 members",
      "inDays": 12,
      "location": "Mostar, Hotel Bristol",
      "capacity": 20
@@ -1549,19 +1549,19 @@
    "name": "Sarajevo Chess Society",
    "country": "BA",
    "owner": "jonas.berg",
-   "description": "Klub za igrače svih nivoa sa fokusom na klasični šah i edukaciju.",
+   "description": "A club for players of all levels with a focus on classical chess and education.",
    "logo": "club-sarajevo-chess-society.png",
    "posts": [
     {
-     "title": "Novi ciklus predavanja",
-     "content": "Počinje ciklus predavanja o srednjoj igri sa GM Jonasom Bergom.",
+     "title": "New lecture series",
+     "content": "A lecture series on the middlegame with GM Jonas Berg is starting.",
      "image": "post-sarajevo-chess-society-1.png"
     }
    ],
    "events": [
     {
-     "title": "Predavanje: Planiranje",
-     "description": "Interaktivno predavanje o planiranju u srednjoj igri",
+     "title": "Lecture: Planning",
+     "description": "An interactive lecture on planning in the middlegame",
      "inDays": 9,
      "location": "Online",
      "capacity": 50
@@ -1572,19 +1572,19 @@
    "name": "Balkan Tactics Club",
    "country": "HR",
    "owner": "mehmed.sabanovic",
-   "description": "Svakodnevne taktičke zagonetke i takmičenja u brzom rješavanju.",
+   "description": "Daily tactical puzzles and speed-solving competitions.",
    "logo": "club-balkan-tactics-club.png",
    "posts": [
     {
-     "title": "Zagonetka sedmice",
-     "content": "Riješite novu klupsku zagonetku i podijelite rješenje u komentarima.",
+     "title": "Puzzle of the week",
+     "content": "Solve the new club puzzle and share the solution in the comments.",
      "image": "post-balkan-tactics-club-1.png"
     }
    ],
    "events": [
     {
-     "title": "Puzzle Rush izazov",
-     "description": "Ko riješi najviše zagonetki za 3 minute?",
+     "title": "Puzzle Rush challenge",
+     "description": "Who can solve the most puzzles in 3 minutes?",
      "inDays": 3,
      "location": "Online",
      "capacity": null
@@ -1595,7 +1595,7 @@
  "tournaments": [
   {
    "name": "Coachess Winter Open",
-   "format": "Švicarski sistem",
+   "format": "Swiss system",
    "timeControl": "Rapid 15+10",
    "rounds": 7,
    "maxPlayers": 64,
@@ -1604,11 +1604,11 @@
    "startsInDays": 14,
    "status": "Open",
    "premiumFree": false,
-   "description": "Najveći zimski online open turnir Coachess zajednice.",
+   "description": "The biggest winter online open tournament of the Coachess community.",
    "image": "tournament-coachess-winter-open.png"
   },
   {
-   "name": "Blitz Arena Petkom",
+   "name": "Friday Blitz Arena",
    "format": "Arena",
    "timeControl": "Blitz 3+2",
    "rounds": 1,
@@ -1618,7 +1618,7 @@
    "startsInDays": 3,
    "status": "Open",
    "premiumFree": false,
-   "description": "Besplatna sedmična blitz arena.",
+   "description": "A free weekly blitz arena.",
    "image": "tournament-blitz-arena-petkom.png"
   },
   {
@@ -1632,7 +1632,7 @@
    "startsInDays": 30,
    "status": "Open",
    "premiumFree": true,
-   "description": "Zatvoreni turnir sa besplatnim ulazom za Premium članove.",
+   "description": "A closed tournament with free entry for Premium members.",
    "image": "tournament-premium-masters-cup.png"
   },
   {
@@ -1646,12 +1646,12 @@
    "startsInDays": 2,
    "status": "InProgress",
    "premiumFree": false,
-   "description": "Eliminacioni bullet turnir.",
+   "description": "An elimination bullet tournament.",
    "image": "tournament-bullet-knockout.png"
   },
   {
-   "name": "Jesenji Rapid Kup",
-   "format": "Švicarski sistem",
+   "name": "Autumn Rapid Cup",
+   "format": "Swiss system",
    "timeControl": "Rapid 10+0",
    "rounds": 7,
    "maxPlayers": 48,
@@ -1660,12 +1660,12 @@
    "startsInDays": -40,
    "status": "Completed",
    "premiumFree": false,
-   "description": "Jesenji rapid turnir sa 7 kola.",
+   "description": "An autumn rapid tournament with 7 rounds.",
    "image": "tournament-jesenji-rapid-kup.png"
   },
   {
-   "name": "Ljetni Classical Open",
-   "format": "Švicarski sistem",
+   "name": "Summer Classical Open",
+   "format": "Swiss system",
    "timeControl": "Classical 30+0",
    "rounds": 5,
    "maxPlayers": 32,
@@ -1674,11 +1674,11 @@
    "startsInDays": -120,
    "status": "Completed",
    "premiumFree": false,
-   "description": "Ljetni turnir klasičnog šaha.",
+   "description": "A summer classical chess tournament.",
    "image": "tournament-ljetni-classical-open.png"
   },
   {
-   "name": "Proljetni turnir (priprema)",
+   "name": "Spring tournament (draft)",
    "format": "Round Robin",
    "timeControl": "Rapid 15+10",
    "rounds": 7,
@@ -1688,7 +1688,7 @@
    "startsInDays": 60,
    "status": "Draft",
    "premiumFree": false,
-   "description": "Turnir u pripremi – još nije objavljen.",
+   "description": "A tournament in preparation – not published yet.",
    "image": "tournament-proljetni-turnir--priprema.png"
   }
  ]

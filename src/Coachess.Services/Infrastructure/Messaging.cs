@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Coachess.Model.Enums;
+using Coachess.Model.Localization;
 using Coachess.Model.Messaging;
 using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
@@ -86,7 +87,8 @@ public sealed class RabbitMqConnectionProvider(CoachessSettings settings, ILogge
 public interface IMessagePublisher
 {
     Task PublishAsync<T>(string queue, T message, CancellationToken cancellationToken = default);
-    Task NotifyAsync(int userId, string title, string message, NotificationType type, bool sendEmail = false);
+    /// <summary>Sends an in-app notification; texts are English interpolated strings, translated into Bosnian here.</summary>
+    Task NotifyAsync(int userId, FormattableString title, FormattableString message, NotificationType type, bool sendEmail = false);
     Task SendEmailAsync(string to, string subject, string body);
 }
 
@@ -124,8 +126,15 @@ public sealed class RabbitMqPublisher(RabbitMqConnectionProvider provider, ILogg
         }
     }
 
-    public Task NotifyAsync(int userId, string title, string message, NotificationType type, bool sendEmail = false) =>
-        PublishAsync(QueueNames.Notification, new NotificationMessage { UserId = userId, Title = title, Message = message, Type = type, SendEmail = sendEmail });
+    public Task NotifyAsync(int userId, FormattableString title, FormattableString message, NotificationType type, bool sendEmail = false)
+    {
+        var t = L.Both(title);
+        var m = L.Both(message);
+        return PublishAsync(QueueNames.Notification, new NotificationMessage
+        {
+            UserId = userId, Title = t.En, Message = m.En, TitleBs = t.Bs, MessageBs = m.Bs, Type = type, SendEmail = sendEmail
+        });
+    }
 
     public Task SendEmailAsync(string to, string subject, string body) =>
         PublishAsync(QueueNames.Email, new EmailMessage { To = to, Subject = subject, Body = body });

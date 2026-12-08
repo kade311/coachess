@@ -46,7 +46,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
       final paid = await StripeCheckout.pay(context, purpose: PaymentPurpose.subscription, referenceId: subscription.id);
       if (paid && mounted) {
         await context.read<AuthState>().refreshUser();
-        if (mounted) showSuccess(context, 'Dobrodošli u Coachess Premium!');
+        if (mounted) showSuccess(context, tr('Welcome to Coachess Premium!'));
       }
       await _load();
     } on ApiException catch (e) {
@@ -70,19 +70,19 @@ class _PremiumScreenState extends State<PremiumScreen> {
             color: Colors.green.shade50,
             child: ListTile(
               leading: const Icon(Icons.check_circle, color: Colors.green),
-              title: Text('Aktivna pretplata: ${_current!.planName}'),
-              subtitle: Text('Vrijedi do ${_current!.endsAt == null ? '-' : Fmt.date(_current!.endsAt!)}. Novi plan se nadovezuje na postojeći.'),
+              title: Text(tr('Active subscription: {plan}', {'plan': _current!.planName})),
+              subtitle: Text(tr('Valid until {date}. A new plan starts when the current one ends.', {'date': _current!.endsAt == null ? '-' : Fmt.date(_current!.endsAt!)})),
             ),
           ),
-        const SectionTitle('Pogodnosti'),
-        for (final b in const [
-          'Neograničene dnevne zagonetke i vježbe završnica',
-          'Potpun pristup svim video vodičima i premium kursevima',
-          'Besplatan ulaz na odabrane premium turnire',
-          'Detaljne ML preporuke i analiza slabosti',
+        SectionTitle(tr('Benefits')),
+        for (final b in [
+          tr('Unlimited daily puzzles and endgame drills'),
+          tr('Full access to all video guides and premium courses'),
+          tr('Free entry to selected premium tournaments'),
+          tr('Detailed ML recommendations and weakness analysis'),
         ])
           ListTile(dense: true, leading: const Icon(Icons.check, color: Colors.green), title: Text(b)),
-        const SectionTitle('Odaberite plan'),
+        SectionTitle(tr('Choose a plan')),
         RadioGroup<int>(
           groupValue: _selected?.id,
           onChanged: (id) => setState(() => _selected = _plans.firstWhere((p) => p.id == id)),
@@ -91,11 +91,11 @@ class _PremiumScreenState extends State<PremiumScreen> {
               Card(
                 child: RadioListTile<int>(
                   value: p.id,
-                  title: Text('${p.name} – ${Fmt.money(p.priceCents)} / ${p.interval == SubscriptionInterval.monthly ? 'mjesec' : 'godina'}'),
+                  title: Text('${p.name} – ${Fmt.money(p.priceCents)} / ${p.interval == SubscriptionInterval.monthly ? tr('month') : tr('year')}'),
                   subtitle: Text([
                     if (p.description != null) p.description!,
                     if (p.interval == SubscriptionInterval.yearly && monthly != null)
-                      'Ušteda: ${Fmt.money(monthly.priceCents * 12 - p.priceCents)} godišnje (${Fmt.money((p.priceCents / 12).round())}/mj.)',
+                      tr('You save {amount} a year ({monthly}/mo.)', {'amount': Fmt.money(monthly.priceCents * 12 - p.priceCents), 'monthly': Fmt.money((p.priceCents / 12).round())}),
                   ].join('\n')),
                 ),
               ),
@@ -105,9 +105,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
         FilledButton.icon(
           onPressed: _busy || _selected == null ? null : _subscribe,
           icon: const Icon(Icons.credit_card),
-          label: const Padding(padding: EdgeInsets.all(12), child: Text('Pretplati se putem Stripe-a')),
+          label: Padding(padding: EdgeInsets.all(12), child: Text(tr('Subscribe with Stripe'))),
         ),
-        const DisabledReason(reason: 'Naplata se vrši jednokratno za odabrani period; cijenu određuje server iz kataloga.'),
+        DisabledReason(reason: tr('You pay once for the selected period; the server sets the price from the catalogue.')),
       ]),
     );
   }

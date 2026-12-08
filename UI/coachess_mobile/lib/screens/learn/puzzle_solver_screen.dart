@@ -82,7 +82,7 @@ class _PuzzleSolverScreenState extends State<PuzzleSolverScreen> {
         _position = next;
         _lastMove = uci;
         _step++;
-        _feedback = 'Tačno!';
+        _feedback = tr('Correct!');
       });
       if (_step >= _puzzle.solutionMoves.length || alternativeMate) {
         _complete(true);
@@ -96,13 +96,13 @@ class _PuzzleSolverScreenState extends State<PuzzleSolverScreen> {
           _position = _position.play(reply);
           _lastMove = _puzzle.solutionMoves[_step];
           _step++;
-          _feedback = 'Protivnik je odigrao. Nastavite.';
+          _feedback = tr('Your opponent moved. Continue.');
         });
       });
     } else {
       setState(() {
         _mistakes++;
-        _feedback = 'Netačno – pokušajte ponovo.';
+        _feedback = tr('Wrong – try again.');
       });
       if (_timedMode || _mistakes >= 3) {
         _complete(false);
@@ -114,7 +114,7 @@ class _PuzzleSolverScreenState extends State<PuzzleSolverScreen> {
     setState(() {
       _finished = true;
       _solved = solved;
-      _feedback = solved ? 'Zagonetka riješena!' : 'Zagonetka nije riješena.';
+      _feedback = solved ? tr('Puzzle solved!') : tr('Puzzle not solved.');
       if (solved) _score++;
       if (!solved && widget.mode == PuzzleMode.survival) _lives--;
     });
@@ -160,7 +160,7 @@ class _PuzzleSolverScreenState extends State<PuzzleSolverScreen> {
     setState(() {
       _position = position;
       _lastMove = _puzzle.solutionMoves.last;
-      _feedback = 'Rješenje: ${_puzzle.solutionMoves.join(' ')}';
+      _feedback = tr('Solution: {moves}', {'moves': _puzzle.solutionMoves.join(' ')});
     });
   }
 
@@ -174,14 +174,14 @@ class _PuzzleSolverScreenState extends State<PuzzleSolverScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         title: Text(widget.mode.label),
-        content: Text('Riješeno zagonetki: $_score'),
+        content: Text(tr('Puzzles solved: {n}', {'n': _score})),
         actions: [
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               Navigator.pop(context);
             },
-            child: const Text('Završi'),
+            child: Text(tr('Finish')),
           ),
         ],
       ),
@@ -201,7 +201,7 @@ class _PuzzleSolverScreenState extends State<PuzzleSolverScreen> {
           Expanded(child: Text(_puzzle.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
           Chip(label: Text('ELO ${_puzzle.rating}')),
         ]),
-        Text('${_puzzle.themeName} · ${_playerIsWhite ? 'Bijeli' : 'Crni'} na potezu${_timedMode ? ' · Rezultat: $_score' : ''}${widget.puzzles.length > 1 ? ' · ${_index + 1}/${widget.puzzles.length}' : ''}'),
+        Text('${_puzzle.themeName} · ${_playerIsWhite ? tr('White to move') : tr('Black to move')}${_timedMode ? ' · ${tr('Score: {n}', {'n': _score})}' : ''}${widget.puzzles.length > 1 ? ' · ${_index + 1}/${widget.puzzles.length}' : ''}'),
         const SizedBox(height: 12),
         ChessBoardView(fen: _position.fen, whiteBottom: _playerIsWhite, interactive: !_finished && !_sessionOver && _position.whiteToMove == _playerIsWhite, onMove: _onMove, lastMove: _lastMove),
         const SizedBox(height: 12),
@@ -213,8 +213,8 @@ class _PuzzleSolverScreenState extends State<PuzzleSolverScreen> {
               Text(_feedback, style: const TextStyle(fontWeight: FontWeight.w600)),
               if (_result != null) ...[
                 const SizedBox(height: 4),
-                Text('Puzzle rejting: ${_result!.ratingBefore} → ${_result!.ratingAfter} (${_result!.ratingChange >= 0 ? '+' : ''}${_result!.ratingChange})'),
-                Text('Dnevni niz: ${_result!.currentStreakDays} dana'),
+                Text(tr('Puzzle rating: {before} → {after} ({change})', {'before': _result!.ratingBefore, 'after': _result!.ratingAfter, 'change': '${_result!.ratingChange >= 0 ? '+' : ''}${_result!.ratingChange}'})),
+                Text(tr('Daily streak: {n} days', {'n': _result!.currentStreakDays})),
               ],
             ]),
           ),
@@ -222,14 +222,14 @@ class _PuzzleSolverScreenState extends State<PuzzleSolverScreen> {
         if (!_timedMode) ...[
           const SizedBox(height: 8),
           Row(children: [
-            OutlinedButton(onPressed: _finished && !_solved ? _showSolution : null, child: const Text('Prikaži rješenje')),
+            OutlinedButton(onPressed: _finished && !_solved ? _showSolution : null, child: Text(tr('Show solution'))),
             const Spacer(),
             if (widget.puzzles.length > 1)
-              FilledButton(onPressed: _finished ? _next : null, child: const Text('Sljedeća'))
+              FilledButton(onPressed: _finished ? _next : null, child: Text(tr('Next')))
             else
-              FilledButton(onPressed: _finished ? () => Navigator.pop(context) : null, child: const Text('Završi')),
+              FilledButton(onPressed: _finished ? () => Navigator.pop(context) : null, child: Text(tr('Finish'))),
           ]),
-          if (!_finished) const DisabledReason(reason: 'Rješenje i sljedeća zagonetka su dostupni nakon završetka pokušaja (3 greške = neuspjeh).'),
+          if (!_finished) DisabledReason(reason: tr('The solution and the next puzzle become available once the attempt is over (3 mistakes = failure).')),
         ],
       ]),
     );

@@ -19,12 +19,12 @@ class ChessPosition {
   factory ChessPosition.fromFen(String fen) {
     final parts = fen.trim().split(RegExp(r'\s+'));
     if (parts.length < 4) {
-      throw const FormatException('Neispravan FEN zapis.');
+      throw const FormatException('Invalid FEN string.');
     }
     final board = List<String?>.filled(64, null);
     final rows = parts[0].split('/');
     if (rows.length != 8) {
-      throw const FormatException('FEN mora imati 8 redova.');
+      throw const FormatException('A FEN string must have 8 ranks.');
     }
     for (var r = 0; r < 8; r++) {
       var file = 0;
@@ -34,14 +34,14 @@ class ChessPosition {
           file += empty;
         } else {
           if (!'pnbrqkPNBRQK'.contains(ch) || file > 7) {
-            throw const FormatException('Neispravna figura u FEN zapisu.');
+            throw const FormatException('Invalid piece in the FEN string.');
           }
           board[(7 - r) * 8 + file] = ch;
           file++;
         }
       }
       if (file != 8) {
-        throw const FormatException('Svaki red u FEN zapisu mora imati 8 polja.');
+        throw const FormatException('Every FEN rank must have 8 squares.');
       }
     }
     final ep = parts[3] == '-' ? null : squareIndex(parts[3]);

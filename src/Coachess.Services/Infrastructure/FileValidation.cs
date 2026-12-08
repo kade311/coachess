@@ -1,4 +1,5 @@
 using Coachess.Model.Exceptions;
+using Coachess.Model.Localization;
 
 namespace Coachess.Services.Infrastructure;
 
@@ -20,24 +21,24 @@ public static class FileValidation
     {
         if (data.Length == 0)
         {
-            throw new ValidationAppException("file", "Datoteka je prazna.");
+            throw new ValidationAppException("file", L.T($"The file is empty."));
         }
 
         if (data.Length > MaxFileSizeBytes)
         {
-            throw new ValidationAppException("file", "Datoteka može imati najviše 5 MB.");
+            throw new ValidationAppException("file", L.T($"The file can be at most 5 MB."));
         }
 
         var contentType = declaredContentType.ToLowerInvariant();
         if (!allowedTypes.Contains(contentType))
         {
-            throw new ValidationAppException("file", $"Dozvoljeni formati su: {string.Join(", ", allowedTypes.Select(Describe))}.");
+            throw new ValidationAppException("file", L.T($"Allowed formats are: {string.Join(", ", allowedTypes.Select(Describe))}."));
         }
 
         var detected = Detect(data);
         if (detected != contentType)
         {
-            throw new ValidationAppException("file", "Sadržaj datoteke ne odgovara deklarisanom formatu.");
+            throw new ValidationAppException("file", L.T($"The file content does not match its declared format."));
         }
     }
 

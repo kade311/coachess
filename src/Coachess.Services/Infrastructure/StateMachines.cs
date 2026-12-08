@@ -1,7 +1,8 @@
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 
 namespace Coachess.Services.Infrastructure;
 
@@ -21,16 +22,16 @@ public static class BookingStateMachine
     {
         if (!CanTransition(from, to))
         {
-            throw new BusinessException($"Promjena statusa iz '{Describe(from)}' u '{Describe(to)}' nije dozvoljena.");
+            throw new BusinessException(L.T($"Changing the status from '{Describe(from)}' to '{Describe(to)}' is not allowed."));
         }
     }
 
     public static string Describe(BookingStatus status) => status switch
     {
-        BookingStatus.Pending => "Na čekanju",
-        BookingStatus.Confirmed => "Potvrđeno",
-        BookingStatus.Cancelled => "Otkazano",
-        BookingStatus.Completed => "Završeno",
+        BookingStatus.Pending => L.T($"Pending"),
+        BookingStatus.Confirmed => L.T($"Confirmed"),
+        BookingStatus.Cancelled => L.T($"Cancelled"),
+        BookingStatus.Completed => L.T($"Completed"),
         _ => status.ToString()
     };
 }
@@ -50,7 +51,7 @@ public static class TournamentStateMachine
     {
         if (!Allowed[from].Contains(to))
         {
-            throw new BusinessException($"Turnir nije moguće prebaciti iz statusa '{from}' u '{to}'.");
+            throw new BusinessException(L.T($"The tournament cannot be moved from status '{from}' to '{to}'."));
         }
     }
 
@@ -63,7 +64,7 @@ public static class VerificationStateMachine
     {
         if (current != VerificationStatus.Pending)
         {
-            throw new BusinessException("Prijava je već obrađena. Odobreni ili odbijeni zahtjev nije moguće ponovo mijenjati.");
+            throw new BusinessException(L.T($"The application has already been processed. An approved or rejected application cannot be changed again."));
         }
     }
 }
@@ -91,7 +92,7 @@ public static class PriceCalculator
     {
         if (durationMinutes <= 0)
         {
-            throw new BusinessException("Trajanje mora biti veće od 0 minuta.");
+            throw new BusinessException(L.T($"The duration must be longer than 0 minutes."));
         }
 
         return (long)Math.Round(pricePerHourCents * (decimal)durationMinutes / 60m, MidpointRounding.AwayFromZero);

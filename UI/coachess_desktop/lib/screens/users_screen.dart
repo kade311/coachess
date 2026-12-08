@@ -47,19 +47,19 @@ class _UsersScreenState extends State<UsersScreen> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(children: [
-              SearchField(hint: 'Ime, korisničko ime ili e-mail', onChanged: (v) {
+              SearchField(hint: tr('Name, username or email'), onChanged: (v) {
                 _search = v;
                 _page = 1;
                 _load();
               }),
               const SizedBox(width: 12),
-              DropdownFilter<String>(label: 'Uloga', value: _role, items: const {null: 'Sve uloge', 'Admin': 'Administrator', 'Coach': 'Trener', 'Player': 'Igrač'}, onChanged: (v) {
+              DropdownFilter<String>(label: tr('Role'), value: _role, items: {null: tr('All roles'), 'Admin': tr('Administrator'), 'Coach': tr('Coach'), 'Player': tr('Player')}, onChanged: (v) {
                 _role = v;
                 _page = 1;
                 _load();
               }),
               const SizedBox(width: 12),
-              DropdownFilter<bool>(label: 'Status računa', value: _active, items: const {null: 'Svi', true: 'Aktivni', false: 'Deaktivirani'}, onChanged: (v) {
+              DropdownFilter<bool>(label: tr('Account status'), value: _active, items: {null: tr('All'), true: tr('Active|users'), false: tr('Deactivated|users')}, onChanged: (v) {
                 _active = v;
                 _page = 1;
                 _load();
@@ -70,17 +70,17 @@ class _UsersScreenState extends State<UsersScreen> {
               child: _result == null
                   ? const LoadingView()
                   : _result!.items.isEmpty
-                      ? const EmptyView(message: 'Nema korisnika za zadane filtere.')
+                      ? EmptyView(message: tr('No users match the filters.'))
                       : SingleChildScrollView(
-                          child: DataTable(columns: const [
-                            DataColumn(label: Text('Korisnik')),
-                            DataColumn(label: Text('E-mail')),
-                            DataColumn(label: Text('Država')),
+                          child: DataTable(columns: [
+                            DataColumn(label: Text(tr('User'))),
+                            DataColumn(label: Text(tr('Email'))),
+                            DataColumn(label: Text(tr('Country'))),
                             DataColumn(label: Text('ELO / Puzzle')),
-                            DataColumn(label: Text('Uloge')),
+                            DataColumn(label: Text(tr('Roles'))),
                             DataColumn(label: Text('Premium')),
-                            DataColumn(label: Text('Status')),
-                            DataColumn(label: Text('Akcije')),
+                            DataColumn(label: Text(tr('Status'))),
+                            DataColumn(label: Text(tr('Actions'))),
                           ], rows: [
                             for (final u in _result!.items)
                               DataRow(cells: [
@@ -92,10 +92,10 @@ class _UsersScreenState extends State<UsersScreen> {
                                 DataCell(Text(u.email)),
                                 DataCell(Text(u.countryName ?? '—')),
                                 DataCell(Text('${u.rating} / ${u.puzzleRating}')),
-                                DataCell(Text(u.roles.map((r) => const {'Admin': 'Admin', 'Coach': 'Trener', 'Player': 'Igrač'}[r] ?? r).join(', '))),
+                                DataCell(Text(u.roles.map((r) => {'Admin': tr('Admin'), 'Coach': tr('Coach'), 'Player': tr('Player')}[r] ?? r).join(', '))),
                                 DataCell(Icon(u.isPremium ? Icons.workspace_premium : Icons.remove, color: u.isPremium ? Colors.amber.shade800 : Colors.grey)),
-                                DataCell(Text(u.isActive ? 'Aktivan' : 'Deaktiviran')),
-                                DataCell(IconButton(tooltip: 'Uredi korisnika', onPressed: () => _edit(u), icon: const Icon(Icons.edit_outlined))),
+                                DataCell(Text(u.isActive ? tr('Active|masculine') : tr('Deactivated'))),
+                                DataCell(IconButton(tooltip: tr('Edit user'), onPressed: () => _edit(u), icon: const Icon(Icons.edit_outlined))),
                               ]),
                           ]),
                         ),
@@ -146,7 +146,7 @@ class _UserDialogState extends State<_UserDialog> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     if (_roles.isEmpty) {
-      setState(() => _error = ApiException(400, 'Korisnik mora imati barem jednu ulogu.'));
+      setState(() => _error = ApiException(400, tr('A user must have at least one role.')));
       return;
     }
     setState(() => _busy = true);
@@ -164,7 +164,7 @@ class _UserDialogState extends State<_UserDialog> {
         'confirmPassword': _changePassword ? _confirm.text : null,
       });
       if (mounted) {
-        showSuccess(context, 'Podaci korisnika ${_first.text.trim()} ${_last.text.trim()} su sačuvani.');
+        showSuccess(context, tr('The details of {name} were saved.', {'name': '${_first.text.trim()} ${_last.text.trim()}'}));
         Navigator.pop(context, true);
       }
     } on ApiException catch (e) {
@@ -183,53 +183,54 @@ class _UserDialogState extends State<_UserDialog> {
             child: Form(
               key: _form,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                DialogHeader('Uređivanje korisnika @${widget.user.username}'),
+                DialogHeader(tr('Edit user @{username}', {'username': widget.user.username})),
                 Row(children: [
-                  Expanded(child: TextFormField(controller: _first, decoration: const InputDecoration(labelText: 'Ime *'), validator: (v) => Validators.length(v, 2, 50, 'Ime'))),
+                  Expanded(child: TextFormField(controller: _first, decoration: InputDecoration(labelText: tr('First name *')), validator: (v) => Validators.length(v, 2, 50, tr('First name')))),
                   const SizedBox(width: 12),
-                  Expanded(child: TextFormField(controller: _last, decoration: const InputDecoration(labelText: 'Prezime *'), validator: (v) => Validators.length(v, 2, 50, 'Prezime'))),
+                  Expanded(child: TextFormField(controller: _last, decoration: InputDecoration(labelText: tr('Last name *')), validator: (v) => Validators.length(v, 2, 50, tr('Last name')))),
                 ]),
                 const SizedBox(height: 12),
-                TextFormField(controller: _email, decoration: InputDecoration(labelText: 'E-mail *', errorText: _error?.field('Email')), validator: Validators.email),
+                TextFormField(controller: _email, decoration: InputDecoration(labelText: tr('Email *'), errorText: _error?.field('Email')), validator: Validators.email),
                 const SizedBox(height: 12),
-                TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Telefon', helperText: 'Format: +387 61 234 567'), validator: Validators.phone),
+                TextFormField(controller: _phone, decoration: InputDecoration(labelText: tr('Phone'), helperText: tr('Format: +387 61 234 567')), validator: Validators.phone),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int>(
+                  isExpanded: true,
                   initialValue: _countryId,
-                  decoration: const InputDecoration(labelText: 'Država *'),
+                  decoration: InputDecoration(labelText: tr('Country *')),
                   items: [for (final c in _countries) DropdownMenuItem(value: c.id, child: Text(c.name))],
                   onChanged: (v) => setState(() => _countryId = v),
-                  validator: (v) => v == null ? 'Odaberite državu.' : null,
+                  validator: (v) => v == null ? tr('Select a country.') : null,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(controller: _bio, maxLines: 2, decoration: const InputDecoration(labelText: 'Biografija'), validator: (v) => Validators.optionalMax(v, 1000, 'Biografija')),
+                TextFormField(controller: _bio, maxLines: 2, decoration: InputDecoration(labelText: tr('Biography')), validator: (v) => Validators.optionalMax(v, 1000, tr('Biography'))),
                 const SizedBox(height: 8),
-                const Text('Uloge', style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(tr('Roles'), style: const TextStyle(fontWeight: FontWeight.w600)),
                 Wrap(spacing: 8, children: [
-                  for (final r in const {'Admin': 'Administrator', 'Coach': 'Trener', 'Player': 'Igrač'}.entries)
+                  for (final r in {'Admin': tr('Administrator'), 'Coach': tr('Coach'), 'Player': tr('Player')}.entries)
                     FilterChip(label: Text(r.value), selected: _roles.contains(r.key), onSelected: (v) => setState(() => v ? _roles.add(r.key) : _roles.remove(r.key))),
                 ]),
-                SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Račun aktivan'), value: _active, onChanged: (v) => setState(() => _active = v)),
+                SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Account active')), value: _active, onChanged: (v) => setState(() => _active = v)),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Postavi novu lozinku'),
-                  subtitle: const Text('Administrator ne mora znati staru lozinku.'),
+                  title: Text(tr('Set a new password')),
+                  subtitle: Text(tr('The administrator does not need the old password.')),
                   value: _changePassword,
                   onChanged: (v) => setState(() => _changePassword = v!),
                 ),
                 if (_changePassword) ...[
-                  TextFormField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'Nova lozinka *'), validator: (v) => _changePassword ? Validators.password(v) : null),
+                  TextFormField(controller: _password, obscureText: true, decoration: InputDecoration(labelText: tr('New password *')), validator: (v) => _changePassword ? Validators.password(v) : null),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _confirm,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Potvrda nove lozinke *'),
-                    validator: (v) => _changePassword && v != _password.text ? 'Lozinke se ne podudaraju.' : null,
+                    decoration: InputDecoration(labelText: tr('Confirm new password *')),
+                    validator: (v) => _changePassword && v != _password.text ? tr('The passwords do not match.') : null,
                   ),
                 ],
                 if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!.fullMessage, style: TextStyle(color: Theme.of(context).colorScheme.error))),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: _busy ? null : _save, child: const Text('Sačuvaj')),
+                FilledButton(onPressed: _busy ? null : _save, child: Text(tr('Save'))),
               ]),
             ),
           ),

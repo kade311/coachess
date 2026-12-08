@@ -2,8 +2,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -78,7 +79,7 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
         var item = await db.CoachProfiles.AsNoTracking()
                        .Where(c => c.Id == id && (c.VerificationStatus == VerificationStatus.Approved || c.UserId == currentUser.UserId || currentUser.IsAdmin))
                        .Select(Projections.CoachListItem).FirstOrDefaultAsync()
-                   ?? throw new NotFoundException("Trener nije pronađen.");
+                   ?? throw new NotFoundException(L.T($"Coach not found."));
         var extra = await db.CoachProfiles.AsNoTracking().Where(c => c.Id == id).Select(c => new
         {
             c.FideId,
@@ -111,18 +112,18 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
     {
         if (!await db.Specializations.AnyAsync(s => s.Id == request.SpecializationId))
         {
-            throw new ValidationAppException(nameof(request.SpecializationId), "Odabrana specijalizacija ne postoji.");
+            throw new ValidationAppException(nameof(request.SpecializationId), L.T($"The selected specialization does not exist."));
         }
 
         if (request.FideTitleId.HasValue && !await db.FideTitles.AnyAsync(t => t.Id == request.FideTitleId))
         {
-            throw new ValidationAppException(nameof(request.FideTitleId), "Odabrana FIDE titula ne postoji.");
+            throw new ValidationAppException(nameof(request.FideTitleId), L.T($"The selected FIDE title does not exist."));
         }
 
         var profile = await db.CoachProfiles.FirstOrDefaultAsync(c => c.UserId == currentUser.UserId);
         if (profile is { VerificationStatus: VerificationStatus.Pending })
         {
-            throw new ConflictException("Vaša prijava je već na čekanju verifikacije.");
+            throw new ConflictException(L.T($"Your application is already waiting for verification."));
         }
 
         var isNew = profile is null;
@@ -155,7 +156,7 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
         await db.SaveChangesAsync();
         if (profile.VerificationStatus == VerificationStatus.Pending)
         {
-            AuditTrail.Record(db, AuditEntityType.CoachVerification, profile.Id, isNew ? null : previous.ToString(), nameof(VerificationStatus.Pending), currentUser.UserId, "Prijava poslana");
+            AuditTrail.Record(db, AuditEntityType.CoachVerification, profile.Id, isNew ? null : previous.ToString(), nameof(VerificationStatus.Pending), currentUser.UserId, "Application submitted");
             await db.SaveChangesAsync();
         }
 
@@ -166,12 +167,12 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
     public async Task<CoachDocumentDto> AddDocumentAsync(int fileId, int documentTypeId)
     {
         var profile = await db.CoachProfiles.FirstOrDefaultAsync(c => c.UserId == currentUser.UserId)
-                      ?? throw new BusinessException("Prvo pošaljite prijavu za trenera.");
+                      ?? throw new BusinessException(L.T($"Submit a coach application first."));
         var file = await db.StoredFiles.AsNoTracking().Where(f => f.Id == fileId && f.OwnerUserId == currentUser.UserId && f.Category == FileCategory.CoachDocument)
                        .Select(f => new { f.Id, f.FileName, f.ContentType, f.SizeBytes }).FirstOrDefaultAsync()
-                   ?? throw new NotFoundException("Dokument nije pronađen.");
+                   ?? throw new NotFoundException(L.T($"Document not found."));
         var typeName = await db.DocumentTypes.Where(t => t.Id == documentTypeId).Select(t => t.Name).FirstOrDefaultAsync()
-                       ?? throw new ValidationAppException("documentTypeId", "Odaberite tip dokumenta iz liste.");
+                       ?? throw new ValidationAppException("documentTypeId", L.T($"Choose a document type from the list."));
         var document = new CoachDocument { CoachProfileId = profile.Id, DocumentTypeId = documentTypeId, StoredFileId = file.Id, UploadedAt = DateTime.UtcNow };
         db.CoachDocuments.Add(document);
         await db.SaveChangesAsync();
@@ -212,11 +213,11 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
     public async Task<CoachVerificationDetailsDto> ApproveAsync(int id)
     {
         var profile = await db.CoachProfiles.Include(c => c.User).ThenInclude(u => u.UserRoles).FirstOrDefaultAsync(c => c.Id == id)
-                      ?? throw new NotFoundException("Prijava trenera nije pronađena.");
+                      ?? throw new NotFoundException(L.T($"Coach application not found."));
         VerificationStateMachine.EnsureCanReview(profile.VerificationStatus);
         if (!await db.CoachDocuments.AnyAsync(d => d.CoachProfileId == id))
         {
-            throw new BusinessException("Prijavu nije moguće odobriti bez dostavljenih dokumenata.");
+            throw new BusinessException(L.T($"The application cannot be approved without submitted documents."));
         }
 
         profile.VerificationStatus = VerificationStatus.Approved;
@@ -229,17 +230,17 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
             profile.User.UserRoles.Add(new UserRole { UserId = profile.UserId, RoleId = coachRoleId });
         }
 
-        AuditTrail.Record(db, AuditEntityType.CoachVerification, id, nameof(VerificationStatus.Pending), nameof(VerificationStatus.Approved), currentUser.UserId, "Profil verificiran i objavljen");
+        AuditTrail.Record(db, AuditEntityType.CoachVerification, id, nameof(VerificationStatus.Pending), nameof(VerificationStatus.Approved), currentUser.UserId, "Profile verified and published");
         await db.SaveChangesAsync();
-        await publisher.NotifyAsync(profile.UserId, "Profil trenera odobren",
-            "Čestitamo! Vaš profil trenera je verificiran i sada je vidljiv svim korisnicima. Odjavite se i ponovo prijavite kako biste dobili trenerske opcije.",
+        await publisher.NotifyAsync(profile.UserId, $"Coach profile approved",
+            $"Congratulations! Your coach profile is verified and now visible to all users. Sign out and sign in again to get the coach options.",
             NotificationType.Verification, sendEmail: true);
         return await LoadVerificationAsync(id);
     }
 
     public async Task<CoachVerificationDetailsDto> RejectAsync(int id, ReasonRequest request)
     {
-        var profile = await db.CoachProfiles.FirstOrDefaultAsync(c => c.Id == id) ?? throw new NotFoundException("Prijava trenera nije pronađena.");
+        var profile = await db.CoachProfiles.FirstOrDefaultAsync(c => c.Id == id) ?? throw new NotFoundException(L.T($"Coach application not found."));
         VerificationStateMachine.EnsureCanReview(profile.VerificationStatus);
         profile.VerificationStatus = VerificationStatus.Rejected;
         profile.ReviewedAt = DateTime.UtcNow;
@@ -247,8 +248,8 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
         profile.RejectionReason = request.Reason.Trim();
         AuditTrail.Record(db, AuditEntityType.CoachVerification, id, nameof(VerificationStatus.Pending), nameof(VerificationStatus.Rejected), currentUser.UserId, profile.RejectionReason);
         await db.SaveChangesAsync();
-        await publisher.NotifyAsync(profile.UserId, "Prijava trenera odbijena",
-            $"Vaša prijava za trenera je odbijena. Razlog: {profile.RejectionReason}. Možete ispraviti podatke i ponovo poslati prijavu.",
+        await publisher.NotifyAsync(profile.UserId, $"Coach application rejected",
+            $"Your coach application was rejected. Reason: {profile.RejectionReason}. You can correct the data and submit the application again.",
             NotificationType.Verification, sendEmail: true);
         return await LoadVerificationAsync(id);
     }
@@ -264,14 +265,14 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
         var coachId = await RequireApprovedCoachIdAsync();
         if (request.EndTime <= request.StartTime || (request.EndTime - request.StartTime).TotalMinutes < 60)
         {
-            throw new ValidationAppException(nameof(request.EndTime), "Kraj mora biti najmanje 60 minuta nakon početka.");
+            throw new ValidationAppException(nameof(request.EndTime), L.T($"The end must be at least 60 minutes after the start."));
         }
 
         var overlaps = await db.CoachAvailabilities.AnyAsync(a => a.CoachProfileId == coachId && a.DayOfWeek == request.DayOfWeek
                                                                   && a.StartTime < request.EndTime && request.StartTime < a.EndTime);
         if (overlaps)
         {
-            throw new ConflictException("Ovaj interval se preklapa sa postojećom dostupnošću.");
+            throw new ConflictException(L.T($"This interval overlaps with existing availability."));
         }
 
         var entity = new CoachAvailability { CoachProfileId = coachId, DayOfWeek = request.DayOfWeek, StartTime = request.StartTime, EndTime = request.EndTime };
@@ -286,7 +287,7 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
         var deleted = await db.CoachAvailabilities.Where(a => a.Id == id && a.CoachProfileId == coachId).ExecuteDeleteAsync();
         if (deleted == 0)
         {
-            throw new NotFoundException("Interval dostupnosti nije pronađen.");
+            throw new NotFoundException(L.T($"Availability interval not found."));
         }
     }
 
@@ -294,7 +295,7 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
     {
         if (durationMinutes is not (60 or 90 or 120))
         {
-            throw new ValidationAppException("durationMinutes", "Trajanje mora biti 60, 90 ili 120 minuta.");
+            throw new ValidationAppException("durationMinutes", L.T($"The duration must be 60, 90 or 120 minutes."));
         }
 
         var windows = await db.CoachAvailabilities.AsNoTracking()
@@ -323,7 +324,7 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
     private async Task<int> RequireApprovedCoachIdAsync() =>
         await db.CoachProfiles.Where(c => c.UserId == currentUser.UserId && c.VerificationStatus == VerificationStatus.Approved)
             .Select(c => (int?)c.Id).FirstOrDefaultAsync()
-        ?? throw new ForbiddenException("Ova akcija je dostupna samo verificiranim trenerima.");
+        ?? throw new ForbiddenException(L.T($"This action is available only to verified coaches."));
 
     private async Task<CoachVerificationDetailsDto> LoadVerificationAsync(int id)
     {
@@ -356,7 +357,7 @@ public sealed class CoachService(CoachessDbContext db, ICurrentUserService curre
                 SizeBytes = d.StoredFile.SizeBytes,
                 UploadedAt = d.UploadedAt
             }).ToList()
-        }).FirstOrDefaultAsync() ?? throw new NotFoundException("Prijava trenera nije pronađena.");
+        }).FirstOrDefaultAsync() ?? throw new NotFoundException(L.T($"Coach application not found."));
         return profile;
     }
 }

@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
+import '../i18n/i18n.dart';
+
 class ApiException implements Exception {
   ApiException(this.statusCode, this.message, [Map<String, List<String>>? fieldErrors]) : fieldErrors = fieldErrors ?? const {};
 
@@ -86,6 +88,7 @@ class ApiClient {
   Map<String, String> _headers({bool json = false}) => {
         ...authHeaders,
         'Accept': 'application/json',
+        'Accept-Language': I18n.instance.code,
         if (json) 'Content-Type': 'application/json; charset=utf-8',
       };
 
@@ -102,11 +105,11 @@ class ApiClient {
     try {
       return await call().timeout(const Duration(seconds: 30));
     } on SocketException {
-      throw ApiException(0, 'Server nije dostupan. Provjerite da je Coachess API pokrenut na $baseUrl.');
+      throw ApiException(0, tr('The server is unreachable. Check that the Coachess API is running at {url}.', {'url': baseUrl}));
     } on http.ClientException {
-      throw ApiException(0, 'Veza sa serverom je prekinuta. Pokušajte ponovo.');
+      throw ApiException(0, tr('The connection to the server was interrupted. Please try again.'));
     } on TimeoutException {
-      throw ApiException(0, 'Server ne odgovara. Pokušajte ponovo za nekoliko trenutaka.');
+      throw ApiException(0, tr('The server is not responding. Please try again in a moment.'));
     }
   }
 
@@ -118,10 +121,10 @@ class ApiClient {
       onUnauthorized?.call();
     }
     var message = switch (response.statusCode) {
-      401 => 'Sesija je istekla ili podaci za prijavu nisu ispravni.',
-      403 => 'Nemate dozvolu za ovu akciju.',
-      404 => 'Traženi podatak nije pronađen.',
-      _ => 'Zahtjev nije uspio (${response.statusCode}).'
+      401 => tr('Your session has expired or the sign-in details are incorrect.'),
+      403 => tr('You do not have permission for this action.'),
+      404 => tr('The requested item was not found.'),
+      _ => tr('The request failed ({code}).', {'code': response.statusCode})
     };
     final errors = <String, List<String>>{};
     try {

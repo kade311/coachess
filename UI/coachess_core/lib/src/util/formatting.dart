@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../i18n/i18n.dart';
+
 class Fmt {
   static final _date = DateFormat('dd.MM.yyyy.');
   static final _dateTime = DateFormat('dd.MM.yyyy. HH:mm');
@@ -39,55 +41,55 @@ class Validators {
   static String? length(String? value, int min, int max, String field) {
     final text = value?.trim() ?? '';
     if (text.length < min || text.length > max) {
-      return '$field mora imati između $min i $max znakova.';
+      return tr('{field} must be between {min} and {max} characters long.', {'field': field, 'min': min, 'max': max});
     }
     return null;
   }
 
   static String? optionalMax(String? value, int max, String field) =>
-      (value?.trim().length ?? 0) > max ? '$field može imati najviše $max znakova.' : null;
+      (value?.trim().length ?? 0) > max ? tr('{field} can be at most {max} characters long.', {'field': field, 'max': max}) : null;
 
   static String? email(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'E-mail je obavezan.';
+      return tr('Email is required.');
     }
-    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim()) ? null : 'Unesite e-mail u formatu ime@domena.com.';
+    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim()) ? null : tr('Enter the email in the format name@domain.com.');
   }
 
   static String? phone(String? value) {
     if (value == null || value.trim().isEmpty) {
       return null;
     }
-    return RegExp(r'^\+?[0-9 ]{6,20}$').hasMatch(value.trim()) ? null : 'Telefon mora biti u formatu +387 61 234 567 (6-20 cifara).';
+    return RegExp(r'^\+?[0-9 ]{6,20}$').hasMatch(value.trim()) ? null : tr('The phone number must look like +387 61 234 567 (6-20 digits).');
   }
 
   static String? username(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Korisničko ime je obavezno.';
+      return tr('Username is required.');
     }
-    return RegExp(r'^[a-zA-Z0-9_.]{3,30}$').hasMatch(value.trim()) ? null : 'Korisničko ime: 3-30 znakova (slova, brojevi, tačka, donja crta).';
+    return RegExp(r'^[a-zA-Z0-9_.]{3,30}$').hasMatch(value.trim()) ? null : tr('Username: 3-30 characters (letters, digits, dot, underscore).');
   }
 
   static String? password(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Lozinka je obavezna.';
+      return tr('Password is required.');
     }
-    return RegExp(r'^(?=.*[A-Za-z])(?=.*\d).{8,64}$').hasMatch(value) ? null : 'Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.';
+    return RegExp(r'^(?=.*[A-Za-z])(?=.*\d).{8,64}$').hasMatch(value) ? null : tr('The password must have at least 8 characters, including a letter and a digit.');
   }
 
   static String? intRange(String? value, int min, int max, String field) {
     final parsed = int.tryParse(value?.trim() ?? '');
     if (parsed == null) {
-      return '$field mora biti cijeli broj.';
+      return tr('{field} must be a whole number.', {'field': field});
     }
-    return parsed < min || parsed > max ? '$field mora biti između $min i $max.' : null;
+    return parsed < min || parsed > max ? tr('{field} must be between {min} and {max}.', {'field': field, 'min': min, 'max': max}) : null;
   }
 
   static String? money(String? value, int minCents, int maxCents, String field) {
     final cents = Fmt.parseMoneyToCents(value ?? '');
     if (cents == null) {
-      return '$field unesite kao iznos u EUR, npr. 25,00.';
+      return tr('Enter {field} as an amount in EUR, e.g. 25.00.', {'field': field});
     }
-    return cents < minCents || cents > maxCents ? '$field mora biti između ${Fmt.money(minCents)} i ${Fmt.money(maxCents)}.' : null;
+    return cents < minCents || cents > maxCents ? tr('{field} must be between {min} and {max}.', {'field': field, 'min': Fmt.money(minCents), 'max': Fmt.money(maxCents)}) : null;
   }
 }

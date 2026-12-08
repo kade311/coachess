@@ -13,10 +13,10 @@ class BookingsScreen extends StatefulWidget {
 
 class _BookingsScreenState extends State<BookingsScreen> {
   @override
-  Widget build(BuildContext context) => const DefaultTabController(
+  Widget build(BuildContext context) => DefaultTabController(
         length: 2,
         child: Column(children: [
-          TabBar(tabs: [Tab(text: 'Individualni treninzi'), Tab(text: 'Grupne sesije')]),
+          TabBar(tabs: [Tab(text: tr('Private lessons')), Tab(text: tr('Group sessions'))]),
           Expanded(child: TabBarView(children: [_BookingsTab(), _GroupSessionsTab()])),
         ]),
       );
@@ -53,11 +53,11 @@ class _BookingsTabState extends State<_BookingsTab> {
   }
 
   Future<void> _cancel(Booking b) async {
-    final reason = await askReason(context, title: 'Otkazivanje treninga', hint: 'Razlog se šalje polazniku; plaćeni iznos se refundira.', confirmLabel: 'Otkaži trening');
+    final reason = await askReason(context, title: tr('Cancel lesson'), hint: tr('The reason is sent to the student; the paid amount is refunded.'), confirmLabel: tr('Cancel lesson'));
     if (reason == null) return;
     try {
       await _api.post('/api/bookings/${b.id}/cancel', {'reason': reason});
-      if (mounted) showSuccess(context, 'Trening je otkazan, polaznik je obaviješten.');
+      if (mounted) showSuccess(context, tr('The lesson was cancelled and the student notified.'));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -71,13 +71,13 @@ class _BookingsTabState extends State<_BookingsTab> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(children: [
-              SearchField(hint: 'Trener, polaznik ili fokus', onChanged: (v) {
+              SearchField(hint: tr('Coach, student or focus'), onChanged: (v) {
                 _search = v;
                 _page = 1;
                 _load();
               }),
               const SizedBox(width: 12),
-              DropdownFilter<BookingStatus>(label: 'Status', value: _status, items: {null: 'Svi', for (final s in BookingStatus.values) s: s.label}, onChanged: (v) {
+              DropdownFilter<BookingStatus>(label: tr('Status'), value: _status, items: {null: tr('All'), for (final s in BookingStatus.values) s: s.label}, onChanged: (v) {
                 _status = v;
                 _page = 1;
                 _load();
@@ -88,17 +88,17 @@ class _BookingsTabState extends State<_BookingsTab> {
               child: _result == null
                   ? const LoadingView()
                   : _result!.items.isEmpty
-                      ? const EmptyView(message: 'Nema rezervacija.')
+                      ? EmptyView(message: tr('No bookings.'))
                       : SingleChildScrollView(
-                          child: DataTable(columns: const [
-                            DataColumn(label: Text('Trener')),
-                            DataColumn(label: Text('Polaznik')),
-                            DataColumn(label: Text('Termin')),
-                            DataColumn(label: Text('Format')),
-                            DataColumn(label: Text('Cijena')),
-                            DataColumn(label: Text('Plaćeno')),
-                            DataColumn(label: Text('Status')),
-                            DataColumn(label: Text('Akcije')),
+                          child: DataTable(columns: [
+                            DataColumn(label: Text(tr('Coach'))),
+                            DataColumn(label: Text(tr('Student'))),
+                            DataColumn(label: Text(tr('Time slot'))),
+                            DataColumn(label: Text(tr('Format'))),
+                            DataColumn(label: Text(tr('Price'))),
+                            DataColumn(label: Text(tr('Paid'))),
+                            DataColumn(label: Text(tr('Status'))),
+                            DataColumn(label: Text(tr('Actions'))),
                           ], rows: [
                             for (final b in _result!.items)
                               DataRow(cells: [
@@ -110,7 +110,7 @@ class _BookingsTabState extends State<_BookingsTab> {
                                 DataCell(Icon(b.isPaid ? Icons.check_circle : Icons.remove_circle_outline, color: b.isPaid ? Colors.green : Colors.grey)),
                                 DataCell(Tooltip(message: b.cancellationReason ?? '', child: StatusChip(b.status))),
                                 DataCell(IconButton(
-                                  tooltip: b.status == BookingStatus.pending || b.status == BookingStatus.confirmed ? 'Otkaži uz razlog' : 'Završene ili otkazane rezervacije se ne mogu otkazati',
+                                  tooltip: b.status == BookingStatus.pending || b.status == BookingStatus.confirmed ? tr('Cancel with a reason') : tr('Completed or cancelled bookings cannot be cancelled'),
                                   onPressed: b.status == BookingStatus.pending || b.status == BookingStatus.confirmed ? () => _cancel(b) : null,
                                   icon: const Icon(Icons.cancel_outlined),
                                 )),
@@ -158,11 +158,11 @@ class _GroupSessionsTabState extends State<_GroupSessionsTab> {
   }
 
   Future<void> _cancel(GroupSession s) async {
-    final reason = await askReason(context, title: 'Otkazivanje grupne sesije', hint: 'Razlog se šalje svim učesnicima; plaćena mjesta se refundiraju.', confirmLabel: 'Otkaži sesiju');
+    final reason = await askReason(context, title: tr('Cancel group session'), hint: tr('The reason is sent to all participants; paid seats are refunded.'), confirmLabel: tr('Cancel session'));
     if (reason == null) return;
     try {
       await _api.post('/api/group-sessions/${s.id}/cancel', {'reason': reason});
-      if (mounted) showSuccess(context, 'Sesija je otkazana, učesnici su obaviješteni.');
+      if (mounted) showSuccess(context, tr('The session was cancelled and the participants notified.'));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -176,13 +176,13 @@ class _GroupSessionsTabState extends State<_GroupSessionsTab> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(children: [
-              SearchField(hint: 'Naziv sesije ili trener', onChanged: (v) {
+              SearchField(hint: tr('Session title or coach'), onChanged: (v) {
                 _search = v;
                 _page = 1;
                 _load();
               }),
               const SizedBox(width: 12),
-              FilterChip(label: const Text('Samo nadolazeće'), selected: _upcomingOnly, onSelected: (v) {
+              FilterChip(label: Text(tr('Upcoming only')), selected: _upcomingOnly, onSelected: (v) {
                 setState(() => _upcomingOnly = v);
                 _page = 1;
                 _load();
@@ -192,16 +192,16 @@ class _GroupSessionsTabState extends State<_GroupSessionsTab> {
               child: _result == null
                   ? const LoadingView()
                   : _result!.items.isEmpty
-                      ? const EmptyView(message: 'Nema grupnih sesija.')
+                      ? EmptyView(message: tr('No group sessions.'))
                       : ListView(children: [
                           for (final s in _result!.items)
                             ListTile(
                               title: Text(s.title),
-                              subtitle: Text('${s.coachName} · ${Fmt.dateTime(s.startsAt)} · ${s.level.label} · ${s.takenSeats}/${s.capacity} mjesta · ${Fmt.money(s.pricePerSeatCents)}'),
+                              subtitle: Text('${s.coachName} · ${Fmt.dateTime(s.startsAt)} · ${s.level.label} · ${tr('{taken}/{capacity} seats', {'taken': s.takenSeats, 'capacity': s.capacity})} · ${Fmt.money(s.pricePerSeatCents)}'),
                               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                                 StatusChip(s.status),
                                 IconButton(
-                                  tooltip: s.status == GroupSessionStatus.scheduled ? 'Otkaži uz razlog' : 'Sesija više nije zakazana',
+                                  tooltip: s.status == GroupSessionStatus.scheduled ? tr('Cancel with a reason') : tr('The session is no longer scheduled'),
                                   onPressed: s.status == GroupSessionStatus.scheduled ? () => _cancel(s) : null,
                                   icon: const Icon(Icons.cancel_outlined),
                                 ),

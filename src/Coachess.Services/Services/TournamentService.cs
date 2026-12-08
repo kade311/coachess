@@ -3,8 +3,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Coachess.Services.Payments;
 using Microsoft.EntityFrameworkCore;
@@ -83,7 +84,7 @@ public sealed class TournamentService(
         var userId = currentUser.UserId;
         var row = await db.Tournaments.AsNoTracking().Where(t => t.Id == id && (t.Status != TournamentStatus.Draft || currentUser.IsAdmin))
                       .Select(Row(userId)).FirstOrDefaultAsync()
-                  ?? throw new NotFoundException("Turnir nije pronađen.");
+                  ?? throw new NotFoundException(L.T($"Tournament not found."));
         return Map(row, await Premium.IsPremiumAsync(db, userId));
     }
 
@@ -98,16 +99,16 @@ public sealed class TournamentService(
 
     public async Task<TournamentDto> UpdateAsync(int id, TournamentUpsertRequest request)
     {
-        var tournament = await db.Tournaments.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException("Turnir nije pronađen.");
+        var tournament = await db.Tournaments.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException(L.T($"Tournament not found."));
         if (tournament.Status is TournamentStatus.Completed or TournamentStatus.Cancelled)
         {
-            throw new BusinessException("Završeni ili otkazani turnir se ne može uređivati.");
+            throw new BusinessException(L.T($"A completed or cancelled tournament cannot be edited."));
         }
 
         var registered = await db.TournamentRegistrations.CountAsync(r => r.TournamentId == id && (r.Status == BookingStatus.Pending || r.Status == BookingStatus.Confirmed));
         if (registered > 0 && request.EntryFeeCents != tournament.EntryFeeCents)
         {
-            throw new ValidationAppException(nameof(request.EntryFeeCents), "Kotizacija se ne može mijenjati nakon što su se igrači registrovali.");
+            throw new ValidationAppException(nameof(request.EntryFeeCents), L.T($"The entry fee cannot be changed after players have registered."));
         }
 
         await ApplyAsync(tournament, request, registered);
@@ -117,11 +118,11 @@ public sealed class TournamentService(
 
     public async Task<TournamentDto> ChangeStatusAsync(int id, ChangeTournamentStatusRequest request)
     {
-        var tournament = await db.Tournaments.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException("Turnir nije pronađen.");
+        var tournament = await db.Tournaments.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException(L.T($"Tournament not found."));
         TournamentStateMachine.EnsureTransition(tournament.Status, request.Status);
         if (request.Status == TournamentStatus.Cancelled && string.IsNullOrWhiteSpace(request.Reason))
         {
-            throw new ValidationAppException(nameof(request.Reason), "Razlog otkazivanja je obavezan i biće poslan svim prijavljenim igračima.");
+            throw new ValidationAppException(nameof(request.Reason), L.T($"A cancellation reason is required and will be sent to all registered players."));
         }
 
         var registrations = await db.TournamentRegistrations.Include(r => r.Payments).ThenInclude(p => p.Refunds)
@@ -132,7 +133,7 @@ public sealed class TournamentService(
             foreach (var registration in registrations)
             {
                 await refunds.CancelPendingAsync(registration.Payments);
-                await refunds.RefundRemainingAsync(registration.Payments, "Turnir otkazan: " + request.Reason, currentUser.UserId);
+                await refunds.RefundRemainingAsync(registration.Payments, "Tournament cancelled: " + request.Reason, currentUser.UserId);
                 AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, registration.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, request.Reason);
                 registration.Status = BookingStatus.Cancelled;
                 registration.CancelledAt = DateTime.UtcNow;
@@ -144,7 +145,7 @@ public sealed class TournamentService(
         {
             foreach (var registration in registrations.Where(r => r.Status == BookingStatus.Confirmed))
             {
-                AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, registration.Status.ToString(), nameof(BookingStatus.Completed), currentUser.UserId, "Turnir završen");
+                AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, registration.Status.ToString(), nameof(BookingStatus.Completed), currentUser.UserId, "Tournament completed");
                 registration.Status = BookingStatus.Completed;
             }
         }
@@ -153,10 +154,10 @@ public sealed class TournamentService(
             foreach (var registration in registrations.Where(r => r.Status == BookingStatus.Pending))
             {
                 await refunds.CancelPendingAsync(registration.Payments);
-                AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, registration.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, "Kotizacija nije plaćena do početka turnira");
+                AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, registration.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, "The entry fee was not paid before the tournament started");
                 registration.Status = BookingStatus.Cancelled;
                 registration.CancelledAt = DateTime.UtcNow;
-                registration.CancellationReason = "Kotizacija nije plaćena do početka turnira";
+                registration.CancellationReason = "The entry fee was not paid before the tournament started";
             }
         }
 
@@ -166,14 +167,14 @@ public sealed class TournamentService(
         await transaction.CommitAsync();
         foreach (var registration in registrations)
         {
-            var message = request.Status switch
+            FormattableString message = request.Status switch
             {
-                TournamentStatus.Cancelled => $"Turnir '{tournament.Name}' je otkazan. Razlog: {request.Reason}. Plaćena kotizacija se vraća.",
-                TournamentStatus.InProgress => $"Turnir '{tournament.Name}' je počeo. Sretno!",
-                TournamentStatus.Completed => $"Turnir '{tournament.Name}' je završen. Hvala na učešću!",
-                _ => $"Turnir '{tournament.Name}' je promijenio status."
+                TournamentStatus.Cancelled => $"The tournament '{tournament.Name}' was cancelled. Reason: {request.Reason}. The paid entry fee is being refunded.",
+                TournamentStatus.InProgress => $"The tournament '{tournament.Name}' has started. Good luck!",
+                TournamentStatus.Completed => $"The tournament '{tournament.Name}' is over. Thank you for taking part!",
+                _ => $"The tournament '{tournament.Name}' changed its status."
             };
-            await publisher.NotifyAsync(registration.UserId, "Promjena statusa turnira", message, NotificationType.Tournament, sendEmail: request.Status == TournamentStatus.Cancelled);
+            await publisher.NotifyAsync(registration.UserId, $"Tournament status changed", message, NotificationType.Tournament, sendEmail: request.Status == TournamentStatus.Cancelled);
         }
 
         return await GetAsync(id);
@@ -181,10 +182,10 @@ public sealed class TournamentService(
 
     public async Task DeleteAsync(int id)
     {
-        var tournament = await db.Tournaments.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException("Turnir nije pronađen.");
+        var tournament = await db.Tournaments.FirstOrDefaultAsync(t => t.Id == id) ?? throw new NotFoundException(L.T($"Tournament not found."));
         if (tournament.Status != TournamentStatus.Draft || await db.TournamentRegistrations.AnyAsync(r => r.TournamentId == id))
         {
-            throw new ConflictException("Obrisati se mogu samo turniri u pripremi (Draft) bez registracija. Objavljene turnire otkažite.");
+            throw new ConflictException(L.T($"Only draft tournaments without registrations can be deleted. Cancel published tournaments instead."));
         }
 
         db.Tournaments.Remove(tournament);
@@ -197,7 +198,7 @@ public sealed class TournamentService(
         var isPremium = await Premium.IsPremiumAsync(db, userId);
         await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         var row = await db.Tournaments.AsNoTracking().Where(t => t.Id == id).Select(Row(userId)).FirstOrDefaultAsync()
-                  ?? throw new NotFoundException("Turnir nije pronađen.");
+                  ?? throw new NotFoundException(L.T($"Tournament not found."));
         var availability = CanRegister(row, isPremium);
         if (!availability.Allowed)
         {
@@ -217,11 +218,11 @@ public sealed class TournamentService(
         db.TournamentRegistrations.Add(registration);
         await db.SaveChangesAsync();
         AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, null, registration.Status.ToString(), userId,
-            price == 0 ? (row.EntryFeeCents > 0 ? "Besplatan ulaz uz Premium" : "Besplatan turnir") : "Registracija kreirana, čeka kotizaciju");
+            price == 0 ? (row.EntryFeeCents > 0 ? "Free entry with Premium" : "Free tournament") : "Registration created, waiting for the entry fee");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await publisher.NotifyAsync(userId, "Registracija na turnir",
-            price == 0 ? $"Registrovani ste na turnir '{row.Name}'." : $"Mjesto na turniru '{row.Name}' je rezervisano. Potvrdite ga plaćanjem kotizacije.", NotificationType.Tournament);
+        await publisher.NotifyAsync(userId, $"Tournament registration",
+            price == 0 ? $"You are registered for the tournament '{row.Name}'." : (FormattableString)$"Your place in the tournament '{row.Name}' is reserved. Confirm it by paying the entry fee.", NotificationType.Tournament);
         return await GetAsync(id);
     }
 
@@ -229,24 +230,24 @@ public sealed class TournamentService(
     {
         var registration = await db.TournamentRegistrations.Include(r => r.Tournament)
                                .FirstOrDefaultAsync(r => r.Id == registrationId && (r.UserId == currentUser.UserId || currentUser.IsAdmin))
-                           ?? throw new NotFoundException("Registracija nije pronađena.");
+                           ?? throw new NotFoundException(L.T($"Registration not found."));
         BookingStateMachine.EnsureTransition(registration.Status, BookingStatus.Cancelled);
         var byAdmin = currentUser.IsAdmin && registration.UserId != currentUser.UserId;
         if (byAdmin && string.IsNullOrWhiteSpace(reason))
         {
-            throw new ValidationAppException("Reason", "Razlog odbijanja registracije je obavezan.");
+            throw new ValidationAppException("Reason", L.T($"A reason for rejecting the registration is required."));
         }
 
         if (!byAdmin && (registration.Tournament.Status != TournamentStatus.Open || registration.Tournament.RegistrationDeadline < DateTime.UtcNow))
         {
-            throw new BusinessException("Registraciju je moguće otkazati samo do isteka roka za prijave.");
+            throw new BusinessException(L.T($"A registration can be cancelled only until the registration deadline."));
         }
 
-        var finalReason = string.IsNullOrWhiteSpace(reason) ? "Otkazao igrač" : reason.Trim();
+        var finalReason = string.IsNullOrWhiteSpace(reason) ? "Cancelled by the player" : reason.Trim();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var payments = await refunds.LoadPaymentsAsync(PaymentPurpose.Tournament, registration.Id);
         await refunds.CancelPendingAsync(payments);
-        await refunds.RefundRemainingAsync(payments, "Otkazivanje registracije: " + finalReason, currentUser.UserId);
+        await refunds.RefundRemainingAsync(payments, "Registration cancelled: " + finalReason, currentUser.UserId);
         AuditTrail.Record(db, AuditEntityType.TournamentRegistration, registration.Id, registration.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, finalReason);
         registration.Status = BookingStatus.Cancelled;
         registration.CancelledAt = DateTime.UtcNow;
@@ -256,8 +257,8 @@ public sealed class TournamentService(
         await transaction.CommitAsync();
         if (byAdmin)
         {
-            await publisher.NotifyAsync(registration.UserId, "Registracija odbijena",
-                $"Vaša registracija na '{registration.Tournament.Name}' je poništena. Razlog: {finalReason}.", NotificationType.Tournament, sendEmail: true);
+            await publisher.NotifyAsync(registration.UserId, $"Registration rejected",
+                $"Your registration for '{registration.Tournament.Name}' was cancelled. Reason: {finalReason}.", NotificationType.Tournament, sendEmail: true);
         }
 
         return await GetAsync(registration.TournamentId);
@@ -293,7 +294,7 @@ public sealed class TournamentService(
     {
         if (to < from)
         {
-            throw new ValidationAppException("to", "Datum 'do' mora biti nakon datuma 'od'.");
+            throw new ValidationAppException("to", L.T($"The 'to' date must be after the 'from' date."));
         }
 
         var end = to.Date.AddDays(1);
@@ -330,34 +331,34 @@ public sealed class TournamentService(
     {
         if (!await db.TournamentFormats.AnyAsync(f => f.Id == request.TournamentFormatId))
         {
-            throw new ValidationAppException(nameof(request.TournamentFormatId), "Odabrani format ne postoji.");
+            throw new ValidationAppException(nameof(request.TournamentFormatId), L.T($"The selected format does not exist."));
         }
 
         if (!await db.TimeControls.AnyAsync(t => t.Id == request.TimeControlId))
         {
-            throw new ValidationAppException(nameof(request.TimeControlId), "Odabrana vremenska kontrola ne postoji.");
+            throw new ValidationAppException(nameof(request.TimeControlId), L.T($"The selected time control does not exist."));
         }
 
         var startsAt = DateTime.SpecifyKind(request.StartsAt, DateTimeKind.Utc);
         var deadline = DateTime.SpecifyKind(request.RegistrationDeadline, DateTimeKind.Utc);
         if (tournament.Id == 0 && startsAt <= DateTime.UtcNow)
         {
-            throw new ValidationAppException(nameof(request.StartsAt), "Datum početka mora biti u budućnosti.");
+            throw new ValidationAppException(nameof(request.StartsAt), L.T($"The start date must be in the future."));
         }
 
         if (deadline > startsAt)
         {
-            throw new ValidationAppException(nameof(request.RegistrationDeadline), "Rok za registraciju mora biti prije početka turnira.");
+            throw new ValidationAppException(nameof(request.RegistrationDeadline), L.T($"The registration deadline must be before the tournament starts."));
         }
 
         if (request.MaxPlayers < registered)
         {
-            throw new ValidationAppException(nameof(request.MaxPlayers), $"Maksimalan broj igrača ne može biti manji od broja registrovanih ({registered}).");
+            throw new ValidationAppException(nameof(request.MaxPlayers), L.T($"The maximum number of players cannot be lower than the number of registered players ({registered})."));
         }
 
         if (request.ImageFileId.HasValue && !await db.StoredFiles.AnyAsync(f => f.Id == request.ImageFileId && f.Category == FileCategory.TournamentImage))
         {
-            throw new ValidationAppException(nameof(request.ImageFileId), "Slika nije pronađena.");
+            throw new ValidationAppException(nameof(request.ImageFileId), L.T($"Image not found."));
         }
 
         tournament.Name = request.Name.Trim();
@@ -428,20 +429,20 @@ public sealed class TournamentService(
     {
         if (t.Status != TournamentStatus.Open)
         {
-            return ActionAvailability.No("Registracije za ovaj turnir nisu otvorene.");
+            return ActionAvailability.No(L.T($"Registrations for this tournament are not open."));
         }
 
         if (t.RegistrationDeadline < DateTime.UtcNow)
         {
-            return ActionAvailability.No("Rok za registraciju je istekao.");
+            return ActionAvailability.No(L.T($"The registration deadline has passed."));
         }
 
         if (t.MyStatus is BookingStatus.Pending or BookingStatus.Confirmed or BookingStatus.Completed)
         {
-            return ActionAvailability.No(t.MyStatus == BookingStatus.Pending ? "Već ste rezervisali mjesto – potvrdite ga plaćanjem." : "Već ste registrovani.");
+            return ActionAvailability.No(t.MyStatus == BookingStatus.Pending ? L.T($"You have already reserved a place – confirm it with a payment.") : L.T($"You are already registered."));
         }
 
-        return t.Registered >= t.MaxPlayers ? ActionAvailability.No("Turnir je popunjen.") : ActionAvailability.Yes();
+        return t.Registered >= t.MaxPlayers ? ActionAvailability.No(L.T($"The tournament is full.")) : ActionAvailability.Yes();
     }
 
     private static TournamentDto Map(TournamentRow t, bool isPremium) => new()
@@ -483,7 +484,7 @@ public sealed class SubscriptionService(CoachessDbContext db, ICurrentUserServic
     {
         var userId = currentUser.UserId;
         var plan = await db.SubscriptionPlans.AsNoTracking().FirstOrDefaultAsync(p => p.Id == request.SubscriptionPlanId && p.IsActive)
-                   ?? throw new ValidationAppException(nameof(request.SubscriptionPlanId), "Odabrani plan ne postoji ili nije aktivan.");
+                   ?? throw new ValidationAppException(nameof(request.SubscriptionPlanId), L.T($"The selected plan does not exist or is not active."));
         var pending = await db.Subscriptions.FirstOrDefaultAsync(s => s.UserId == userId && s.Status == SubscriptionStatus.Pending);
         if (pending is not null && pending.SubscriptionPlanId == plan.Id)
         {
@@ -506,10 +507,10 @@ public sealed class SubscriptionService(CoachessDbContext db, ICurrentUserServic
     public async Task<SubscriptionDto> CancelPendingAsync(int id)
     {
         var subscription = await db.Subscriptions.FirstOrDefaultAsync(s => s.Id == id && s.UserId == currentUser.UserId)
-                           ?? throw new NotFoundException("Pretplata nije pronađena.");
+                           ?? throw new NotFoundException(L.T($"Subscription not found."));
         if (subscription.Status != SubscriptionStatus.Pending)
         {
-            throw new BusinessException("Otkazati se može samo neplaćena pretplata. Za povrat aktivne pretplate kontaktirajte podršku.");
+            throw new BusinessException(L.T($"Only an unpaid subscription can be cancelled. Contact support for a refund of an active subscription."));
         }
 
         await refunds.CancelPendingAsync(await refunds.LoadPaymentsAsync(PaymentPurpose.Subscription, id));
@@ -580,7 +581,7 @@ public sealed class DashboardService(CoachessDbContext db) : IDashboardService
             Description = p.Description, AmountCents = p.AmountCents, AmountChargedCents = p.AmountChargedCents, RefundedAmountCents = p.RefundedAmountCents,
             PlatformFeeCents = p.PlatformFeeCents, CoachPayoutCents = p.CoachPayoutCents, PayoutStatus = p.PayoutStatus, Currency = p.Currency, Status = p.Status,
             IsPaid = p.Status == PaymentStatus.Succeeded || p.Status == PaymentStatus.PartiallyRefunded, CreatedAt = p.CreatedAt, PaidAt = p.PaidAt,
-            CanRefund = new ActionAvailability { Allowed = false, Reason = "Refundacija se pokreće sa ekrana transakcija." }
+            CanRefund = new ActionAvailability { Allowed = false, Reason = L.Text("Refunds are started from the transactions screen.") }
         }).ToListAsync();
 
         return new DashboardDto

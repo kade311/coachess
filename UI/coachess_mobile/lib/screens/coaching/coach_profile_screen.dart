@@ -59,7 +59,7 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
   Widget build(BuildContext context) {
     final c = _coach;
     return Scaffold(
-      appBar: AppBar(title: Text(c?.fullName ?? 'Profil trenera')),
+      appBar: AppBar(title: Text(c?.fullName ?? tr('Coach profile'))),
       body: _error != null
           ? ErrorView(message: _error!.message, onRetry: _load)
           : c == null
@@ -73,43 +73,43 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(c.fullName, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-                          Text(c.fideTitleName ?? 'Trener'),
+                          Text(c.fideTitleName ?? tr('Coach')),
                           Text('${c.specializationName} · ${c.countryName ?? ''}'),
                         ]),
                       ),
                     ]),
                     const SizedBox(height: 16),
                     Row(children: [
-                      _Stat(value: c.averageRating.toStringAsFixed(1), label: 'Ocjena'),
-                      _Stat(value: '${c.studentCount}', label: 'Učenika'),
-                      _Stat(value: '${c.completedSessions}', label: 'Sesija'),
-                      _Stat(value: '${c.yearsExperience}', label: 'God. iskustva'),
+                      _Stat(value: c.averageRating.toStringAsFixed(1), label: tr('Rating|stars')),
+                      _Stat(value: '${c.studentCount}', label: tr('Students')),
+                      _Stat(value: '${c.completedSessions}', label: tr('Sessions|count')),
+                      _Stat(value: '${c.yearsExperience}', label: tr('Years exp.')),
                     ]),
-                    const SectionTitle('O treneru'),
+                    SectionTitle(tr('About the coach')),
                     Text(c.biography),
-                    if (c.methodology != null) ...[const SectionTitle('Metodologija'), Text(c.methodology!)],
-                    if (c.competitiveExperience != null) ...[const SectionTitle('Takmičarsko iskustvo'), Text(c.competitiveExperience!)],
-                    const SectionTitle('Usluge'),
+                    if (c.methodology != null) ...[SectionTitle(tr('Methodology')), Text(c.methodology!)],
+                    if (c.competitiveExperience != null) ...[SectionTitle(tr('Competitive experience')), Text(c.competitiveExperience!)],
+                    SectionTitle(tr('Services')),
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.person),
-                        title: const Text('Individualni trening'),
-                        subtitle: Text('${Fmt.money(c.sessionPriceCents)} / 60 min · video poziv ili PGN analiza'),
+                        title: Text(tr('Private lesson')),
+                        subtitle: Text(tr('{price} / 60 min · video call or PGN analysis', {'price': Fmt.money(c.sessionPriceCents)})),
                         trailing: FilledButton(
                           onPressed: c.userId == context.read<AuthState>().user!.id ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => BookingScreen(coach: c))),
-                          child: const Text('Zakaži'),
+                          child: Text(tr('Book')),
                         ),
                       ),
                     ),
                     if (_sessions.isNotEmpty) ...[
-                      const SectionTitle('Grupne sesije'),
+                      SectionTitle(tr('Group sessions')),
                       for (final s in _sessions) GroupSessionCard(session: s, onChanged: _load),
                     ],
                     if (_videos.isNotEmpty) ...[
-                      const SectionTitle('Video vodiči'),
+                      SectionTitle(tr('Video guides')),
                       for (final v in _videos) VideoTile(video: v),
                     ],
-                    SectionTitle('Recenzije (${_reviews?.totalCount ?? 0})', trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    SectionTitle(tr('Reviews ({n})', {'n': _reviews?.totalCount ?? 0}), trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.star, color: Colors.amber, size: 18),
                       Text(' ${_reviews?.averageRating.toStringAsFixed(1) ?? '-'}'),
                     ])),
@@ -118,12 +118,12 @@ class _CoachProfileScreenState extends State<CoachProfileScreen> {
                         color: _reviews!.canReview.allowed ? null : Theme.of(context).colorScheme.surfaceContainerHighest,
                         child: ListTile(
                           leading: Icon(_reviews!.canReview.allowed ? Icons.rate_review_outlined : Icons.lock_outline),
-                          title: const Text('Ostavi recenziju'),
-                          subtitle: Text(_reviews!.canReview.allowed ? 'Podijeli iskustvo sa treninga.' : _reviews!.canReview.reason ?? ''),
-                          trailing: FilledButton.tonal(onPressed: _reviews!.canReview.allowed ? _writeReview : null, child: const Text('Napiši')),
+                          title: Text(tr('Leave a review')),
+                          subtitle: Text(_reviews!.canReview.allowed ? tr('Share your experience from the lesson.') : _reviews!.canReview.reason ?? ''),
+                          trailing: FilledButton.tonal(onPressed: _reviews!.canReview.allowed ? _writeReview : null, child: Text(tr('Write'))),
                         ),
                       ),
-                      if (_reviews!.reviews.items.isEmpty) const EmptyView(message: 'Trener još nema recenzija.'),
+                      if (_reviews!.reviews.items.isEmpty) EmptyView(message: tr('The coach has no reviews yet.')),
                       for (final r in _reviews!.reviews.items)
                         ListTile(
                           leading: AuthImage(fileId: r.authorImageId, circle: true, size: 40, fallbackText: r.authorName),
@@ -181,7 +181,7 @@ class _ReviewFormState extends State<_ReviewForm> {
     try {
       await context.read<ApiClient>().post('/api/coaches/${widget.coachId}/reviews', {'rating': _rating, 'comment': _comment.text.trim()});
       if (!mounted) return;
-      showSuccess(context, 'Hvala! Vaša recenzija je objavljena.');
+      showSuccess(context, tr('Thank you! Your review was published.'));
       Navigator.pop(context, true);
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -195,7 +195,7 @@ class _ReviewFormState extends State<_ReviewForm> {
           key: _form,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text('Recenzija trenera', style: Theme.of(context).textTheme.titleLarge),
+              Text(tr('Coach review'), style: Theme.of(context).textTheme.titleLarge),
               const Spacer(),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
             ]),
@@ -206,12 +206,12 @@ class _ReviewFormState extends State<_ReviewForm> {
               controller: _comment,
               maxLines: 4,
               maxLength: 1000,
-              decoration: InputDecoration(labelText: 'Komentar *', errorText: _error?.field('Comment')),
-              validator: (v) => Validators.length(v, 10, 1000, 'Komentar'),
+              decoration: InputDecoration(labelText: tr('Comment *'), errorText: _error?.field('Comment')),
+              validator: (v) => Validators.length(v, 10, 1000, tr('Comment')),
             ),
             if (_error != null && _error!.fieldErrors.isEmpty) Text(_error!.message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _submit, child: const Text('Objavi recenziju')),
+            FilledButton(onPressed: _submit, child: Text(tr('Publish review'))),
           ]),
         ),
       );

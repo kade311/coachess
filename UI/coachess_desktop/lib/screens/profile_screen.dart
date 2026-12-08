@@ -46,7 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       context.read<AuthState>().updateUser(UserDto.fromJson(j as Json));
       setState(() => _profileError = null);
-      showSuccess(context, 'Profil je ažuriran.');
+      showSuccess(context, tr('The profile was updated.'));
     } on ApiException catch (e) {
       setState(() => _profileError = e);
     }
@@ -60,7 +60,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _new.clear();
       _confirm.clear();
       setState(() => _passwordError = null);
-      if (mounted) showSuccess(context, 'Lozinka je uspješno promijenjena.');
+      if (mounted) showSuccess(context, tr('The password was changed.'));
     } on ApiException catch (e) {
       setState(() => _passwordError = e);
     }
@@ -77,25 +77,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Form(
                   key: _profileForm,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('Lični podaci', style: Theme.of(context).textTheme.titleMedium),
+                    Text(tr('Personal details'), style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 16),
-                    TextFormField(controller: _first, decoration: const InputDecoration(labelText: 'Ime *'), validator: (v) => Validators.length(v, 2, 50, 'Ime')),
+                    TextFormField(controller: _first, decoration: InputDecoration(labelText: tr('First name *')), validator: (v) => Validators.length(v, 2, 50, tr('First name'))),
                     const SizedBox(height: 12),
-                    TextFormField(controller: _last, decoration: const InputDecoration(labelText: 'Prezime *'), validator: (v) => Validators.length(v, 2, 50, 'Prezime')),
+                    TextFormField(controller: _last, decoration: InputDecoration(labelText: tr('Last name *')), validator: (v) => Validators.length(v, 2, 50, tr('Last name'))),
                     const SizedBox(height: 12),
-                    TextFormField(controller: _email, decoration: InputDecoration(labelText: 'E-mail *', errorText: _profileError?.field('Email')), validator: Validators.email),
+                    TextFormField(controller: _email, decoration: InputDecoration(labelText: tr('Email *'), errorText: _profileError?.field('Email')), validator: Validators.email),
                     const SizedBox(height: 12),
-                    TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Telefon', helperText: 'Format: +387 61 234 567'), validator: Validators.phone),
+                    TextFormField(controller: _phone, decoration: InputDecoration(labelText: tr('Phone'), helperText: tr('Format: +387 61 234 567')), validator: Validators.phone),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
+                      isExpanded: true,
                       initialValue: _countryId,
-                      decoration: const InputDecoration(labelText: 'Država *'),
+                      decoration: InputDecoration(labelText: tr('Country *')),
                       items: [for (final c in _countries) DropdownMenuItem(value: c.id, child: Text(c.name))],
                       onChanged: (v) => setState(() => _countryId = v),
-                      validator: (v) => v == null ? 'Odaberite državu.' : null,
+                      validator: (v) => v == null ? tr('Select a country.') : null,
                     ),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: _saveProfile, child: const Text('Sačuvaj profil')),
+                    FilledButton(onPressed: _saveProfile, child: Text(tr('Save profile'))),
                   ]),
                 ),
               ),
@@ -109,15 +110,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Form(
                   key: _passwordForm,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('Promjena lozinke', style: Theme.of(context).textTheme.titleMedium),
+                    Text(tr('Change password'), style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 16),
-                    TextFormField(controller: _current, obscureText: true, decoration: InputDecoration(labelText: 'Trenutna lozinka *', errorText: _passwordError?.field('CurrentPassword')), validator: (v) => Validators.required(v, 'Unesite trenutnu lozinku.')),
+                    TextFormField(controller: _current, obscureText: true, decoration: InputDecoration(labelText: tr('Current password *'), errorText: _passwordError?.field('CurrentPassword')), validator: (v) => Validators.required(v, tr('Enter your current password.'))),
                     const SizedBox(height: 12),
-                    TextFormField(controller: _new, obscureText: true, decoration: const InputDecoration(labelText: 'Nova lozinka *'), validator: Validators.password),
+                    TextFormField(controller: _new, obscureText: true, decoration: InputDecoration(labelText: tr('New password *')), validator: Validators.password),
                     const SizedBox(height: 12),
-                    TextFormField(controller: _confirm, obscureText: true, decoration: const InputDecoration(labelText: 'Potvrda nove lozinke *'), validator: (v) => v != _new.text ? 'Lozinke se ne podudaraju.' : null),
+                    TextFormField(controller: _confirm, obscureText: true, decoration: InputDecoration(labelText: tr('Confirm new password *')), validator: (v) => v != _new.text ? tr('The passwords do not match.') : null),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: _changePassword, child: const Text('Promijeni lozinku')),
+                    FilledButton(onPressed: _changePassword, child: Text(tr('Change password'))),
                   ]),
                 ),
               ),

@@ -29,7 +29,7 @@ public class UserLookupDto
 
 public class FriendRequestCreate
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite korisnika.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a user.")]
     public int UserId { get; set; }
 }
 
@@ -47,10 +47,10 @@ public class ChallengeDto
 
 public class CreateChallengeRequest
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite prijatelja.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a friend.")]
     public int ChallengedUserId { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite vremensku kontrolu.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a time control.")]
     public int TimeControlId { get; set; }
 }
 
@@ -66,8 +66,8 @@ public class MessageDto
 
 public class SendMessageRequest
 {
-    [Required(ErrorMessage = "Poruka ne može biti prazna.")]
-    [StringLength(1000, MinimumLength = 1, ErrorMessage = "Poruka može imati najviše 1000 znakova.")]
+    [Required(ErrorMessage = "The message cannot be empty.")]
+    [StringLength(1000, MinimumLength = 1, ErrorMessage = "The message can have at most 1000 characters.")]
     public string Content { get; set; } = string.Empty;
 }
 
@@ -96,14 +96,14 @@ public class ClubSearch : BaseSearch
 
 public class ClubUpsertRequest
 {
-    [Required(ErrorMessage = "Naziv kluba je obavezan.")]
-    [StringLength(100, MinimumLength = 3, ErrorMessage = "Naziv mora imati između 3 i 100 znakova.")]
+    [Required(ErrorMessage = "Club name is required.")]
+    [StringLength(100, MinimumLength = 3, ErrorMessage = "The name must have between 3 and 100 characters.")]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(2000, ErrorMessage = "Opis može imati najviše 2000 znakova.")]
+    [StringLength(2000, ErrorMessage = "The description can have at most 2000 characters.")]
     public string? Description { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite državu iz liste.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a country from the list.")]
     public int CountryId { get; set; }
 
     public int? LogoFileId { get; set; }
@@ -111,7 +111,7 @@ public class ClubUpsertRequest
 
 public class JoinClubRequest
 {
-    [RegularExpression("^[A-Z0-9]{8}$", ErrorMessage = "Pozivni kod mora imati 8 velikih slova ili cifara.")]
+    [RegularExpression("^[A-Z0-9]{8}$", ErrorMessage = "The invite code must have 8 capital letters or digits.")]
     public string? InviteCode { get; set; }
 }
 
@@ -138,12 +138,12 @@ public class ClubPostDto
 
 public class ClubPostUpsertRequest
 {
-    [Required(ErrorMessage = "Naslov je obavezan.")]
-    [StringLength(150, MinimumLength = 3, ErrorMessage = "Naslov mora imati između 3 i 150 znakova.")]
+    [Required(ErrorMessage = "Title is required.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "The title must have between 3 and 150 characters.")]
     public string Title { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Tekst objave je obavezan.")]
-    [StringLength(4000, MinimumLength = 5, ErrorMessage = "Tekst mora imati između 5 i 4000 znakova.")]
+    [Required(ErrorMessage = "Post text is required.")]
+    [StringLength(4000, MinimumLength = 5, ErrorMessage = "The text must have between 5 and 4000 characters.")]
     public string Content { get; set; } = string.Empty;
 
     public int? ImageFileId { get; set; }
@@ -161,8 +161,8 @@ public class CommentDto
 
 public class CreateCommentRequest
 {
-    [Required(ErrorMessage = "Komentar ne može biti prazan.")]
-    [StringLength(1000, MinimumLength = 1, ErrorMessage = "Komentar može imati najviše 1000 znakova.")]
+    [Required(ErrorMessage = "The comment cannot be empty.")]
+    [StringLength(1000, MinimumLength = 1, ErrorMessage = "The comment can have at most 1000 characters.")]
     public string Content { get; set; } = string.Empty;
 }
 
@@ -180,20 +180,20 @@ public class ClubEventDto
 
 public class ClubEventUpsertRequest
 {
-    [Required(ErrorMessage = "Naziv događaja je obavezan.")]
-    [StringLength(150, MinimumLength = 3, ErrorMessage = "Naziv mora imati između 3 i 150 znakova.")]
+    [Required(ErrorMessage = "Event name is required.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "The name must have between 3 and 150 characters.")]
     public string Title { get; set; } = string.Empty;
 
-    [StringLength(2000, ErrorMessage = "Opis može imati najviše 2000 znakova.")]
+    [StringLength(2000, ErrorMessage = "The description can have at most 2000 characters.")]
     public string? Description { get; set; }
 
-    [Required(ErrorMessage = "Datum događaja je obavezan.")]
+    [Required(ErrorMessage = "Event date is required.")]
     public DateTime StartsAt { get; set; }
 
-    [StringLength(200, ErrorMessage = "Lokacija može imati najviše 200 znakova.")]
+    [StringLength(200, ErrorMessage = "The location can have at most 200 characters.")]
     public string? Location { get; set; }
 
-    [Range(2, 1000, ErrorMessage = "Kapacitet mora biti između 2 i 1000.")]
+    [Range(2, 1000, ErrorMessage = "Capacity must be between 2 and 1000.")]
     public int? Capacity { get; set; }
 }
 

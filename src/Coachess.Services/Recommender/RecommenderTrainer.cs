@@ -27,7 +27,7 @@ public sealed class RecommenderTrainer(CoachessDbContext db, CoachessSettings se
         var rows = await BuildDatasetAsync(ct);
         if (rows.Count < settings.RecommenderMinTrainingSamples)
         {
-            var message = $"Premalo podataka za treniranje ({rows.Count} < {settings.RecommenderMinTrainingSamples}).";
+            var message = $"Not enough data for training ({rows.Count} < {settings.RecommenderMinTrainingSamples}).";
             logger.LogWarning("{Message}", message);
             return new TrainingOutcome(false, false, null, message);
         }
@@ -108,7 +108,7 @@ public sealed class RecommenderTrainer(CoachessDbContext db, CoachessSettings se
         db.RecommenderModels.Add(model);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        var summary = $"Model v{version} ({model.Algorithm}) treniran na {rows.Count} primjera: AUC={model.Auc:F3}, F1={model.F1Score:F3}, baseline AUC={model.BaselineAuc:F3}. {(activate ? "Aktiviran." : "Nije aktiviran (lošiji od aktivnog ili ispod praga).")}";
+        var summary = $"Model v{version} ({model.Algorithm}) trained on {rows.Count} samples: AUC={model.Auc:F3}, F1={model.F1Score:F3}, baseline AUC={model.BaselineAuc:F3}. {(activate ? "Activated." : "Not activated (worse than the active model or below the threshold).")}";
         logger.LogInformation("{Summary}", summary);
         return new TrainingOutcome(true, activate, version, summary);
     }

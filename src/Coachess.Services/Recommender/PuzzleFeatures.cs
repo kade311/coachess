@@ -46,26 +46,26 @@ public static class FeatureCatalog
 
     public static readonly IReadOnlyList<FeatureInfo> All =
     [
-        new(nameof(PuzzleFeatureRow.UserPuzzleRating), "Tvoj puzzle rejting", r => r.UserPuzzleRating, (r, v) => r.UserPuzzleRating = v, "0"),
-        new(nameof(PuzzleFeatureRow.UserGameRating), "Tvoj ELO u partijama", r => r.UserGameRating, (r, v) => r.UserGameRating = v, "0"),
-        new(nameof(PuzzleFeatureRow.PuzzleRating), "ELO težina zagonetke", r => r.PuzzleRating, (r, v) => r.PuzzleRating = v, "0"),
-        new(nameof(PuzzleFeatureRow.RatingGap), "Razlika težine i tvog rejtinga", r => r.RatingGap, (r, v) => r.RatingGap = v, "+0;-0"),
-        new(nameof(PuzzleFeatureRow.ThemeAccuracy), "Tvoja uspješnost u ovom motivu", r => r.ThemeAccuracy, (r, v) => r.ThemeAccuracy = v, "P0"),
-        new(nameof(PuzzleFeatureRow.ThemeAttemptsLog), "Iskustvo sa ovim motivom", r => r.ThemeAttemptsLog, (r, v) => r.ThemeAttemptsLog = v, "0.0"),
-        new(nameof(PuzzleFeatureRow.ThemeAvgSolveSeconds), "Prosječno vrijeme rješavanja motiva (s)", r => r.ThemeAvgSolveSeconds, (r, v) => r.ThemeAvgSolveSeconds = v, "0"),
-        new(nameof(PuzzleFeatureRow.ThemeMistakeRate), "Prosječan broj grešaka u motivu", r => r.ThemeMistakeRate, (r, v) => r.ThemeMistakeRate = v, "0.0"),
-        new(nameof(PuzzleFeatureRow.DaysSinceThemePractice), "Dana od zadnjeg vježbanja motiva", r => r.DaysSinceThemePractice, (r, v) => r.DaysSinceThemePractice = v, "0"),
-        new(nameof(PuzzleFeatureRow.RecentPuzzleAccuracy), "Uspješnost u zadnjih 20 zagonetki", r => r.RecentPuzzleAccuracy, (r, v) => r.RecentPuzzleAccuracy = v, "P0"),
-        new(nameof(PuzzleFeatureRow.PhaseGameAccuracy), "Preciznost u ovoj fazi igre (partije)", r => r.PhaseGameAccuracy, (r, v) => r.PhaseGameAccuracy = v, "0'%'"),
-        new(nameof(PuzzleFeatureRow.PhaseBlunderRate), "Grube greške po partiji u ovoj fazi", r => r.PhaseBlunderRate, (r, v) => r.PhaseBlunderRate = v, "0.0"),
-        new(nameof(PuzzleFeatureRow.TimeTroubleBlunderRate), "Greške u vremenskoj oskudici po partiji", r => r.TimeTroubleBlunderRate, (r, v) => r.TimeTroubleBlunderRate = v, "0.0"),
-        new(nameof(PuzzleFeatureRow.OverallGameAccuracy), "Ukupna preciznost u partijama", r => r.OverallGameAccuracy, (r, v) => r.OverallGameAccuracy = v, "0'%'"),
-        new(nameof(PuzzleFeatureRow.GamesAnalyzedLog), "Broj analiziranih partija", r => r.GamesAnalyzedLog, (r, v) => r.GamesAnalyzedLog = v, "0.0"),
-        new(nameof(PuzzleFeatureRow.PuzzleSuccessRate), "Globalna stopa rješavanja zagonetke", r => r.PuzzleSuccessRate, (r, v) => r.PuzzleSuccessRate = v, "P0"),
-        new(nameof(PuzzleFeatureRow.PuzzlePopularityLog), "Popularnost zagonetke", r => r.PuzzlePopularityLog, (r, v) => r.PuzzlePopularityLog = v, "0.0"),
-        new(nameof(PuzzleFeatureRow.SolutionLength), "Dužina rješenja (potezi)", r => r.SolutionLength, (r, v) => r.SolutionLength = v, "0"),
-        new(nameof(PuzzleFeatureRow.WeaknessTagMatch), "Poklapanje sa tvojom slabošću", r => r.WeaknessTagMatch, (r, v) => r.WeaknessTagMatch = v, "P0"),
-        new(nameof(PuzzleFeatureRow.TimedMode), "Rješavanje na vrijeme (Rush/Survival)", r => r.TimedMode, (r, v) => r.TimedMode = v, "0")
+        new(nameof(PuzzleFeatureRow.UserPuzzleRating), "Your puzzle rating", r => r.UserPuzzleRating, (r, v) => r.UserPuzzleRating = v, "0"),
+        new(nameof(PuzzleFeatureRow.UserGameRating), "Your game ELO", r => r.UserGameRating, (r, v) => r.UserGameRating = v, "0"),
+        new(nameof(PuzzleFeatureRow.PuzzleRating), "Puzzle ELO difficulty", r => r.PuzzleRating, (r, v) => r.PuzzleRating = v, "0"),
+        new(nameof(PuzzleFeatureRow.RatingGap), "Difficulty minus your rating", r => r.RatingGap, (r, v) => r.RatingGap = v, "+0;-0"),
+        new(nameof(PuzzleFeatureRow.ThemeAccuracy), "Your success in this theme", r => r.ThemeAccuracy, (r, v) => r.ThemeAccuracy = v, "P0"),
+        new(nameof(PuzzleFeatureRow.ThemeAttemptsLog), "Experience with this theme", r => r.ThemeAttemptsLog, (r, v) => r.ThemeAttemptsLog = v, "0.0"),
+        new(nameof(PuzzleFeatureRow.ThemeAvgSolveSeconds), "Average solving time for the theme (s)", r => r.ThemeAvgSolveSeconds, (r, v) => r.ThemeAvgSolveSeconds = v, "0"),
+        new(nameof(PuzzleFeatureRow.ThemeMistakeRate), "Average mistakes in the theme", r => r.ThemeMistakeRate, (r, v) => r.ThemeMistakeRate = v, "0.0"),
+        new(nameof(PuzzleFeatureRow.DaysSinceThemePractice), "Days since the theme was last practised", r => r.DaysSinceThemePractice, (r, v) => r.DaysSinceThemePractice = v, "0"),
+        new(nameof(PuzzleFeatureRow.RecentPuzzleAccuracy), "Success in the last 20 puzzles", r => r.RecentPuzzleAccuracy, (r, v) => r.RecentPuzzleAccuracy = v, "P0"),
+        new(nameof(PuzzleFeatureRow.PhaseGameAccuracy), "Accuracy in this game phase (games)", r => r.PhaseGameAccuracy, (r, v) => r.PhaseGameAccuracy = v, "0'%'"),
+        new(nameof(PuzzleFeatureRow.PhaseBlunderRate), "Blunders per game in this phase", r => r.PhaseBlunderRate, (r, v) => r.PhaseBlunderRate = v, "0.0"),
+        new(nameof(PuzzleFeatureRow.TimeTroubleBlunderRate), "Time-trouble mistakes per game", r => r.TimeTroubleBlunderRate, (r, v) => r.TimeTroubleBlunderRate = v, "0.0"),
+        new(nameof(PuzzleFeatureRow.OverallGameAccuracy), "Overall game accuracy", r => r.OverallGameAccuracy, (r, v) => r.OverallGameAccuracy = v, "0'%'"),
+        new(nameof(PuzzleFeatureRow.GamesAnalyzedLog), "Number of analysed games", r => r.GamesAnalyzedLog, (r, v) => r.GamesAnalyzedLog = v, "0.0"),
+        new(nameof(PuzzleFeatureRow.PuzzleSuccessRate), "Global solve rate of the puzzle", r => r.PuzzleSuccessRate, (r, v) => r.PuzzleSuccessRate = v, "P0"),
+        new(nameof(PuzzleFeatureRow.PuzzlePopularityLog), "Puzzle popularity", r => r.PuzzlePopularityLog, (r, v) => r.PuzzlePopularityLog = v, "0.0"),
+        new(nameof(PuzzleFeatureRow.SolutionLength), "Solution length (moves)", r => r.SolutionLength, (r, v) => r.SolutionLength = v, "0"),
+        new(nameof(PuzzleFeatureRow.WeaknessTagMatch), "Match with your weakness", r => r.WeaknessTagMatch, (r, v) => r.WeaknessTagMatch = v, "P0"),
+        new(nameof(PuzzleFeatureRow.TimedMode), "Timed solving (Rush/Survival)", r => r.TimedMode, (r, v) => r.TimedMode = v, "0")
     ];
 
     public static readonly string[] Names = All.Select(f => f.Name).ToArray();

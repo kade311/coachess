@@ -3,8 +3,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -69,7 +70,7 @@ public sealed class VideoGuideService(CoachessDbContext db, ICurrentUserService 
     {
         var unlocked = currentUser.IsAdmin || await Premium.IsPremiumAsync(db, currentUser.UserId);
         return await db.VideoGuides.AsNoTracking().Where(v => v.Id == id && (v.IsActive || currentUser.IsAdmin)).Select(ToDto(unlocked)).FirstOrDefaultAsync()
-               ?? throw new NotFoundException("Video vodič nije pronađen.");
+               ?? throw new NotFoundException(L.T($"Video guide not found."));
     }
 
     public async Task<VideoGuideDto> OpenAsync(int id)
@@ -77,7 +78,7 @@ public sealed class VideoGuideService(CoachessDbContext db, ICurrentUserService 
         var dto = await GetAsync(id);
         if (dto.IsLocked)
         {
-            throw new ForbiddenException("Ovaj video je dostupan samo uz Coachess Premium pretplatu.");
+            throw new ForbiddenException(L.T($"This video is available only with a Coachess Premium subscription."));
         }
 
         await db.VideoGuides.Where(v => v.Id == id).ExecuteUpdateAsync(s => s.SetProperty(v => v.ViewCount, v => v.ViewCount + 1));
@@ -95,7 +96,7 @@ public sealed class VideoGuideService(CoachessDbContext db, ICurrentUserService 
 
     public async Task<VideoGuideDto> UpdateAsync(int id, VideoGuideUpsertRequest request)
     {
-        var entity = await db.VideoGuides.FirstOrDefaultAsync(v => v.Id == id) ?? throw new NotFoundException("Video vodič nije pronađen.");
+        var entity = await db.VideoGuides.FirstOrDefaultAsync(v => v.Id == id) ?? throw new NotFoundException(L.T($"Video guide not found."));
         await ApplyAsync(entity, request);
         await db.SaveChangesAsync();
         return await GetAsync(id);
@@ -103,7 +104,7 @@ public sealed class VideoGuideService(CoachessDbContext db, ICurrentUserService 
 
     public async Task DeleteAsync(int id)
     {
-        var entity = await db.VideoGuides.FirstOrDefaultAsync(v => v.Id == id) ?? throw new NotFoundException("Video vodič nije pronađen.");
+        var entity = await db.VideoGuides.FirstOrDefaultAsync(v => v.Id == id) ?? throw new NotFoundException(L.T($"Video guide not found."));
         db.VideoGuides.Remove(entity);
         await db.SaveChangesAsync();
     }
@@ -112,22 +113,22 @@ public sealed class VideoGuideService(CoachessDbContext db, ICurrentUserService 
     {
         if (!await db.ContentCategories.AnyAsync(c => c.Id == request.ContentCategoryId))
         {
-            throw new ValidationAppException(nameof(request.ContentCategoryId), "Odabrana kategorija ne postoji.");
+            throw new ValidationAppException(nameof(request.ContentCategoryId), L.T($"The selected category does not exist."));
         }
 
         if (request.PuzzleThemeId.HasValue && !await db.PuzzleThemes.AnyAsync(t => t.Id == request.PuzzleThemeId))
         {
-            throw new ValidationAppException(nameof(request.PuzzleThemeId), "Odabrani motiv ne postoji.");
+            throw new ValidationAppException(nameof(request.PuzzleThemeId), L.T($"The selected theme does not exist."));
         }
 
         if (request.CoachProfileId.HasValue && !await db.CoachProfiles.AnyAsync(c => c.Id == request.CoachProfileId && c.VerificationStatus == VerificationStatus.Approved))
         {
-            throw new ValidationAppException(nameof(request.CoachProfileId), "Autor mora biti verificirani trener.");
+            throw new ValidationAppException(nameof(request.CoachProfileId), L.T($"The author must be a verified coach."));
         }
 
         if (request.ThumbnailFileId.HasValue && !await db.StoredFiles.AnyAsync(f => f.Id == request.ThumbnailFileId && f.Category == FileCategory.Thumbnail))
         {
-            throw new ValidationAppException(nameof(request.ThumbnailFileId), "Odabrana slika nije pronađena.");
+            throw new ValidationAppException(nameof(request.ThumbnailFileId), L.T($"The selected image was not found."));
         }
 
         entity.Title = request.Title.Trim();
@@ -216,7 +217,7 @@ public sealed class CourseService(CoachessDbContext db, ICurrentUserService curr
         var userId = currentUser.UserId;
         var unlocked = currentUser.IsAdmin || await Premium.IsPremiumAsync(db, userId);
         var course = await db.Courses.AsNoTracking().Where(c => c.Id == id && (c.IsActive || currentUser.IsAdmin)).Select(ToDto(unlocked, userId)).FirstOrDefaultAsync()
-                     ?? throw new NotFoundException("Kurs nije pronađen.");
+                     ?? throw new NotFoundException(L.T($"Course not found."));
         var lessons = await db.CourseLessons.AsNoTracking().Where(l => l.CourseId == id).OrderBy(l => l.OrderNo)
             .Select(l => new CourseLessonDto
             {
@@ -247,7 +248,7 @@ public sealed class CourseService(CoachessDbContext db, ICurrentUserService curr
 
     public async Task<CourseDto> UpdateAsync(int id, CourseUpsertRequest request)
     {
-        var entity = await db.Courses.FirstOrDefaultAsync(c => c.Id == id) ?? throw new NotFoundException("Kurs nije pronađen.");
+        var entity = await db.Courses.FirstOrDefaultAsync(c => c.Id == id) ?? throw new NotFoundException(L.T($"Course not found."));
         await ApplyAsync(entity, request);
         await db.SaveChangesAsync();
         return await GetAsync(id);
@@ -255,10 +256,10 @@ public sealed class CourseService(CoachessDbContext db, ICurrentUserService curr
 
     public async Task DeleteAsync(int id)
     {
-        var entity = await db.Courses.FirstOrDefaultAsync(c => c.Id == id) ?? throw new NotFoundException("Kurs nije pronađen.");
+        var entity = await db.Courses.FirstOrDefaultAsync(c => c.Id == id) ?? throw new NotFoundException(L.T($"Course not found."));
         if (await db.LessonProgresses.AnyAsync(p => p.CourseLesson.CourseId == id))
         {
-            throw new ConflictException("Kurs ima evidentiran napredak korisnika i ne može se obrisati. Umjesto brisanja ga deaktivirajte.");
+            throw new ConflictException(L.T($"The course has recorded user progress and cannot be deleted. Deactivate it instead."));
         }
 
         db.Courses.Remove(entity);
@@ -269,12 +270,12 @@ public sealed class CourseService(CoachessDbContext db, ICurrentUserService curr
     {
         if (!await db.Courses.AnyAsync(c => c.Id == courseId))
         {
-            throw new NotFoundException("Kurs nije pronađen.");
+            throw new NotFoundException(L.T($"Course not found."));
         }
 
         if (await db.CourseLessons.AnyAsync(l => l.CourseId == courseId && l.OrderNo == request.OrderNo))
         {
-            throw new ValidationAppException(nameof(request.OrderNo), "Lekcija sa ovim rednim brojem već postoji u kursu.");
+            throw new ValidationAppException(nameof(request.OrderNo), L.T($"A lesson with this number already exists in the course."));
         }
 
         var lesson = new CourseLesson { CourseId = courseId, OrderNo = request.OrderNo, Title = request.Title.Trim(), Content = request.Content.Trim(), Fen = request.Fen?.Trim() };
@@ -285,10 +286,10 @@ public sealed class CourseService(CoachessDbContext db, ICurrentUserService curr
 
     public async Task<CourseLessonDto> UpdateLessonAsync(int lessonId, CourseLessonUpsertRequest request)
     {
-        var lesson = await db.CourseLessons.FirstOrDefaultAsync(l => l.Id == lessonId) ?? throw new NotFoundException("Lekcija nije pronađena.");
+        var lesson = await db.CourseLessons.FirstOrDefaultAsync(l => l.Id == lessonId) ?? throw new NotFoundException(L.T($"Lesson not found."));
         if (await db.CourseLessons.AnyAsync(l => l.CourseId == lesson.CourseId && l.OrderNo == request.OrderNo && l.Id != lessonId))
         {
-            throw new ValidationAppException(nameof(request.OrderNo), "Lekcija sa ovim rednim brojem već postoji u kursu.");
+            throw new ValidationAppException(nameof(request.OrderNo), L.T($"A lesson with this number already exists in the course."));
         }
 
         lesson.OrderNo = request.OrderNo;
@@ -301,7 +302,7 @@ public sealed class CourseService(CoachessDbContext db, ICurrentUserService curr
 
     public async Task DeleteLessonAsync(int lessonId)
     {
-        var lesson = await db.CourseLessons.FirstOrDefaultAsync(l => l.Id == lessonId) ?? throw new NotFoundException("Lekcija nije pronađena.");
+        var lesson = await db.CourseLessons.FirstOrDefaultAsync(l => l.Id == lessonId) ?? throw new NotFoundException(L.T($"Lesson not found."));
         db.CourseLessons.Remove(lesson);
         await db.SaveChangesAsync();
     }
@@ -311,10 +312,10 @@ public sealed class CourseService(CoachessDbContext db, ICurrentUserService curr
         var userId = currentUser.UserId;
         var lesson = await db.CourseLessons.AsNoTracking().Where(l => l.Id == lessonId && l.Course.IsActive)
                          .Select(l => new { l.Id, l.OrderNo, l.Title, l.Content, l.Fen, l.Course.IsPremium }).FirstOrDefaultAsync()
-                     ?? throw new NotFoundException("Lekcija nije pronađena.");
+                     ?? throw new NotFoundException(L.T($"Lesson not found."));
         if (lesson.IsPremium && lesson.OrderNo > 1 && !await Premium.IsPremiumAsync(db, userId))
         {
-            throw new ForbiddenException("Ova lekcija je dostupna uz Coachess Premium pretplatu.");
+            throw new ForbiddenException(L.T($"This lesson is available with a Coachess Premium subscription."));
         }
 
         if (!await db.LessonProgresses.AnyAsync(p => p.UserId == userId && p.CourseLessonId == lessonId))
@@ -330,17 +331,17 @@ public sealed class CourseService(CoachessDbContext db, ICurrentUserService curr
     {
         if (!await db.ContentCategories.AnyAsync(c => c.Id == request.ContentCategoryId))
         {
-            throw new ValidationAppException(nameof(request.ContentCategoryId), "Odabrana kategorija ne postoji.");
+            throw new ValidationAppException(nameof(request.ContentCategoryId), L.T($"The selected category does not exist."));
         }
 
         if (request.PuzzleThemeId.HasValue && !await db.PuzzleThemes.AnyAsync(t => t.Id == request.PuzzleThemeId))
         {
-            throw new ValidationAppException(nameof(request.PuzzleThemeId), "Odabrani motiv ne postoji.");
+            throw new ValidationAppException(nameof(request.PuzzleThemeId), L.T($"The selected theme does not exist."));
         }
 
         if (request.ImageFileId.HasValue && !await db.StoredFiles.AnyAsync(f => f.Id == request.ImageFileId && f.Category == FileCategory.CourseImage))
         {
-            throw new ValidationAppException(nameof(request.ImageFileId), "Odabrana slika nije pronađena.");
+            throw new ValidationAppException(nameof(request.ImageFileId), L.T($"The selected image was not found."));
         }
 
         entity.Title = request.Title.Trim();

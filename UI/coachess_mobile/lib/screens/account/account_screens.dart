@@ -43,7 +43,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final user = UserDto.fromJson(await context.read<ApiClient>().put('/api/users/me/profile-image/$id') as Json);
       if (!mounted) return;
       context.read<AuthState>().updateUser(user);
-      showSuccess(context, 'Profilna slika je promijenjena.');
+      showSuccess(context, tr('Your profile picture was changed.'));
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
     }
@@ -64,7 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }) as Json);
       if (!mounted) return;
       context.read<AuthState>().updateUser(user);
-      showSuccess(context, 'Profil je uspješno ažuriran.');
+      showSuccess(context, tr('Your profile was updated.'));
       Navigator.pop(context);
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -77,39 +77,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final user = context.watch<AuthState>().user!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Moj profil')),
+      appBar: AppBar(title: Text(tr('My profile'))),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.all(16), children: [
           Center(child: AuthImage(fileId: user.profileImageId, circle: true, size: 96, fallbackText: user.fullName)),
-          Center(child: TextButton.icon(onPressed: _changePhoto, icon: const Icon(Icons.photo_camera), label: const Text('Promijeni sliku'))),
+          Center(child: TextButton.icon(onPressed: _changePhoto, icon: const Icon(Icons.photo_camera), label: Text(tr('Change picture')))),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Chip(label: Text('ELO ${user.rating}')),
             const SizedBox(width: 8),
             Chip(label: Text('Puzzle ${user.puzzleRating}')),
-            if (user.isPremium) ...[const SizedBox(width: 8), Chip(label: Text('Premium do ${Fmt.date(user.premiumUntil!)}'))],
+            if (user.isPremium) ...[const SizedBox(width: 8), Chip(label: Text(tr('Premium until {date}', {'date': Fmt.date(user.premiumUntil!)})))],
           ]),
           const SizedBox(height: 12),
-          TextFormField(controller: _first, decoration: InputDecoration(labelText: 'Ime *', errorText: _error?.field('FirstName')), validator: (v) => Validators.length(v, 2, 50, 'Ime')),
+          TextFormField(controller: _first, decoration: InputDecoration(labelText: tr('First name *'), errorText: _error?.field('FirstName')), validator: (v) => Validators.length(v, 2, 50, tr('First name'))),
           const SizedBox(height: 12),
-          TextFormField(controller: _last, decoration: InputDecoration(labelText: 'Prezime *', errorText: _error?.field('LastName')), validator: (v) => Validators.length(v, 2, 50, 'Prezime')),
+          TextFormField(controller: _last, decoration: InputDecoration(labelText: tr('Last name *'), errorText: _error?.field('LastName')), validator: (v) => Validators.length(v, 2, 50, tr('Last name'))),
           const SizedBox(height: 12),
-          TextFormField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: 'E-mail *', errorText: _error?.field('Email')), validator: Validators.email),
+          TextFormField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: tr('Email *'), errorText: _error?.field('Email')), validator: Validators.email),
           const SizedBox(height: 12),
-          TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Telefon', helperText: 'Format: +387 61 234 567'), validator: Validators.phone),
+          TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: tr('Phone'), helperText: tr('Format: +387 61 234 567')), validator: Validators.phone),
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
+            isExpanded: true,
             initialValue: _countryId,
-            decoration: const InputDecoration(labelText: 'Država *'),
+            decoration: InputDecoration(labelText: tr('Country *')),
             items: [for (final c in _countries) DropdownMenuItem(value: c.id, child: Text(c.name))],
             onChanged: (v) => setState(() => _countryId = v),
-            validator: (v) => v == null ? 'Odaberite državu.' : null,
+            validator: (v) => v == null ? tr('Select a country.') : null,
           ),
           const SizedBox(height: 12),
-          TextFormField(controller: _bio, maxLines: 3, decoration: const InputDecoration(labelText: 'O meni'), validator: (v) => Validators.optionalMax(v, 1000, 'Opis')),
+          TextFormField(controller: _bio, maxLines: 3, decoration: InputDecoration(labelText: tr('About me')), validator: (v) => Validators.optionalMax(v, 1000, tr('Description'))),
           if (_error != null && _error!.fieldErrors.isEmpty) Text(_error!.message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _busy ? null : _save, child: const Text('Sačuvaj')),
+          FilledButton(onPressed: _busy ? null : _save, child: Text(tr('Save'))),
         ]),
       ),
     );
@@ -135,7 +136,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     try {
       await context.read<ApiClient>().post('/api/auth/change-password', {'currentPassword': _current.text, 'newPassword': _new.text, 'confirmPassword': _confirm.text});
       if (!mounted) return;
-      showSuccess(context, 'Lozinka je uspješno promijenjena.');
+      showSuccess(context, tr('The password was changed.'));
       Navigator.pop(context);
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -144,17 +145,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Promjena lozinke')),
+        appBar: AppBar(title: Text(tr('Change password'))),
         body: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            TextFormField(controller: _current, obscureText: true, decoration: InputDecoration(labelText: 'Trenutna lozinka *', errorText: _error?.field('CurrentPassword')), validator: (v) => Validators.required(v, 'Unesite trenutnu lozinku.')),
+            TextFormField(controller: _current, obscureText: true, decoration: InputDecoration(labelText: tr('Current password *'), errorText: _error?.field('CurrentPassword')), validator: (v) => Validators.required(v, tr('Enter your current password.'))),
             const SizedBox(height: 12),
-            TextFormField(controller: _new, obscureText: true, decoration: InputDecoration(labelText: 'Nova lozinka *', errorText: _error?.field('NewPassword')), validator: Validators.password),
+            TextFormField(controller: _new, obscureText: true, decoration: InputDecoration(labelText: tr('New password *'), errorText: _error?.field('NewPassword')), validator: Validators.password),
             const SizedBox(height: 12),
-            TextFormField(controller: _confirm, obscureText: true, decoration: const InputDecoration(labelText: 'Potvrda nove lozinke *'), validator: (v) => v != _new.text ? 'Lozinke se ne podudaraju.' : null),
+            TextFormField(controller: _confirm, obscureText: true, decoration: InputDecoration(labelText: tr('Confirm new password *')), validator: (v) => v != _new.text ? tr('The passwords do not match.') : null),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _save, child: const Text('Promijeni lozinku')),
+            FilledButton(onPressed: _save, child: Text(tr('Change password'))),
           ]),
         ),
       );
@@ -192,10 +193,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   }
 
   Future<void> _cancelEnrollment(Enrollment e) async {
-    if (!await confirmAction(context, title: 'Otkazivanje prijave', message: 'Otkazati mjesto na "${e.sessionTitle}"?${e.isPaid ? ' Plaćeni iznos se vraća.' : ''}', confirmLabel: 'Otkaži', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Cancel sign-up'), message: '${tr('Cancel your seat in "{title}"?', {'title': e.sessionTitle})}${e.isPaid ? ' ${tr('The paid amount will be refunded.')}' : ''}', confirmLabel: tr('Cancel|action'), destructive: true)) return;
     try {
       await _api.post('/api/group-sessions/enrollments/${e.id}/cancel');
-      if (mounted) showSuccess(context, 'Prijava je otkazana.');
+      if (mounted) showSuccess(context, tr('The sign-up was cancelled.'));
       await _load();
     } on ApiException catch (ex) {
       if (mounted) showError(context, ex);
@@ -206,12 +207,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
         child: Scaffold(
-          appBar: AppBar(title: const Text('Moje rezervacije'), bottom: const TabBar(tabs: [Tab(text: 'Individualni treninzi'), Tab(text: 'Grupne sesije')])),
+          appBar: AppBar(title: Text(tr('My bookings')), bottom: TabBar(tabs: [Tab(text: tr('Private lessons')), Tab(text: tr('Group sessions'))])),
           body: TabBarView(children: [
             _bookings == null
                 ? const LoadingView()
                 : _bookings!.isEmpty
-                    ? const EmptyView(message: 'Nemate rezervisanih treninga.')
+                    ? EmptyView(message: tr('You have no booked lessons.'))
                     : RefreshIndicator(
                         onRefresh: _load,
                         child: ListView(children: [
@@ -219,7 +220,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                             ListTile(
                               leading: Icon(b.format == SessionFormat.videoCall ? Icons.videocam_outlined : Icons.description_outlined),
                               title: Text('${b.coachTitleCode ?? ''} ${b.coachName}'.trim()),
-                              subtitle: Text('${Fmt.dateTime(b.startsAt)} · ${b.durationMinutes} min · ${Fmt.money(b.priceCents)}${b.isPaid ? ' · Plaćeno' : ''}'),
+                              subtitle: Text('${Fmt.dateTime(b.startsAt)} · ${b.durationMinutes} min · ${Fmt.money(b.priceCents)}${b.isPaid ? ' · ${tr('Paid')}' : ''}'),
                               trailing: StatusChip(b.status),
                               onTap: () async {
                                 await Navigator.push(context, MaterialPageRoute(builder: (_) => BookingDetailsScreen(bookingId: b.id)));
@@ -229,17 +230,17 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                         ]),
                       ),
             _enrollments.isEmpty
-                ? const EmptyView(message: 'Nemate prijava na grupne sesije.')
+                ? EmptyView(message: tr('You have not signed up for any group sessions.'))
                 : ListView(children: [
                     for (final e in _enrollments)
                       ListTile(
                         title: Text(e.sessionTitle),
-                        subtitle: Text('${e.coachName} · ${Fmt.dateTime(e.startsAt)}${e.isPaid ? ' · Plaćeno' : ''}'),
+                        subtitle: Text('${e.coachName} · ${Fmt.dateTime(e.startsAt)}${e.isPaid ? ' · ${tr('Paid')}' : ''}'),
                         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                           StatusChip(e.status),
                           if (e.status == BookingStatus.pending && !e.isPaid)
                             IconButton(
-                              tooltip: 'Plati',
+                              tooltip: tr('Pay'),
                               onPressed: () async {
                                 await StripeCheckout.pay(context, purpose: PaymentPurpose.groupSession, referenceId: e.id);
                                 await _load();
@@ -247,7 +248,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                               icon: const Icon(Icons.credit_card),
                             ),
                           if (e.status == BookingStatus.pending || e.status == BookingStatus.confirmed)
-                            IconButton(tooltip: 'Otkaži', onPressed: () => _cancelEnrollment(e), icon: const Icon(Icons.cancel_outlined)),
+                            IconButton(tooltip: tr('Cancel|action'), onPressed: () => _cancelEnrollment(e), icon: const Icon(Icons.cancel_outlined)),
                         ]),
                       ),
                   ]),
@@ -288,15 +289,15 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   Future<void> _cancel() async {
     final b = _b!;
     if (!await confirmAction(context,
-        title: 'Otkazivanje treninga',
-        message: 'Otkazati trening ${Fmt.dateTime(b.startsAt)}?${b.isPaid ? ' Iznos od ${Fmt.money(b.priceCents)} biće vraćen putem Stripe-a.' : ''}',
-        confirmLabel: 'Otkaži trening',
+        title: tr('Cancel lesson'),
+        message: '${tr('Cancel the lesson on {date}?', {'date': Fmt.dateTime(b.startsAt)})}${b.isPaid ? ' ${tr('{amount} will be refunded via Stripe.', {'amount': Fmt.money(b.priceCents)})}' : ''}',
+        confirmLabel: tr('Cancel lesson'),
         destructive: true)) {
       return;
     }
     try {
       await _api.post('/api/bookings/${b.id}/cancel', {});
-      if (mounted) showSuccess(context, 'Trening je otkazan.');
+      if (mounted) showSuccess(context, tr('The lesson was cancelled.'));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -312,31 +313,31 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   Widget build(BuildContext context) {
     final b = _b;
     return Scaffold(
-      appBar: AppBar(title: const Text('Detalji rezervacije')),
+      appBar: AppBar(title: Text(tr('Booking details'))),
       body: b == null
           ? const LoadingView()
           : ListView(padding: const EdgeInsets.all(16), children: [
               Row(children: [Expanded(child: Text(b.coachName, style: Theme.of(context).textTheme.titleLarge)), StatusChip(b.status)]),
               const SizedBox(height: 12),
-              InfoRow(icon: Icons.event, label: 'Termin', value: '${Fmt.dateTime(b.startsAt)} (${b.durationMinutes} min)'),
-              InfoRow(icon: Icons.category_outlined, label: 'Format', value: b.format.label),
-              InfoRow(icon: Icons.euro, label: 'Cijena', value: Fmt.money(b.priceCents)),
-              InfoRow(icon: Icons.payments_outlined, label: 'Plaćanje', value: b.isPaid ? 'Plaćeno' : 'Nije plaćeno'),
-              if (b.focus != null) InfoRow(icon: Icons.center_focus_strong, label: 'Fokus', value: b.focus!),
-              if (b.cancellationReason != null) InfoRow(icon: Icons.info_outline, label: 'Razlog otkazivanja', value: b.cancellationReason!),
-              if (b.coachFeedback != null) ...[const SectionTitle('Povratna informacija trenera'), Text(b.coachFeedback!)],
-              if (b.pgnText != null) ...[const SectionTitle('Poslani PGN'), Text(b.pgnText!, style: const TextStyle(fontFamily: 'monospace'))],
+              InfoRow(icon: Icons.event, label: tr('Time slot'), value: '${Fmt.dateTime(b.startsAt)} (${b.durationMinutes} min)'),
+              InfoRow(icon: Icons.category_outlined, label: tr('Format'), value: b.format.label),
+              InfoRow(icon: Icons.euro, label: tr('Price'), value: Fmt.money(b.priceCents)),
+              InfoRow(icon: Icons.payments_outlined, label: tr('Payment'), value: b.isPaid ? tr('Paid') : tr('Not paid')),
+              if (b.focus != null) InfoRow(icon: Icons.center_focus_strong, label: tr('Focus'), value: b.focus!),
+              if (b.cancellationReason != null) InfoRow(icon: Icons.info_outline, label: tr('Cancellation reason'), value: b.cancellationReason!),
+              if (b.coachFeedback != null) ...[SectionTitle(tr('Coach feedback')), Text(b.coachFeedback!)],
+              if (b.pgnText != null) ...[SectionTitle(tr('Submitted PGN')), Text(b.pgnText!, style: const TextStyle(fontFamily: 'monospace'))],
               const SizedBox(height: 16),
-              if (b.status == BookingStatus.pending && !b.isPaid) FilledButton.icon(onPressed: _pay, icon: const Icon(Icons.credit_card), label: const Text('Plati putem Stripe-a')),
+              if (b.status == BookingStatus.pending && !b.isPaid) FilledButton.icon(onPressed: _pay, icon: const Icon(Icons.credit_card), label: Text(tr('Pay with Stripe'))),
               if (b.canReview)
                 FilledButton.tonal(
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CoachProfileScreen(coachId: b.coachProfileId))),
-                  child: const Text('Ostavi recenziju treneru'),
+                  child: Text(tr('Review the coach')),
                 ),
-              OutlinedButton(onPressed: b.canCancel ? _cancel : null, child: const Text('Otkaži trening')),
+              OutlinedButton(onPressed: b.canCancel ? _cancel : null, child: Text(tr('Cancel lesson'))),
               if (!b.canCancel && (b.status == BookingStatus.pending || b.status == BookingStatus.confirmed))
-                const DisabledReason(reason: 'Plaćeni trening se može otkazati najkasnije 24 sata prije početka.'),
-              if (b.status == BookingStatus.cancelled || b.status == BookingStatus.completed) const DisabledReason(reason: 'Otkazane i završene rezervacije se ne mogu mijenjati.'),
+                DisabledReason(reason: tr('A paid lesson can be cancelled up to 24 hours before it starts.')),
+              if (b.status == BookingStatus.cancelled || b.status == BookingStatus.completed) DisabledReason(reason: tr('Cancelled and completed bookings cannot be changed.')),
             ]),
     );
   }
@@ -369,24 +370,24 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Moja plaćanja')),
+        appBar: AppBar(title: Text(tr('My payments'))),
         body: ListenableBuilder(
           listenable: _loader,
           builder: (context, _) {
             if (_loader.items.isEmpty && _loader.loading) return const LoadingView();
-            if (_loader.items.isEmpty) return const EmptyView(message: 'Nemate evidentiranih plaćanja.');
+            if (_loader.items.isEmpty) return EmptyView(message: tr('You have no recorded payments.'));
             return ListView(children: [
               for (final p in _loader.items)
                 ListTile(
                   leading: const Icon(Icons.receipt_long),
                   title: Text(p.description),
-                  subtitle: Text('${Fmt.dateTime(p.createdAt)}${p.refundedAmountCents > 0 ? ' · vraćeno ${Fmt.money(p.refundedAmountCents, p.currency)}' : ''}'),
+                  subtitle: Text('${Fmt.dateTime(p.createdAt)}${p.refundedAmountCents > 0 ? ' · ${tr('refunded {amount}', {'amount': Fmt.money(p.refundedAmountCents, p.currency)})}' : ''}'),
                   trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text(Fmt.money(p.amountChargedCents > 0 ? p.amountChargedCents : p.amountCents, p.currency), style: const TextStyle(fontWeight: FontWeight.bold)),
                     StatusChip(p.status),
                   ]),
                 ),
-              if (_loader.hasMore) TextButton(onPressed: _loader.loadMore, child: const Text('Učitaj još')),
+              if (_loader.hasMore) TextButton(onPressed: _loader.loadMore, child: Text(tr('Load more'))),
             ]);
           },
         ),
@@ -450,11 +451,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Obavještenja'), actions: [IconButton(tooltip: 'Označi sve pročitano', onPressed: _markAll, icon: const Icon(Icons.done_all))]),
+        appBar: AppBar(title: Text(tr('Notifications')), actions: [IconButton(tooltip: tr('Mark all as read'), onPressed: _markAll, icon: const Icon(Icons.done_all))]),
         body: _items == null
             ? const LoadingView()
             : _items!.isEmpty
-                ? const EmptyView(message: 'Nema obavještenja.', icon: Icons.notifications_none)
+                ? EmptyView(message: tr('No notifications.'), icon: Icons.notifications_none)
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView.separated(
@@ -468,7 +469,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           title: Text(n.title, style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold)),
                           subtitle: Text('${n.message}\n${Fmt.dateTime(n.createdAt)}'),
                           isThreeLine: true,
-                          trailing: n.isRead ? null : IconButton(tooltip: 'Označi pročitano', onPressed: () => _markRead(n), icon: const Icon(Icons.mark_email_read_outlined)),
+                          trailing: n.isRead ? null : IconButton(tooltip: tr('Mark as read'), onPressed: () => _markRead(n), icon: const Icon(Icons.mark_email_read_outlined)),
                         );
                       },
                     ),

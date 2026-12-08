@@ -1,5 +1,5 @@
 name: coachess_core
-description: Zajednički kod Coachess desktop i mobilne aplikacije (API klijent, modeli, šahovska pravila, widgeti).
+description: Shared code of the Coachess desktop and mobile apps (API client, models, chess rules, widgets, translations).
 version: 1.0.0
 publish_to: none
 
@@ -13,6 +13,7 @@ dependencies:
   http: ^1.6.0
   http_parser: ^4.1.2
   intl: ^0.20.2
+  path_provider: ^2.1.5
   provider: ^6.1.5
 
 dev_dependencies:

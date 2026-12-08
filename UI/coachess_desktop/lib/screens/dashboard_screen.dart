@@ -37,10 +37,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final d = snapshot.data!;
         return ListView(padding: const EdgeInsets.all(24), children: [
           Row(children: [
-            Expanded(child: KpiCard(icon: Icons.people, label: 'Aktivni korisnici (30 dana)', value: '${d.activeUsers}')),
-            Expanded(child: KpiCard(icon: Icons.verified, label: 'Verificirani treneri', value: '${d.verifiedCoaches}', color: Colors.indigo)),
-            Expanded(child: KpiCard(icon: Icons.euro, label: 'Prihod ovog mjeseca', value: Fmt.money(d.monthlyRevenueCents), color: Colors.green)),
-            Expanded(child: KpiCard(icon: Icons.emoji_events, label: 'Aktivni turniri', value: '${d.activeTournaments}', color: Colors.orange)),
+            Expanded(child: KpiCard(icon: Icons.people, label: tr('Active users (30 days)'), value: '${d.activeUsers}')),
+            Expanded(child: KpiCard(icon: Icons.verified, label: tr('Verified coaches'), value: '${d.verifiedCoaches}', color: Colors.indigo)),
+            Expanded(child: KpiCard(icon: Icons.euro, label: tr('Revenue this month'), value: Fmt.money(d.monthlyRevenueCents), color: Colors.green)),
+            Expanded(child: KpiCard(icon: Icons.emoji_events, label: tr('Active tournaments'), value: '${d.activeTournaments}', color: Colors.orange)),
           ]),
           const SizedBox(height: 16),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -51,10 +51,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text('Aktivnost i prihod', style: Theme.of(context).textTheme.titleMedium),
+                      Text(tr('Activity and revenue'), style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       SegmentedButton<int>(
-                        segments: const [ButtonSegment(value: 3, label: Text('3 mj.')), ButtonSegment(value: 6, label: Text('6 mj.')), ButtonSegment(value: 12, label: Text('12 mj.'))],
+                        segments: [ButtonSegment(value: 3, label: Text(tr('{n} mo.', {'n': 3}))), ButtonSegment(value: 6, label: Text(tr('{n} mo.', {'n': 6}))), ButtonSegment(value: 12, label: Text(tr('{n} mo.', {'n': 12})))],
                         selected: {_months},
                         onSelectionChanged: (s) => setState(() {
                           _months = s.first;
@@ -65,10 +65,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 16),
                     SizedBox(height: 240, child: _ActivityChart(points: d.activity)),
                     const SizedBox(height: 8),
-                    const Wrap(spacing: 16, children: [
-                      _Legend(color: Colors.indigo, text: 'Novi korisnici'),
-                      _Legend(color: Colors.teal, text: 'Riješene zagonetke (÷10)'),
-                      _Legend(color: Colors.orange, text: 'Odigrane partije'),
+                    Wrap(spacing: 16, children: [
+                      _Legend(color: Colors.indigo, text: tr('New users')),
+                      _Legend(color: Colors.teal, text: tr('Solved puzzles (÷10)')),
+                      _Legend(color: Colors.orange, text: tr('Games played')),
                     ]),
                     const SizedBox(height: 16),
                     SizedBox(height: 160, child: _RevenueChart(points: d.activity)),
@@ -84,17 +84,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text('Verifikacije na čekanju (${d.pendingVerifications})', style: Theme.of(context).textTheme.titleMedium),
+                      Text(tr('Pending verifications ({n})', {'n': d.pendingVerifications}), style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
-                      TextButton(onPressed: widget.onOpenVerification, child: const Text('Sve')),
+                      TextButton(onPressed: widget.onOpenVerification, child: Text(tr('All'))),
                     ]),
-                    if (d.pendingCoaches.isEmpty) const EmptyView(message: 'Nema prijava na čekanju.'),
+                    if (d.pendingCoaches.isEmpty) EmptyView(message: tr('No pending applications.')),
                     for (final c in d.pendingCoaches)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: AuthImage(fileId: c.profileImageId, circle: true, size: 40, fallbackText: c.fullName),
                         title: Text('${c.fideTitleCode ?? ''} ${c.fullName}'.trim()),
-                        subtitle: Text('FIDE ${c.fideRating} · prijava ${Fmt.date(c.submittedAt)}'),
+                        subtitle: Text(tr('FIDE {rating} · applied {date}', {'rating': c.fideRating, 'date': Fmt.date(c.submittedAt)})),
                         trailing: StatusChip(c.status),
                         onTap: widget.onOpenVerification,
                       ),
@@ -109,16 +109,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: const EdgeInsets.all(20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text('Posljednje Stripe transakcije', style: Theme.of(context).textTheme.titleMedium),
+                  Text(tr('Latest Stripe transactions'), style: Theme.of(context).textTheme.titleMedium),
                   const Spacer(),
-                  TextButton(onPressed: widget.onOpenTransactions, child: const Text('Sve transakcije')),
+                  TextButton(onPressed: widget.onOpenTransactions, child: Text(tr('All transactions'))),
                 ]),
-                DataTable(columns: const [
-                  DataColumn(label: Text('Korisnik')),
-                  DataColumn(label: Text('Usluga')),
-                  DataColumn(label: Text('Iznos')),
-                  DataColumn(label: Text('Datum')),
-                  DataColumn(label: Text('Status')),
+                DataTable(columns: [
+                  DataColumn(label: Text(tr('User'))),
+                  DataColumn(label: Text(tr('Service'))),
+                  DataColumn(label: Text(tr('Amount'))),
+                  DataColumn(label: Text(tr('Date'))),
+                  DataColumn(label: Text(tr('Status'))),
                 ], rows: [
                   for (final p in d.latestTransactions)
                     DataRow(cells: [

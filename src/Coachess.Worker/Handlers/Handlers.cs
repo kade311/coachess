@@ -1,7 +1,8 @@
 using Coachess.Model.Enums;
+using Coachess.Model.Localization;
 using Coachess.Model.Messaging;
-using Coachess.Services.Database;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Recommender;
 using Coachess.Worker.Analysis;
 using Coachess.Worker.Messaging;
@@ -87,6 +88,8 @@ public sealed class NotificationHandler(CoachessDbContext db, IEmailSender sende
             UserId = message.UserId,
             Title = message.Title,
             Message = message.Message,
+            TitleBs = message.TitleBs,
+            MessageBs = message.MessageBs,
             Type = message.Type,
             IsRead = false,
             CreatedAt = DateTime.UtcNow
@@ -95,7 +98,14 @@ public sealed class NotificationHandler(CoachessDbContext db, IEmailSender sende
 
         if (message.SendEmail && user.IsActive)
         {
-            await sender.SendAsync(user.Email, "Coachess – " + message.Title, $"Zdravo {user.FirstName},\n\n{message.Message}\n\nCoachess tim", cancellationToken);
+            // The recipient's language is not known here, so the e-mail carries both versions.
+            var body = $"Hello {user.FirstName},\n\n{message.Message}\n\nThe Coachess team";
+            if (!string.IsNullOrEmpty(message.MessageBs) && message.MessageBs != message.Message)
+            {
+                body += $"\n\n---\n\nZdravo {user.FirstName},\n\n{message.MessageBs}\n\nCoachess tim";
+            }
+
+            await sender.SendAsync(user.Email, "Coachess – " + message.Title, body, cancellationToken);
         }
     }
 }
@@ -149,11 +159,15 @@ public sealed class GameAnalysisHandler(CoachessDbContext db, IStockfishAnalyzer
                 MovesAnalyzed = side.MovesAnalyzed,
                 CreatedAt = DateTime.UtcNow
             });
+            var title = L.Both($"Game analysis is ready");
+            var text = L.Both($"Game #{game.Id}: accuracy {side.Overall:0}% – the results are now part of your personalized recommendations.");
             db.Notifications.Add(new Notification
             {
                 UserId = userId.Value,
-                Title = "Analiza partije je spremna",
-                Message = $"Partija #{game.Id}: preciznost {side.Overall:0}% – rezultati su uključeni u tvoje personalizovane preporuke.",
+                Title = title.En,
+                Message = text.En,
+                TitleBs = title.Bs,
+                MessageBs = text.Bs,
                 Type = NotificationType.Game,
                 CreatedAt = DateTime.UtcNow
             });
@@ -175,7 +189,8 @@ public sealed class RecommenderTrainingHandler(IRecommenderTrainer trainer, Coac
             db.Notifications.Add(new Notification
             {
                 UserId = adminId,
-                Title = outcome.Trained ? "Model preporuke istreniran" : "Treniranje modela nije izvršeno",
+                Title = outcome.Trained ? "Recommendation model trained" : "Model training was not performed",
+                TitleBs = outcome.Trained ? "Model preporuke istreniran" : "Treniranje modela nije izvršeno",
                 Message = outcome.Message,
                 Type = NotificationType.System,
                 CreatedAt = DateTime.UtcNow

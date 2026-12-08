@@ -21,7 +21,7 @@ class MoreScreen extends StatelessWidget {
     final user = context.watch<AuthState>().user!;
     final unread = context.watch<NotificationPoller>().unread;
     return Scaffold(
-      appBar: AppBar(title: const Text('Više')),
+      appBar: AppBar(title: Text(tr('More')), actions: const [LanguageSwitcher(), SizedBox(width: 8)]),
       body: ListView(children: [
         ListTile(
           contentPadding: const EdgeInsets.all(16),
@@ -34,30 +34,30 @@ class MoreScreen extends StatelessWidget {
         const Divider(),
         ListTile(
           leading: const Icon(Icons.notifications_outlined),
-          title: const Text('Obavještenja'),
+          title: Text(tr('Notifications')),
           trailing: unread > 0 ? Badge(label: Text('$unread')) : null,
           onTap: () => _open(context, const NotificationsScreen()),
         ),
-        ListTile(leading: const Icon(Icons.event_note_outlined), title: const Text('Moje rezervacije'), onTap: () => _open(context, const MyBookingsScreen())),
-        ListTile(leading: const Icon(Icons.groups_2_outlined), title: const Text('Grupne sesije'), onTap: () => _open(context, const GroupSessionsScreen())),
-        ListTile(leading: const Icon(Icons.emoji_events_outlined), title: const Text('Turniri'), onTap: () => _open(context, const TournamentsScreen())),
-        ListTile(leading: const Icon(Icons.groups_outlined), title: const Text('Klubovi'), onTap: () => _open(context, const ClubsScreen())),
-        ListTile(leading: const Icon(Icons.people_outline), title: const Text('Prijatelji'), onTap: () => _open(context, const FriendsScreen())),
-        ListTile(leading: const Icon(Icons.ondemand_video_outlined), title: const Text('Video vodiči'), onTap: () => _open(context, const VideoGuidesScreen())),
+        ListTile(leading: const Icon(Icons.event_note_outlined), title: Text(tr('My bookings')), onTap: () => _open(context, const MyBookingsScreen())),
+        ListTile(leading: const Icon(Icons.groups_2_outlined), title: Text(tr('Group sessions')), onTap: () => _open(context, const GroupSessionsScreen())),
+        ListTile(leading: const Icon(Icons.emoji_events_outlined), title: Text(tr('Tournaments')), onTap: () => _open(context, const TournamentsScreen())),
+        ListTile(leading: const Icon(Icons.groups_outlined), title: Text(tr('Clubs')), onTap: () => _open(context, const ClubsScreen())),
+        ListTile(leading: const Icon(Icons.people_outline), title: Text(tr('Friends')), onTap: () => _open(context, const FriendsScreen())),
+        ListTile(leading: const Icon(Icons.ondemand_video_outlined), title: Text(tr('Video guides')), onTap: () => _open(context, const VideoGuidesScreen())),
         ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: const Text('Coachess Premium'), onTap: () => _open(context, const PremiumScreen())),
-        ListTile(leading: const Icon(Icons.receipt_long_outlined), title: const Text('Moja plaćanja'), onTap: () => _open(context, const PaymentsScreen())),
+        ListTile(leading: const Icon(Icons.receipt_long_outlined), title: Text(tr('My payments')), onTap: () => _open(context, const PaymentsScreen())),
         ListTile(
           leading: const Icon(Icons.school_outlined),
-          title: Text(user.isCoach ? 'Trenerski panel' : 'Postani trener'),
+          title: Text(user.isCoach ? tr('Coach panel') : tr('Become a coach')),
           onTap: () => _open(context, const CoachPanelScreen()),
         ),
-        ListTile(leading: const Icon(Icons.lock_reset), title: const Text('Promjena lozinke'), onTap: () => _open(context, const ChangePasswordScreen())),
+        ListTile(leading: const Icon(Icons.lock_reset), title: Text(tr('Change password')), onTap: () => _open(context, const ChangePasswordScreen())),
         const Divider(),
         ListTile(
           leading: const Icon(Icons.logout, color: Colors.red),
-          title: const Text('Odjava'),
+          title: Text(tr('Sign out')),
           onTap: () async {
-            if (await confirmAction(context, title: 'Odjava', message: 'Da li se želite odjaviti?', confirmLabel: 'Odjavi se') && context.mounted) {
+            if (await confirmAction(context, title: tr('Sign out'), message: tr('Do you want to sign out?'), confirmLabel: tr('Sign out')) && context.mounted) {
               await context.read<AuthState>().logout();
             }
           },

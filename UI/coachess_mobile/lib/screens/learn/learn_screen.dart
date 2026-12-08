@@ -56,20 +56,20 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget build(BuildContext context) {
     final user = context.watch<AuthState>().user!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Learn & Practice')),
+      appBar: AppBar(title: Text(tr('Learn & Practice'))),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(16), children: [
           if (_error != null) ErrorView(message: _error!.message, onRetry: _load),
           Row(children: [
-            Expanded(child: Card(child: ListTile(leading: const Icon(Icons.sports_esports), title: Text('${user.rating}'), subtitle: const Text('ELO u partijama')))),
-            Expanded(child: Card(child: ListTile(leading: const Icon(Icons.extension), title: Text('${user.puzzleRating}'), subtitle: const Text('Puzzle rejting')))),
+            Expanded(child: Card(child: ListTile(leading: const Icon(Icons.sports_esports), title: Text('${user.rating}'), subtitle: Text(tr('Game ELO'))))),
+            Expanded(child: Card(child: ListTile(leading: const Icon(Icons.extension), title: Text('${user.puzzleRating}'), subtitle: Text(tr('Puzzle rating'))))),
           ]),
           if (_daily != null)
             Card(
               child: ListTile(
                 leading: SizedBox(width: 56, child: ChessBoardView(fen: _daily!.fen, size: 56)),
-                title: const Text('Zagonetka dana'),
+                title: Text(tr('Puzzle of the day')),
                 subtitle: Text('${_daily!.themeName} · ELO ${_daily!.rating}'),
                 trailing: const Icon(Icons.play_arrow),
                 onTap: () => _open(PuzzleSolverScreen(puzzles: [_daily!], mode: PuzzleMode.daily)),
@@ -84,41 +84,41 @@ class _LearnScreenState extends State<LearnScreen> {
                   Row(children: [
                     const Icon(Icons.auto_awesome),
                     const SizedBox(width: 8),
-                    Text('Preporuka: ${_recommendation!.puzzle.themeName}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(tr('Recommended: {theme}', {'theme': _recommendation!.puzzle.themeName}), style: const TextStyle(fontWeight: FontWeight.bold)),
                   ]),
                   const SizedBox(height: 6),
                   Text(_recommendation!.headline),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, children: [
-                    Chip(label: Text('Težina: ${_recommendation!.puzzle.rating}')),
-                    Chip(label: Text('Očekivani dobitak: +${_recommendation!.expectedRatingGain} ELO')),
+                    Chip(label: Text(tr('Difficulty: {r}', {'r': _recommendation!.puzzle.rating}))),
+                    Chip(label: Text(tr('Expected gain: +{g} ELO', {'g': _recommendation!.expectedRatingGain}))),
                   ]),
                   Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton(
                       onPressed: () => _open(PuzzleSolverScreen(puzzles: [_recommendation!.puzzle], mode: PuzzleMode.recommended, recommendationLogId: _recommendation!.recommendationLogId)),
-                      child: const Text('Riješi'),
+                      child: Text(tr('Solve')),
                     ),
                   ),
                 ]),
               ),
             ),
-          const SectionTitle('Moduli'),
+          SectionTitle(tr('Modules')),
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             childAspectRatio: 1.7,
             children: [
-              _Module(icon: Icons.extension, title: 'Zagonetke', onTap: () => _open(const PuzzlesScreen())),
-              _Module(icon: Icons.flag, title: 'Vježbe završnica', onTap: () => _open(const CoursesScreen(categoryName: 'Završnice', title: 'Vježbe završnica'))),
-              _Module(icon: Icons.menu_book, title: 'Interaktivne lekcije', onTap: () => _open(const CoursesScreen())),
-              _Module(icon: Icons.analytics, title: 'Analiza partija', onTap: () => _open(const GamesHistoryScreen())),
-              _Module(icon: Icons.ondemand_video, title: 'Video vodiči', onTap: () => _open(const VideoGuidesScreen())),
+              _Module(icon: Icons.extension, title: tr('Puzzles'), onTap: () => _open(const PuzzlesScreen())),
+              _Module(icon: Icons.flag, title: tr('Endgame drills'), onTap: () => _open(CoursesScreen(categoryName: 'Endgames', title: tr('Endgame drills')))),
+              _Module(icon: Icons.menu_book, title: tr('Interactive lessons'), onTap: () => _open(CoursesScreen(title: tr('Courses and lessons')))),
+              _Module(icon: Icons.analytics, title: tr('Game analysis'), onTap: () => _open(const GamesHistoryScreen())),
+              _Module(icon: Icons.ondemand_video, title: tr('Video guides'), onTap: () => _open(const VideoGuidesScreen())),
             ],
           ),
           if (_weaknesses.isNotEmpty) ...[
-            const SectionTitle('Tvoje slabosti (procjena ML modela)'),
+            SectionTitle(tr('Your weaknesses (ML model estimate)')),
             for (final w in _weaknesses)
               Card(
                 child: ListTile(
@@ -129,7 +129,7 @@ class _LearnScreenState extends State<LearnScreen> {
               ),
           ],
           if (_courses.isNotEmpty) ...[
-            const SectionTitle('Nastavi vježbati'),
+            SectionTitle(tr('Keep practising')),
             for (final c in _courses)
               Card(
                 child: ListTile(

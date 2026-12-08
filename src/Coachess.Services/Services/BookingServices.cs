@@ -3,8 +3,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Coachess.Services.Payments;
 using Microsoft.EntityFrameworkCore;
@@ -38,39 +39,39 @@ public sealed class BookingService(
     {
         if (request.DurationMinutes is not (60 or 90 or 120))
         {
-            throw new ValidationAppException(nameof(request.DurationMinutes), "Trajanje mora biti 60, 90 ili 120 minuta.");
+            throw new ValidationAppException(nameof(request.DurationMinutes), L.T($"The duration must be 60, 90 or 120 minutes."));
         }
 
         if (request.Format == SessionFormat.PgnAnalysis && string.IsNullOrWhiteSpace(request.PgnText))
         {
-            throw new ValidationAppException(nameof(request.PgnText), "Za asinhronu PGN analizu zalijepite PGN partije koju trener treba analizirati.");
+            throw new ValidationAppException(nameof(request.PgnText), L.T($"For an asynchronous PGN analysis, paste the PGN of the game the coach should analyse."));
         }
 
         var startsAt = DateTime.SpecifyKind(request.StartsAt, DateTimeKind.Utc);
         if (startsAt <= DateTime.UtcNow.AddHours(1))
         {
-            throw new ValidationAppException(nameof(request.StartsAt), "Termin mora biti najmanje sat vremena u budućnosti.");
+            throw new ValidationAppException(nameof(request.StartsAt), L.T($"The slot must be at least one hour in the future."));
         }
 
         var coach = await db.CoachProfiles.AsNoTracking()
                         .Where(c => c.Id == request.CoachProfileId && c.VerificationStatus == VerificationStatus.Approved)
                         .Select(c => new { c.Id, c.UserId, c.SessionPriceCents }).FirstOrDefaultAsync()
-                    ?? throw new NotFoundException("Trener nije pronađen ili nije verificiran.");
+                    ?? throw new NotFoundException(L.T($"The coach was not found or is not verified."));
         if (coach.UserId == currentUser.UserId)
         {
-            throw new BusinessException("Ne možete rezervisati trening kod samog sebe.");
+            throw new BusinessException(L.T($"You cannot book a training with yourself."));
         }
 
         var endsAt = startsAt.AddMinutes(request.DurationMinutes);
         if (!await CoachSchedule.FitsAvailabilityAsync(db, coach.Id, startsAt, endsAt))
         {
-            throw new ValidationAppException(nameof(request.StartsAt), "Odabrani termin nije unutar radnog vremena trenera.");
+            throw new ValidationAppException(nameof(request.StartsAt), L.T($"The selected slot is outside the coach's working hours."));
         }
 
         var busy = await CoachSchedule.BusyIntervalsAsync(db, coach.Id, startsAt, endsAt);
         if (busy.Count > 0)
         {
-            throw new ConflictException("Termin je u međuvremenu zauzet. Odaberite drugi termin.");
+            throw new ConflictException(L.T($"This slot was taken in the meantime. Choose another slot."));
         }
 
         var studentOverlap = await db.TrainingBookings.AnyAsync(b => b.StudentUserId == currentUser.UserId
@@ -78,7 +79,7 @@ public sealed class BookingService(
                                                                      && b.StartsAt < endsAt && b.EndsAt > startsAt);
         if (studentOverlap)
         {
-            throw new ConflictException("Već imate rezervisan trening koji se preklapa sa ovim terminom.");
+            throw new ConflictException(L.T($"You already have a booked training that overlaps with this slot."));
         }
 
         var booking = new TrainingBooking
@@ -104,14 +105,14 @@ public sealed class BookingService(
         }
         catch (DbUpdateException)
         {
-            throw new ConflictException("Termin je u međuvremenu zauzet. Odaberite drugi termin.");
+            throw new ConflictException(L.T($"This slot was taken in the meantime. Choose another slot."));
         }
 
-        AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, null, nameof(BookingStatus.Pending), currentUser.UserId, "Rezervacija kreirana, čeka uplatu");
+        AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, null, nameof(BookingStatus.Pending), currentUser.UserId, "Booking created, waiting for payment");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await publisher.NotifyAsync(currentUser.UserId, "Rezervacija kreirana",
-            $"Termin {booking.StartsAt:dd.MM.yyyy HH:mm} UTC je rezervisan. Potvrdite ga plaćanjem.", NotificationType.Booking);
+        await publisher.NotifyAsync(currentUser.UserId, $"Booking created",
+            $"The slot {booking.StartsAt:dd.MM.yyyy HH:mm} UTC is reserved. Confirm it with a payment.", NotificationType.Booking);
         return await GetAsync(booking.Id);
     }
 
@@ -133,37 +134,37 @@ public sealed class BookingService(
         return await db.TrainingBookings.AsNoTracking()
                    .Where(b => b.Id == id && (isAdmin || b.StudentUserId == userId || b.CoachProfile.UserId == userId))
                    .Select(ToDto(userId)).FirstOrDefaultAsync()
-               ?? throw new NotFoundException("Rezervacija nije pronađena.");
+               ?? throw new NotFoundException(L.T($"Booking not found."));
     }
 
     public async Task<BookingDto> CancelAsync(int id, string? reason)
     {
         var booking = await db.TrainingBookings.Include(b => b.CoachProfile).Include(b => b.StudentUser).FirstOrDefaultAsync(b => b.Id == id)
-                      ?? throw new NotFoundException("Rezervacija nije pronađena.");
+                      ?? throw new NotFoundException(L.T($"Booking not found."));
         var userId = currentUser.UserId;
         var isStudent = booking.StudentUserId == userId;
         var isCoach = booking.CoachProfile.UserId == userId;
         if (!isStudent && !isCoach && !currentUser.IsAdmin)
         {
-            throw new ForbiddenException("Nemate pravo otkazati ovu rezervaciju.");
+            throw new ForbiddenException(L.T($"You are not allowed to cancel this booking."));
         }
 
         BookingStateMachine.EnsureTransition(booking.Status, BookingStatus.Cancelled);
         if (!isStudent && string.IsNullOrWhiteSpace(reason))
         {
-            throw new ValidationAppException("Reason", "Pri odbijanju ili otkazivanju od strane trenera/administratora razlog je obavezan.");
+            throw new ValidationAppException("Reason", L.T($"A reason is required when a coach or administrator rejects or cancels a booking."));
         }
 
         if (isStudent && !isCoach && !currentUser.IsAdmin && booking.Status == BookingStatus.Confirmed && !CancellationPolicy.UserCanCancelConfirmed(booking.StartsAt))
         {
-            throw new BusinessException("Plaćeni trening možete otkazati najkasnije 24 sata prije početka. Za pomoć kontaktirajte trenera.");
+            throw new BusinessException(L.T($"A paid training can be cancelled at the latest 24 hours before it starts. Contact the coach for help."));
         }
 
-        var finalReason = string.IsNullOrWhiteSpace(reason) ? "Otkazao polaznik" : reason.Trim();
+        var finalReason = string.IsNullOrWhiteSpace(reason) ? "Cancelled by the student" : reason.Trim();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var payments = await refunds.LoadPaymentsAsync(PaymentPurpose.TrainingBooking, booking.Id);
         await refunds.CancelPendingAsync(payments);
-        var refunded = await refunds.RefundRemainingAsync(payments, "Otkazivanje treninga: " + finalReason, userId);
+        var refunded = await refunds.RefundRemainingAsync(payments, "Training cancelled: " + finalReason, userId);
         AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, booking.Status.ToString(), nameof(BookingStatus.Cancelled), userId, finalReason);
         booking.Status = BookingStatus.Cancelled;
         booking.CancelledAt = DateTime.UtcNow;
@@ -172,21 +173,27 @@ public sealed class BookingService(
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        var refundText = refunded > 0 ? $" Iznos od {refunded / 100m:0.00} EUR će biti vraćen na vašu karticu." : string.Empty;
+        var refundedAmount = refunded / 100m;
         if (isStudent)
         {
-            await publisher.NotifyAsync(booking.CoachProfile.UserId, "Trening otkazan",
-                $"{booking.StudentUser.FirstName} {booking.StudentUser.LastName} je otkazao trening zakazan za {booking.StartsAt:dd.MM.yyyy HH:mm} UTC.", NotificationType.Booking);
+            await publisher.NotifyAsync(booking.CoachProfile.UserId, $"Training cancelled",
+                $"{booking.StudentUser.FirstName} {booking.StudentUser.LastName} cancelled the training scheduled for {booking.StartsAt:dd.MM.yyyy HH:mm} UTC.", NotificationType.Booking);
         }
 
         if (!isStudent || currentUser.IsAdmin)
         {
-            await publisher.NotifyAsync(booking.StudentUserId, isCoach ? "Trener je otkazao trening" : "Trening otkazan",
-                $"Trening zakazan za {booking.StartsAt:dd.MM.yyyy HH:mm} UTC je otkazan. Razlog: {finalReason}.{refundText}", NotificationType.Booking, sendEmail: true);
+            var title = isCoach ? $"The coach cancelled the training" : (FormattableString)$"Training cancelled";
+            var message = refunded > 0
+                ? $"The training scheduled for {booking.StartsAt:dd.MM.yyyy HH:mm} UTC was cancelled. Reason: {finalReason}. {refundedAmount:0.00} EUR will be refunded to your card."
+                : (FormattableString)$"The training scheduled for {booking.StartsAt:dd.MM.yyyy HH:mm} UTC was cancelled. Reason: {finalReason}.";
+            await publisher.NotifyAsync(booking.StudentUserId, title, message, NotificationType.Booking, sendEmail: true);
         }
         else
         {
-            await publisher.NotifyAsync(booking.StudentUserId, "Trening otkazan", "Vaš trening je otkazan." + refundText, NotificationType.Booking);
+            var message = refunded > 0
+                ? $"Your training was cancelled. {refundedAmount:0.00} EUR will be refunded to your card."
+                : (FormattableString)$"Your training was cancelled.";
+            await publisher.NotifyAsync(booking.StudentUserId, $"Training cancelled", message, NotificationType.Booking);
         }
 
         return await GetAsync(id);
@@ -195,30 +202,30 @@ public sealed class BookingService(
     public async Task<BookingDto> CompleteAsync(int id, CompleteBookingRequest request)
     {
         var booking = await db.TrainingBookings.Include(b => b.CoachProfile).FirstOrDefaultAsync(b => b.Id == id)
-                      ?? throw new NotFoundException("Rezervacija nije pronađena.");
+                      ?? throw new NotFoundException(L.T($"Booking not found."));
         if (booking.CoachProfile.UserId != currentUser.UserId && !currentUser.IsAdmin)
         {
-            throw new ForbiddenException("Samo trener ili administrator može označiti trening završenim.");
+            throw new ForbiddenException(L.T($"Only the coach or an administrator can mark the training as completed."));
         }
 
         BookingStateMachine.EnsureTransition(booking.Status, BookingStatus.Completed);
         if (booking.Format == SessionFormat.VideoCall && booking.StartsAt > DateTime.UtcNow)
         {
-            throw new BusinessException("Video trening se može označiti završenim tek nakon termina održavanja.");
+            throw new BusinessException(L.T($"A video training can be marked as completed only after its scheduled time."));
         }
 
         if (booking.Format == SessionFormat.PgnAnalysis && string.IsNullOrWhiteSpace(request.CoachFeedback))
         {
-            throw new ValidationAppException(nameof(request.CoachFeedback), "Za PGN analizu unesite komentarisanu povratnu informaciju za polaznika.");
+            throw new ValidationAppException(nameof(request.CoachFeedback), L.T($"For a PGN analysis, enter annotated feedback for the student."));
         }
 
-        AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, booking.Status.ToString(), nameof(BookingStatus.Completed), currentUser.UserId, "Trening održan");
+        AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, booking.Status.ToString(), nameof(BookingStatus.Completed), currentUser.UserId, "Training held");
         booking.Status = BookingStatus.Completed;
         booking.CompletedAt = DateTime.UtcNow;
         booking.CoachFeedback = request.CoachFeedback?.Trim();
         await db.SaveChangesAsync();
-        await publisher.NotifyAsync(booking.StudentUserId, "Trening završen",
-            "Vaš trening je označen kao završen. Sada možete ostaviti recenziju treneru.", NotificationType.Booking);
+        await publisher.NotifyAsync(booking.StudentUserId, $"Training completed",
+            $"Your training was marked as completed. You can now leave a review for the coach.", NotificationType.Booking);
         return await GetAsync(id);
     }
 
@@ -319,13 +326,13 @@ public sealed class GroupSessionService(
 
     public async Task<GroupSessionDto> GetAsync(int id) =>
         await db.GroupSessions.AsNoTracking().Where(g => g.Id == id).Select(ToDto(currentUser.UserId)).FirstOrDefaultAsync()
-        ?? throw new NotFoundException("Grupna sesija nije pronađena.");
+        ?? throw new NotFoundException(L.T($"Group session not found."));
 
     public async Task<GroupSessionDto> CreateAsync(GroupSessionUpsertRequest request)
     {
         var coachId = await db.CoachProfiles.Where(c => c.UserId == currentUser.UserId && c.VerificationStatus == VerificationStatus.Approved)
                           .Select(c => (int?)c.Id).FirstOrDefaultAsync()
-                      ?? throw new ForbiddenException("Grupne sesije mogu kreirati samo verificirani treneri.");
+                      ?? throw new ForbiddenException(L.T($"Only verified coaches can create group sessions."));
         var startsAt = DateTime.SpecifyKind(request.StartsAt, DateTimeKind.Utc);
         await ValidateScheduleAsync(coachId, startsAt, request.DurationMinutes, null);
         var session = new GroupSession
@@ -351,18 +358,18 @@ public sealed class GroupSessionService(
         var session = await LoadOwnedAsync(id);
         if (session.Status != GroupSessionStatus.Scheduled)
         {
-            throw new BusinessException("Moguće je uređivati samo zakazane sesije.");
+            throw new BusinessException(L.T($"Only scheduled sessions can be edited."));
         }
 
         var taken = await db.GroupSessionEnrollments.CountAsync(e => e.GroupSessionId == id && (e.Status == BookingStatus.Pending || e.Status == BookingStatus.Confirmed));
         if (request.Capacity < taken)
         {
-            throw new ValidationAppException(nameof(request.Capacity), $"Kapacitet ne može biti manji od broja prijavljenih ({taken}).");
+            throw new ValidationAppException(nameof(request.Capacity), L.T($"The capacity cannot be lower than the number of registered participants ({taken})."));
         }
 
         if (taken > 0 && request.PricePerSeatCents != session.PricePerSeatCents)
         {
-            throw new ValidationAppException(nameof(request.PricePerSeatCents), "Cijena se ne može mijenjati nakon što su se učesnici prijavili.");
+            throw new ValidationAppException(nameof(request.PricePerSeatCents), L.T($"The price cannot be changed after participants have registered."));
         }
 
         var startsAt = DateTime.SpecifyKind(request.StartsAt, DateTimeKind.Utc);
@@ -383,7 +390,7 @@ public sealed class GroupSessionService(
         var session = await LoadOwnedAsync(id);
         if (session.Status != GroupSessionStatus.Scheduled)
         {
-            throw new BusinessException("Otkazati se mogu samo zakazane sesije.");
+            throw new BusinessException(L.T($"Only scheduled sessions can be cancelled."));
         }
 
         var enrollments = await db.GroupSessionEnrollments.Include(e => e.Payments).ThenInclude(p => p.Refunds)
@@ -392,7 +399,7 @@ public sealed class GroupSessionService(
         foreach (var enrollment in enrollments)
         {
             await refunds.CancelPendingAsync(enrollment.Payments);
-            await refunds.RefundRemainingAsync(enrollment.Payments, "Grupna sesija otkazana: " + request.Reason, currentUser.UserId);
+            await refunds.RefundRemainingAsync(enrollment.Payments, "Group session cancelled: " + request.Reason, currentUser.UserId);
             AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, request.Reason);
             enrollment.Status = BookingStatus.Cancelled;
             enrollment.CancelledAt = DateTime.UtcNow;
@@ -406,8 +413,8 @@ public sealed class GroupSessionService(
         await transaction.CommitAsync();
         foreach (var enrollment in enrollments)
         {
-            await publisher.NotifyAsync(enrollment.UserId, "Grupna sesija otkazana",
-                $"Sesija '{session.Title}' je otkazana. Razlog: {request.Reason}. Uplaćeni iznos se vraća na vašu karticu.", NotificationType.Booking, sendEmail: true);
+            await publisher.NotifyAsync(enrollment.UserId, $"Group session cancelled",
+                $"The session '{session.Title}' was cancelled. Reason: {request.Reason}. The amount you paid is being refunded to your card.", NotificationType.Booking, sendEmail: true);
         }
 
         return await GetAsync(id);
@@ -418,22 +425,22 @@ public sealed class GroupSessionService(
         var session = await LoadOwnedAsync(id);
         if (session.Status != GroupSessionStatus.Scheduled || session.StartsAt > DateTime.UtcNow)
         {
-            throw new BusinessException("Sesiju je moguće označiti završenom tek nakon njenog početka.");
+            throw new BusinessException(L.T($"A session can be marked as completed only after it has started."));
         }
 
         var enrollments = await db.GroupSessionEnrollments.Where(e => e.GroupSessionId == id && e.Status == BookingStatus.Confirmed).ToListAsync();
         foreach (var enrollment in enrollments)
         {
-            AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.Status.ToString(), nameof(BookingStatus.Completed), currentUser.UserId, "Sesija održana");
+            AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.Status.ToString(), nameof(BookingStatus.Completed), currentUser.UserId, "Session held");
             enrollment.Status = BookingStatus.Completed;
         }
 
-        AuditTrail.Record(db, AuditEntityType.GroupSession, id, session.Status.ToString(), nameof(GroupSessionStatus.Completed), currentUser.UserId, "Sesija održana");
+        AuditTrail.Record(db, AuditEntityType.GroupSession, id, session.Status.ToString(), nameof(GroupSessionStatus.Completed), currentUser.UserId, "Session held");
         session.Status = GroupSessionStatus.Completed;
         await db.SaveChangesAsync();
         foreach (var enrollment in enrollments)
         {
-            await publisher.NotifyAsync(enrollment.UserId, "Grupna sesija završena", $"Sesija '{session.Title}' je završena. Ostavite recenziju treneru!", NotificationType.Booking);
+            await publisher.NotifyAsync(enrollment.UserId, $"Group session completed", $"The session '{session.Title}' is over. Leave a review for the coach!", NotificationType.Booking);
         }
 
         return await GetAsync(id);
@@ -443,27 +450,27 @@ public sealed class GroupSessionService(
     {
         var userId = currentUser.UserId;
         var session = await db.GroupSessions.Include(g => g.CoachProfile).FirstOrDefaultAsync(g => g.Id == id)
-                      ?? throw new NotFoundException("Grupna sesija nije pronađena.");
+                      ?? throw new NotFoundException(L.T($"Group session not found."));
         if (session.Status != GroupSessionStatus.Scheduled || session.StartsAt <= DateTime.UtcNow)
         {
-            throw new BusinessException("Prijave za ovu sesiju su zatvorene.");
+            throw new BusinessException(L.T($"Registrations for this session are closed."));
         }
 
         if (session.CoachProfile.UserId == userId)
         {
-            throw new BusinessException("Ne možete se prijaviti na vlastitu sesiju.");
+            throw new BusinessException(L.T($"You cannot register for your own session."));
         }
 
         if (await db.GroupSessionEnrollments.AnyAsync(e => e.GroupSessionId == id && e.UserId == userId && e.Status != BookingStatus.Cancelled))
         {
-            throw new ConflictException("Već ste prijavljeni na ovu sesiju.");
+            throw new ConflictException(L.T($"You are already registered for this session."));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         var taken = await db.GroupSessionEnrollments.CountAsync(e => e.GroupSessionId == id && (e.Status == BookingStatus.Pending || e.Status == BookingStatus.Confirmed));
         if (taken >= session.Capacity)
         {
-            throw new ConflictException("Nema slobodnih mjesta na ovoj sesiji.");
+            throw new ConflictException(L.T($"There are no free seats in this session."));
         }
 
         var free = session.PricePerSeatCents == 0;
@@ -478,11 +485,11 @@ public sealed class GroupSessionService(
         };
         db.GroupSessionEnrollments.Add(enrollment);
         await db.SaveChangesAsync();
-        AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, null, enrollment.Status.ToString(), userId, free ? "Besplatna prijava" : "Prijava kreirana, čeka uplatu");
+        AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, null, enrollment.Status.ToString(), userId, free ? "Free registration" : "Registration created, waiting for payment");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await publisher.NotifyAsync(userId, "Prijava na grupnu sesiju",
-            free ? $"Prijavljeni ste na '{session.Title}'." : $"Mjesto na '{session.Title}' je rezervisano. Potvrdite ga plaćanjem.", NotificationType.Booking);
+        await publisher.NotifyAsync(userId, $"Group session registration",
+            free ? $"You are registered for '{session.Title}'." : (FormattableString)$"Your seat in '{session.Title}' is reserved. Confirm it with a payment.", NotificationType.Booking);
         return await LoadEnrollmentAsync(enrollment.Id);
     }
 
@@ -490,25 +497,25 @@ public sealed class GroupSessionService(
     {
         var enrollment = await db.GroupSessionEnrollments.Include(e => e.GroupSession).ThenInclude(g => g.CoachProfile)
                              .FirstOrDefaultAsync(e => e.Id == enrollmentId && (e.UserId == currentUser.UserId || currentUser.IsAdmin))
-                         ?? throw new NotFoundException("Prijava nije pronađena.");
+                         ?? throw new NotFoundException(L.T($"Registration not found."));
         BookingStateMachine.EnsureTransition(enrollment.Status, BookingStatus.Cancelled);
         if (!currentUser.IsAdmin && enrollment.Status == BookingStatus.Confirmed && !CancellationPolicy.UserCanCancelConfirmed(enrollment.GroupSession.StartsAt))
         {
-            throw new BusinessException("Plaćenu prijavu možete otkazati najkasnije 24 sata prije početka sesije.");
+            throw new BusinessException(L.T($"A paid registration can be cancelled at the latest 24 hours before the session starts."));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync();
         var payments = await refunds.LoadPaymentsAsync(PaymentPurpose.GroupSession, enrollment.Id);
         await refunds.CancelPendingAsync(payments);
-        await refunds.RefundRemainingAsync(payments, "Otkazivanje prijave na grupnu sesiju", currentUser.UserId);
-        AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, "Otkazao učesnik");
+        await refunds.RefundRemainingAsync(payments, "Group session registration cancelled", currentUser.UserId);
+        AuditTrail.Record(db, AuditEntityType.GroupEnrollment, enrollment.Id, enrollment.Status.ToString(), nameof(BookingStatus.Cancelled), currentUser.UserId, "Cancelled by the participant");
         enrollment.Status = BookingStatus.Cancelled;
         enrollment.CancelledAt = DateTime.UtcNow;
         enrollment.CancelledByUserId = currentUser.UserId;
-        enrollment.CancellationReason = "Otkazao učesnik";
+        enrollment.CancellationReason = "Cancelled by the participant";
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await publisher.NotifyAsync(enrollment.GroupSession.CoachProfile.UserId, "Otkazana prijava", $"Jedan učesnik je otkazao mjesto na '{enrollment.GroupSession.Title}'.", NotificationType.Booking);
+        await publisher.NotifyAsync(enrollment.GroupSession.CoachProfile.UserId, $"Registration cancelled", $"A participant cancelled their seat in '{enrollment.GroupSession.Title}'.", NotificationType.Booking);
         return await LoadEnrollmentAsync(enrollment.Id);
     }
 
@@ -529,7 +536,7 @@ public sealed class GroupSessionService(
     {
         if (startsAt <= DateTime.UtcNow.AddHours(2))
         {
-            throw new ValidationAppException("StartsAt", "Sesija mora početi najmanje 2 sata od sada.");
+            throw new ValidationAppException("StartsAt", L.T($"The session must start at least 2 hours from now."));
         }
 
         var end = startsAt.AddMinutes(duration);
@@ -539,17 +546,17 @@ public sealed class GroupSessionService(
                                                                      && b.StartsAt < end && b.EndsAt > startsAt);
         if (overlapping)
         {
-            throw new ConflictException("Termin se preklapa sa drugom vašom sesijom ili individualnim treningom.");
+            throw new ConflictException(L.T($"The slot overlaps with another of your sessions or private trainings."));
         }
     }
 
     private async Task<GroupSession> LoadOwnedAsync(int id)
     {
         var session = await db.GroupSessions.Include(g => g.CoachProfile).FirstOrDefaultAsync(g => g.Id == id)
-                      ?? throw new NotFoundException("Grupna sesija nije pronađena.");
+                      ?? throw new NotFoundException(L.T($"Group session not found."));
         if (session.CoachProfile.UserId != currentUser.UserId && !currentUser.IsAdmin)
         {
-            throw new ForbiddenException("Samo trener sesije ili administrator može upravljati ovom sesijom.");
+            throw new ForbiddenException(L.T($"Only the session's coach or an administrator can manage this session."));
         }
 
         return session;
@@ -631,7 +638,7 @@ public sealed class ReviewService(CoachessDbContext db, ICurrentUserService curr
         db.Reviews.Add(review);
         await db.SaveChangesAsync();
         var coachUserId = await db.CoachProfiles.Where(c => c.Id == coachId).Select(c => c.UserId).SingleAsync();
-        await publisher.NotifyAsync(coachUserId, "Nova recenzija", $"Dobili ste novu recenziju sa ocjenom {request.Rating}/5.", NotificationType.Booking);
+        await publisher.NotifyAsync(coachUserId, $"New review", $"You received a new review with a rating of {request.Rating}/5.", NotificationType.Booking);
         return await db.Reviews.AsNoTracking().Where(r => r.Id == review.Id).Select(r => new ReviewDto
         {
             Id = r.Id, AuthorName = r.AuthorUser.FirstName + " " + r.AuthorUser.LastName, AuthorImageId = r.AuthorUser.ProfileImageId,
@@ -643,21 +650,21 @@ public sealed class ReviewService(CoachessDbContext db, ICurrentUserService curr
     {
         var userId = currentUser.UserId;
         var coach = await db.CoachProfiles.AsNoTracking().Where(c => c.Id == coachId).Select(c => new { c.UserId }).FirstOrDefaultAsync()
-                    ?? throw new NotFoundException("Trener nije pronađen.");
+                    ?? throw new NotFoundException(L.T($"Coach not found."));
         if (coach.UserId == userId)
         {
-            return ActionAvailability.No("Ne možete ocijeniti sami sebe.");
+            return ActionAvailability.No(L.T($"You cannot review yourself."));
         }
 
         if (await db.Reviews.AnyAsync(r => r.CoachProfileId == coachId && r.AuthorUserId == userId))
         {
-            return ActionAvailability.No("Već ste ostavili recenziju za ovog trenera.");
+            return ActionAvailability.No(L.T($"You have already reviewed this coach."));
         }
 
         var hasCompleted = await db.TrainingBookings.AnyAsync(b => b.CoachProfileId == coachId && b.StudentUserId == userId && b.Status == BookingStatus.Completed)
                            || await db.GroupSessionEnrollments.AnyAsync(e => e.GroupSession.CoachProfileId == coachId && e.UserId == userId && e.Status == BookingStatus.Completed);
         return hasCompleted
             ? ActionAvailability.Yes()
-            : ActionAvailability.No("Recenziju možete ostaviti tek nakon završene individualne ili grupne sesije s ovim trenerom.");
+            : ActionAvailability.No(L.T($"You can leave a review only after a completed private or group session with this coach."));
     }
 }

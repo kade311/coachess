@@ -61,6 +61,13 @@ public sealed class PaymentsController(IPaymentService payments) : ApiController
     [HttpPost("{id:int}/confirm")]
     public Task<PaymentDto> Confirm(int id) => payments.ConfirmAsync(id);
 
+    [HttpPost("{id:int}/abandon")]
+    public async Task<IActionResult> Abandon(int id)
+    {
+        await payments.AbandonAsync(id);
+        return NoContent();
+    }
+
     [HttpGet("mine")]
     public Task<PagedResult<PaymentDto>> Mine([FromQuery] PaymentSearch search) => payments.GetMineAsync(search);
 

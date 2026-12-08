@@ -142,6 +142,8 @@ public class CoachessDbContext(DbContextOptions<CoachessDbContext> options) : Db
         {
             e.Property(x => x.Title).HasMaxLength(150).IsRequired();
             e.Property(x => x.Message).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.TitleBs).HasMaxLength(150);
+            e.Property(x => x.MessageBs).HasMaxLength(1000);
             e.HasIndex(x => new { x.UserId, x.IsRead });
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
         });

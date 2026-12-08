@@ -16,17 +16,21 @@ class StripeCheckout {
 
   static Future<bool> pay(BuildContext context, {required PaymentPurpose purpose, required int referenceId}) async {
     final api = context.read<ApiClient>();
+    PaymentIntent? intent;
     try {
       await _configure(api);
-      final intent = PaymentIntent.fromJson(await api.post('/api/payments', {'purpose': purpose.name, 'referenceId': referenceId}) as Json);
+      intent = PaymentIntent.fromJson(await api.post('/api/payments', {'purpose': purpose.name, 'referenceId': referenceId}) as Json);
       if (!context.mounted) return false;
       final confirmed = await confirmAction(
         context,
-        title: 'Potvrda plaćanja',
-        message: '${intent.description}\n\nIznos: ${Fmt.money(intent.amountCents, intent.currency)}\n\nPlaćanje se obrađuje putem Stripe sandbox okruženja.',
-        confirmLabel: 'Nastavi na plaćanje',
+        title: tr('Confirm payment'),
+        message: '${intent.description}\n\n${tr('Amount: {amount}', {'amount': Fmt.money(intent.amountCents, intent.currency)})}\n\n${tr('The payment is processed in the Stripe sandbox environment.')}',
+        confirmLabel: tr('Continue to payment'),
       );
-      if (!confirmed) return false;
+      if (!confirmed) {
+        await _abandon(api, intent);
+        return false;
+      }
       await stripe.Stripe.instance.initPaymentSheet(
         paymentSheetParameters: stripe.SetupPaymentSheetParameters(paymentIntentClientSecret: intent.clientSecret, merchantDisplayName: 'Coachess'),
       );
@@ -34,18 +38,28 @@ class StripeCheckout {
       final payment = Payment.fromJson(await api.post('/api/payments/${intent.paymentId}/confirm') as Json);
       if (context.mounted) {
         payment.isPaid
-            ? showSuccess(context, 'Plaćanje je uspješno potvrđeno na serveru.')
-            : showError(context, ApiException(0, 'Plaćanje se još obrađuje. Status će se ažurirati automatski.'));
+            ? showSuccess(context, tr('Payment confirmed by the server.'))
+            : showError(context, ApiException(0, tr('The payment is still being processed. Its status will update automatically.')));
       }
       return payment.isPaid;
     } on stripe.StripeException catch (e) {
+      // Closing the payment sheet (or a failed card) must not leave a "pending" payment behind.
+      if (intent != null) await _abandon(api, intent);
       if (e.error.code != stripe.FailureCode.Canceled && context.mounted) {
-        showError(context, ApiException(0, e.error.localizedMessage ?? 'Plaćanje nije uspjelo.'));
+        showError(context, ApiException(0, e.error.localizedMessage ?? tr('The payment failed.')));
       }
       return false;
     } on ApiException catch (e) {
       if (context.mounted) showError(context, e);
       return false;
+    }
+  }
+
+  static Future<void> _abandon(ApiClient api, PaymentIntent intent) async {
+    try {
+      await api.post('/api/payments/${intent.paymentId}/abandon');
+    } on ApiException {
+      // Best effort: the server also treats an unconfirmed intent as unpaid.
     }
   }
 }

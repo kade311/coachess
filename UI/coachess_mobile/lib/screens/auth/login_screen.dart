@@ -39,6 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final session = context.watch<AuthState>().sessionMessage;
     return Scaffold(
+      appBar: AppBar(actions: const [LanguageSwitcher(), SizedBox(width: 8)]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -49,39 +50,39 @@ class _LoginScreenState extends State<LoginScreen> {
                 Icon(Icons.extension, size: 64, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(height: 8),
                 Text('Coachess', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
-                const Text('Uči, igraj i napreduj uz najbolje trenere.', textAlign: TextAlign.center),
+                Text(tr('Learn, play and improve with the best coaches.'), textAlign: TextAlign.center),
                 const SizedBox(height: 32),
                 if (session != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(session, style: TextStyle(color: Theme.of(context).colorScheme.error))),
                 TextFormField(
                   controller: _username,
-                  decoration: const InputDecoration(labelText: 'Korisničko ime', prefixIcon: Icon(Icons.person_outline)),
-                  validator: (v) => Validators.required(v, 'Unesite korisničko ime.'),
+                  decoration: InputDecoration(labelText: tr('Username'), prefixIcon: Icon(Icons.person_outline)),
+                  validator: (v) => Validators.required(v, tr('Enter your username.')),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _password,
                   obscureText: _obscure,
                   decoration: InputDecoration(
-                    labelText: 'Lozinka',
+                    labelText: tr('Password'),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off), onPressed: () => setState(() => _obscure = !_obscure)),
                   ),
-                  validator: (v) => Validators.required(v, 'Unesite lozinku.'),
+                  validator: (v) => Validators.required(v, tr('Enter your password.')),
                   onFieldSubmitted: (_) => _login(),
                 ),
                 if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())), child: const Text('Zaboravljena lozinka?')),
+                  child: TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())), child: Text(tr('Forgot password?'))),
                 ),
                 FilledButton(
                   onPressed: _busy ? null : _login,
-                  child: Padding(padding: const EdgeInsets.all(14), child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Prijava')),
+                  child: Padding(padding: const EdgeInsets.all(14), child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(tr('Sign in'))),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                  child: const Padding(padding: EdgeInsets.all(14), child: Text('Kreiraj račun')),
+                  child: Padding(padding: EdgeInsets.all(14), child: Text(tr('Create account'))),
                 ),
               ]),
             ),

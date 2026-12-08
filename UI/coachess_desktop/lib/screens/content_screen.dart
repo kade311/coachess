@@ -46,13 +46,13 @@ class _ContentScreenState extends State<ContentScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: Row(children: [
-            Expanded(child: KpiCard(icon: Icons.extension, label: 'Aktivne zagonetke', value: '${s.activePuzzles}')),
-            Expanded(child: KpiCard(icon: Icons.task_alt, label: 'Pokušaji (30 dana) / uspješnost', value: '${s.totalAttempts30Days} / ${Fmt.percent(s.averageSuccessRate, digits: 1)}', color: Colors.teal)),
-            Expanded(child: KpiCard(icon: Icons.ondemand_video, label: 'Aktivni video vodiči', value: '${s.activeVideos}', color: Colors.indigo)),
-            Expanded(child: KpiCard(icon: Icons.menu_book, label: 'Kursevi / završene lekcije (30 d.)', value: '${s.activeCourses} / ${s.lessonCompletions30Days}', color: Colors.orange)),
+            Expanded(child: KpiCard(icon: Icons.extension, label: tr('Active puzzles'), value: '${s.activePuzzles}')),
+            Expanded(child: KpiCard(icon: Icons.task_alt, label: tr('Attempts (30 days) / success rate'), value: '${s.totalAttempts30Days} / ${Fmt.percent(s.averageSuccessRate, digits: 1)}', color: Colors.teal)),
+            Expanded(child: KpiCard(icon: Icons.ondemand_video, label: tr('Active video guides'), value: '${s.activeVideos}', color: Colors.indigo)),
+            Expanded(child: KpiCard(icon: Icons.menu_book, label: tr('Courses / completed lessons (30 d.)'), value: '${s.activeCourses} / ${s.lessonCompletions30Days}', color: Colors.orange)),
           ]),
         ),
-        const TabBar(tabs: [Tab(text: 'Zagonetke'), Tab(text: 'Video vodiči'), Tab(text: 'Kursevi i lekcije')]),
+        TabBar(tabs: [Tab(text: tr('Puzzles')), Tab(text: tr('Video guides')), Tab(text: tr('Courses and lessons'))]),
         Expanded(
           child: TabBarView(children: [
             _PuzzlesTab(themes: _themes, onChanged: _load),
@@ -114,10 +114,10 @@ class _PuzzlesTabState extends State<_PuzzlesTab> {
   }
 
   Future<void> _delete(Puzzle p) async {
-    if (!await confirmAction(context, title: 'Uklanjanje zagonetke', message: 'Trajno ukloniti zagonetku "${p.title}"?', confirmLabel: 'Ukloni', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Remove puzzle'), message: tr('Permanently remove the puzzle "{title}"?', {'title': p.title}), confirmLabel: tr('Remove'), destructive: true)) return;
     try {
       await _api.delete('/api/puzzles/${p.id}');
-      if (mounted) showSuccess(context, 'Zagonetka je uklonjena.');
+      if (mounted) showSuccess(context, tr('The puzzle was removed.'));
       await _load();
       widget.onChanged();
     } on ApiException catch (e) {
@@ -135,17 +135,17 @@ class _PuzzlesTabState extends State<_PuzzlesTab> {
             padding: const EdgeInsets.all(16),
             child: Column(children: [
               Wrap(spacing: 12, runSpacing: 12, children: [
-                SearchField(hint: 'Pretraga zagonetki', onChanged: (v) {
+                SearchField(hint: tr('Search puzzles'), onChanged: (v) {
                   _search = v;
                   _page = 1;
                   _load();
                 }),
-                DropdownFilter<int>(label: 'Motiv', value: _themeId, items: {null: 'Svi motivi', for (final t in widget.themes) t.id: t.name}, onChanged: (v) {
+                DropdownFilter<int>(label: tr('Theme'), value: _themeId, items: {null: tr('All themes'), for (final t in widget.themes) t.id: t.name}, onChanged: (v) {
                   _themeId = v;
                   _page = 1;
                   _load();
                 }),
-                DropdownFilter<bool>(label: 'Status', width: 150, value: _active, items: const {null: 'Svi', true: 'Aktivne', false: 'Neaktivne'}, onChanged: (v) {
+                DropdownFilter<bool>(label: tr('Status'), width: 150, value: _active, items: {null: tr('All'), true: tr('Active|plural'), false: tr('Inactive|plural')}, onChanged: (v) {
                   _active = v;
                   _page = 1;
                   _load();
@@ -156,15 +156,15 @@ class _PuzzlesTabState extends State<_PuzzlesTab> {
                 child: _result == null
                     ? const LoadingView()
                     : _result!.items.isEmpty
-                        ? const EmptyView(message: 'Nema zagonetki za zadane filtere.')
+                        ? EmptyView(message: tr('No puzzles match the filters.'))
                         : SingleChildScrollView(
-                            child: DataTable(columnSpacing: 20, columns: const [
-                              DataColumn(label: Text('Pozicija')),
-                              DataColumn(label: Text('Naziv / motiv')),
+                            child: DataTable(columnSpacing: 20, columns: [
+                              DataColumn(label: Text(tr('Position'))),
+                              DataColumn(label: Text(tr('Title / theme'))),
                               DataColumn(label: Text('ELO')),
-                              DataColumn(label: Text('Uspješnost')),
-                              DataColumn(label: Text('Status')),
-                              DataColumn(label: Text('Akcije')),
+                              DataColumn(label: Text(tr('Success rate'))),
+                              DataColumn(label: Text(tr('Status'))),
+                              DataColumn(label: Text(tr('Actions'))),
                             ], rows: [
                               for (final p in _result!.items)
                                 DataRow(selected: _editing?.id == p.id, cells: [
@@ -172,11 +172,11 @@ class _PuzzlesTabState extends State<_PuzzlesTab> {
                                   DataCell(Text('${p.title}\n${p.themeName}${p.clubName != null ? ' · ${p.clubName}' : ''}', style: const TextStyle(fontSize: 12))),
                                   DataCell(Text('${p.rating}')),
                                   DataCell(Text('${Fmt.percent(p.successRate)} (${p.attemptCount})')),
-                                  DataCell(Text(p.isActive ? 'Aktivna' : 'Neaktivna')),
+                                  DataCell(Text(p.isActive ? tr('Active|feminine') : tr('Inactive|feminine'))),
                                   DataCell(Row(children: [
-                                    IconButton(tooltip: 'Uredi', onPressed: () => _edit(p), icon: const Icon(Icons.edit_outlined)),
+                                    IconButton(tooltip: tr('Edit'), onPressed: () => _edit(p), icon: const Icon(Icons.edit_outlined)),
                                     IconButton(
-                                      tooltip: p.attemptCount > 0 ? 'Zagonetka ima pokušaje koji se koriste za treniranje modela – deaktivirajte je umjesto brisanja' : 'Ukloni',
+                                      tooltip: p.attemptCount > 0 ? tr('The puzzle has attempts used to train the model – deactivate it instead of deleting it') : tr('Remove'),
                                       onPressed: p.attemptCount > 0 ? null : () => _delete(p),
                                       icon: const Icon(Icons.delete_outline),
                                     ),
@@ -241,7 +241,7 @@ class _PuzzleFormState extends State<_PuzzleForm> {
   final _fen = TextEditingController(text: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1');
   final _solution = TextEditingController(text: 'd1d8');
   final _rating = TextEditingController(text: '1200');
-  final _goal = TextEditingController(text: 'Bijeli na potezu matira u jednom potezu.');
+  final _goal = TextEditingController(text: 'White to move mates in one.');
   int? _themeId;
   GamePhase _phase = GamePhase.middlegame;
   WeaknessTarget _target = WeaknessTarget.tactics;
@@ -268,15 +268,15 @@ class _PuzzleFormState extends State<_PuzzleForm> {
 
   String? _validateSolution(String? value) {
     final moves = (value ?? '').trim().split(RegExp(r'\s+')).where((m) => m.isNotEmpty).toList();
-    if (moves.isEmpty) return 'Unesite rješenje kao UCI poteze, npr. d1d8.';
+    if (moves.isEmpty) return tr('Enter the solution as UCI moves, e.g. d1d8.');
     if (!isValidFen(_fen.text.trim())) return null;
     var position = ChessPosition.fromFen(_fen.text.trim());
     for (var i = 0; i < moves.length; i++) {
       final move = position.findMove(moves[i]);
-      if (move == null) return 'Potez ${i + 1} (${moves[i]}) nije legalan u ovoj poziciji.';
+      if (move == null) return tr('Move {n} ({move}) is not legal in this position.', {'n': i + 1, 'move': moves[i]});
       position = position.play(move);
     }
-    return moves.length.isEven ? 'Rješenje mora imati neparan broj poteza (igrač, odgovor, igrač...).' : null;
+    return moves.length.isEven ? tr('The solution must have an odd number of moves (player, reply, player...).') : null;
   }
 
   Future<void> _save() async {
@@ -301,7 +301,7 @@ class _PuzzleFormState extends State<_PuzzleForm> {
       } else {
         await api.put('/api/puzzles/${widget.existing!.id}', request);
       }
-      if (mounted) showSuccess(context, widget.existing == null ? 'Zagonetka "${_title.text.trim()}" je objavljena.' : 'Izmjene zagonetke su sačuvane.');
+      if (mounted) showSuccess(context, widget.existing == null ? tr('The puzzle "{title}" was published.', {'title': _title.text.trim()}) : tr('The puzzle changes were saved.'));
       widget.onSaved();
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -318,59 +318,62 @@ class _PuzzleFormState extends State<_PuzzleForm> {
       key: _form,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text(widget.existing == null ? 'Nova taktička zagonetka' : 'Uređivanje zagonetke', style: Theme.of(context).textTheme.titleMedium)),
-          if (widget.existing != null) IconButton(tooltip: 'Zatvori uređivanje', onPressed: widget.onCancelEdit, icon: const Icon(Icons.close)),
+          Expanded(child: Text(widget.existing == null ? tr('New tactical puzzle') : tr('Edit puzzle'), style: Theme.of(context).textTheme.titleMedium)),
+          if (widget.existing != null) IconButton(tooltip: tr('Close editing'), onPressed: widget.onCancelEdit, icon: const Icon(Icons.close)),
         ]),
         const SizedBox(height: 12),
         Center(child: SizedBox(width: 240, child: ChessBoardView(fen: _fen.text.trim(), size: 240))),
-        if (!fenValid) Text('FEN nije ispravan – provjerite zapis pozicije.', style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
+        if (!fenValid) Text(tr('The FEN is not valid – check the position.'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
         const SizedBox(height: 12),
-        TextFormField(controller: _title, decoration: InputDecoration(labelText: 'Naziv *', errorText: _error?.field('Title')), validator: (v) => Validators.length(v, 3, 120, 'Naziv')),
+        TextFormField(controller: _title, decoration: InputDecoration(labelText: tr('Title *'), errorText: _error?.field('Title')), validator: (v) => Validators.length(v, 3, 120, tr('Title'))),
         const SizedBox(height: 12),
         TextFormField(
           controller: _fen,
-          decoration: InputDecoration(labelText: 'FEN pozicija *', helperText: 'npr. 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', errorText: _error?.field('Fen')),
+          decoration: InputDecoration(labelText: tr('FEN position *'), helperText: tr('e.g. 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1'), errorText: _error?.field('Fen')),
           onChanged: (_) => setState(() {}),
-          validator: (v) => isValidFen(v?.trim() ?? '') ? null : 'Unesite ispravan FEN sa oba kralja (6 polja odvojenih razmakom).',
+          validator: (v) => isValidFen(v?.trim() ?? '') ? null : tr('Enter a valid FEN with both kings (6 space-separated fields).'),
         ),
         const SizedBox(height: 12),
         TextFormField(
           controller: _solution,
-          decoration: InputDecoration(labelText: 'Rješenje (UCI potezi) *', helperText: 'Potezi odvojeni razmakom, npr. e2e4 e7e5 g1f3', errorText: _error?.field('SolutionMoves')),
+          decoration: InputDecoration(labelText: tr('Solution (UCI moves) *'), helperText: tr('Moves separated by spaces, e.g. e2e4 e7e5 g1f3'), errorText: _error?.field('SolutionMoves')),
           validator: _validateSolution,
         ),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
             child: DropdownButtonFormField<int>(
+              isExpanded: true,
               initialValue: _themeId,
-              decoration: const InputDecoration(labelText: 'Motiv *'),
+              decoration: InputDecoration(labelText: tr('Theme *')),
               items: [for (final t in widget.themes) DropdownMenuItem(value: t.id, child: Text(t.name))],
               onChanged: (v) => setState(() => _themeId = v),
-              validator: (v) => v == null ? 'Odaberite motiv.' : null,
+              validator: (v) => v == null ? tr('Select a theme.') : null,
             ),
           ),
           const SizedBox(width: 12),
-          SizedBox(width: 120, child: TextFormField(controller: _rating, decoration: const InputDecoration(labelText: 'ELO težina *'), validator: (v) => Validators.intRange(v, 400, 3000, 'ELO težina'))),
+          SizedBox(width: 120, child: TextFormField(controller: _rating, decoration: InputDecoration(labelText: tr('ELO difficulty *')), validator: (v) => Validators.intRange(v, 400, 3000, tr('ELO difficulty')))),
         ]),
         const SizedBox(height: 12),
         DropdownButtonFormField<GamePhase>(
+          isExpanded: true,
           initialValue: _phase,
-          decoration: const InputDecoration(labelText: 'Faza igre *'),
+          decoration: InputDecoration(labelText: tr('Game phase *')),
           items: [for (final p in GamePhase.values) DropdownMenuItem(value: p, child: Text(p.label))],
           onChanged: (v) => setState(() => _phase = v!),
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<WeaknessTarget>(
+          isExpanded: true,
           initialValue: _target,
-          decoration: const InputDecoration(labelText: 'Oznaka za sistem preporuke *', helperText: 'Ciljni profil slabosti korisnika (npr. slaba preciznost u završnicama)'),
-          items: [for (final t in WeaknessTarget.values) DropdownMenuItem(value: t, child: Text('Target: ${t.label}'))],
+          decoration: InputDecoration(labelText: tr('Recommender label *'), helperText: tr('Targeted user weakness (e.g. low accuracy in endgames)')),
+          items: [for (final t in WeaknessTarget.values) DropdownMenuItem(value: t, child: Text(tr('Target: {label}', {'label': t.label})))],
           onChanged: (v) => setState(() => _target = v!),
         ),
         const SizedBox(height: 12),
-        TextFormField(controller: _goal, decoration: const InputDecoration(labelText: 'Cilj zadatka *'), validator: (v) => Validators.length(v, 5, 200, 'Cilj')),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Aktivna (vidljiva korisnicima)'), value: _active, onChanged: (v) => setState(() => _active = v)),
-        FilledButton(onPressed: _busy ? null : _save, child: Text(widget.existing == null ? 'Objavi zagonetku' : 'Sačuvaj izmjene')),
+        TextFormField(controller: _goal, decoration: InputDecoration(labelText: tr('Goal *')), validator: (v) => Validators.length(v, 5, 200, tr('Goal'))),
+        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Active (visible to users)')), value: _active, onChanged: (v) => setState(() => _active = v)),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(widget.existing == null ? tr('Publish puzzle') : tr('Save changes'))),
       ]),
     );
   }
@@ -415,10 +418,10 @@ class _VideosTabState extends State<_VideosTab> {
   }
 
   Future<void> _delete(VideoGuide v) async {
-    if (!await confirmAction(context, title: 'Brisanje videa', message: 'Trajno obrisati video "${v.title}"?', confirmLabel: 'Obriši', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Delete video'), message: tr('Permanently delete the video "{title}"?', {'title': v.title}), confirmLabel: tr('Delete'), destructive: true)) return;
     try {
       await _api.delete('/api/video-guides/${v.id}');
-      if (mounted) showSuccess(context, 'Video je obrisan.');
+      if (mounted) showSuccess(context, tr('The video was deleted.'));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -432,13 +435,13 @@ class _VideosTabState extends State<_VideosTab> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(children: [
-              SearchField(hint: 'Pretraga videa', onChanged: (v) {
+              SearchField(hint: tr('Search videos'), onChanged: (v) {
                 _search = v;
                 _page = 1;
                 _load();
               }),
               const SizedBox(width: 12),
-              DropdownFilter<int>(label: 'Kategorija', value: _categoryId, items: {null: 'Sve', for (final c in widget.categories) c.id: c.name}, onChanged: (v) {
+              DropdownFilter<int>(label: tr('Category'), value: _categoryId, items: {null: tr('All'), for (final c in widget.categories) c.id: c.name}, onChanged: (v) {
                 _categoryId = v;
                 _page = 1;
                 _load();
@@ -447,27 +450,27 @@ class _VideosTabState extends State<_VideosTab> {
               FilledButton.icon(
                 onPressed: widget.categories.isEmpty ? null : () => _open(),
                 icon: const Icon(Icons.add),
-                label: const Text('Novi video'),
+                label: Text(tr('New video')),
               ),
             ]),
-            if (widget.categories.isEmpty) const DisabledReason(reason: 'Dodavanje nije moguće dok u šifarniku ne postoji barem jedna kategorija sadržaja.'),
+            if (widget.categories.isEmpty) DisabledReason(reason: tr('Adding is not possible until at least one content category exists in the reference data.')),
             Expanded(
               child: _result == null
                   ? const LoadingView()
                   : _result!.items.isEmpty
-                      ? const EmptyView(message: 'Nema video vodiča.')
+                      ? EmptyView(message: tr('No video guides.'))
                       : ListView(children: [
                           for (final v in _result!.items)
                             ListTile(
                               leading: AuthImage(fileId: v.thumbnailFileId, width: 96, height: 54),
                               title: Text(v.title),
-                              subtitle: Text('${v.categoryName} · ${v.authorName} · ${v.durationMinutes} min · ${v.viewCount} pregleda${v.puzzleThemeName != null ? ' · motiv: ${v.puzzleThemeName}' : ''}'),
+                              subtitle: Text('${v.categoryName} · ${v.authorName} · ${v.durationMinutes} min · ${tr('{n} views', {'n': v.viewCount})}${v.puzzleThemeName != null ? ' · ${tr('theme: {name}', {'name': v.puzzleThemeName})}' : ''}'),
                               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                                 if (v.isPremium) const Chip(label: Text('Premium')),
                                 const SizedBox(width: 8),
-                                Text(v.isActive ? 'Aktivan' : 'Neaktivan'),
-                                IconButton(tooltip: 'Uredi', onPressed: () => _open(v), icon: const Icon(Icons.edit_outlined)),
-                                IconButton(tooltip: 'Obriši', onPressed: () => _delete(v), icon: const Icon(Icons.delete_outline)),
+                                Text(v.isActive ? tr('Active|masculine') : tr('Inactive|masculine')),
+                                IconButton(tooltip: tr('Edit'), onPressed: () => _open(v), icon: const Icon(Icons.edit_outlined)),
+                                IconButton(tooltip: tr('Delete'), onPressed: () => _delete(v), icon: const Icon(Icons.delete_outline)),
                               ]),
                             ),
                         ]),
@@ -537,7 +540,7 @@ class _VideoDialogState extends State<_VideoDialog> {
       final api = context.read<ApiClient>();
       widget.existing == null ? await api.post('/api/video-guides', body) : await api.put('/api/video-guides/${widget.existing!.id}', body);
       if (mounted) {
-        showSuccess(context, widget.existing == null ? 'Video "${_title.text.trim()}" je dodan.' : 'Izmjene videa su sačuvane.');
+        showSuccess(context, widget.existing == null ? tr('The video "{title}" was added.', {'title': _title.text.trim()}) : tr('The video changes were saved.'));
         Navigator.pop(context, true);
       }
     } on ApiException catch (e) {
@@ -556,60 +559,63 @@ class _VideoDialogState extends State<_VideoDialog> {
             child: Form(
               key: _form,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                DialogHeader(widget.existing == null ? 'Novi video vodič' : 'Uređivanje videa'),
-                TextFormField(controller: _title, decoration: InputDecoration(labelText: 'Naslov *', errorText: _error?.field('Title')), validator: (v) => Validators.length(v, 3, 150, 'Naslov')),
+                DialogHeader(widget.existing == null ? tr('New video guide') : tr('Edit video')),
+                TextFormField(controller: _title, decoration: InputDecoration(labelText: tr('Title *'), errorText: _error?.field('Title')), validator: (v) => Validators.length(v, 3, 150, tr('Title'))),
                 const SizedBox(height: 12),
-                TextFormField(controller: _description, maxLines: 3, decoration: const InputDecoration(labelText: 'Opis'), validator: (v) => Validators.optionalMax(v, 2000, 'Opis')),
+                TextFormField(controller: _description, maxLines: 3, decoration: InputDecoration(labelText: tr('Description')), validator: (v) => Validators.optionalMax(v, 2000, tr('Description'))),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _url,
-                  decoration: InputDecoration(labelText: 'URL videa *', helperText: 'Format: https://...', errorText: _error?.field('VideoUrl')),
-                  validator: (v) => Uri.tryParse(v?.trim() ?? '')?.hasScheme == true && (v!.startsWith('http://') || v.startsWith('https://')) ? null : 'Unesite ispravan URL u formatu https://...',
+                  decoration: InputDecoration(labelText: tr('Video URL *'), helperText: tr('Format: https://...'), errorText: _error?.field('VideoUrl')),
+                  validator: (v) => Uri.tryParse(v?.trim() ?? '')?.hasScheme == true && (v!.startsWith('http://') || v.startsWith('https://')) ? null : tr('Enter a valid URL in the format https://...'),
                 ),
                 const SizedBox(height: 12),
                 Row(children: [
                   Expanded(
                     child: DropdownButtonFormField<int>(
+                      isExpanded: true,
                       initialValue: _categoryId,
-                      decoration: const InputDecoration(labelText: 'Kategorija *'),
+                      decoration: InputDecoration(labelText: tr('Category *')),
                       items: [for (final c in widget.categories) DropdownMenuItem(value: c.id, child: Text(c.name))],
                       onChanged: (v) => setState(() => _categoryId = v),
-                      validator: (v) => v == null ? 'Odaberite kategoriju.' : null,
+                      validator: (v) => v == null ? tr('Select a category.') : null,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  SizedBox(width: 140, child: TextFormField(controller: _minutes, decoration: const InputDecoration(labelText: 'Trajanje (min) *'), validator: (v) => Validators.intRange(v, 1, 600, 'Trajanje'))),
+                  SizedBox(width: 140, child: TextFormField(controller: _minutes, decoration: InputDecoration(labelText: tr('Duration (min) *')), validator: (v) => Validators.intRange(v, 1, 600, tr('Duration')))),
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
                   Expanded(
                     child: DropdownButtonFormField<int?>(
+                      isExpanded: true,
                       initialValue: _themeId,
-                      decoration: const InputDecoration(labelText: 'Motiv (za preporuke)'),
-                      items: [const DropdownMenuItem<int?>(value: null, child: Text('Bez motiva')), for (final t in widget.themes) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
+                      decoration: InputDecoration(labelText: tr('Theme (for recommendations)')),
+                      items: [DropdownMenuItem<int?>(value: null, child: Text(tr('No theme'))), for (final t in widget.themes) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
                       onChanged: (v) => setState(() => _themeId = v),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<GamePhase?>(
+                      isExpanded: true,
                       initialValue: _phase,
-                      decoration: const InputDecoration(labelText: 'Faza igre'),
-                      items: [const DropdownMenuItem<GamePhase?>(value: null, child: Text('Bez faze')), for (final p in GamePhase.values) DropdownMenuItem<GamePhase?>(value: p, child: Text(p.label))],
+                      decoration: InputDecoration(labelText: tr('Game phase')),
+                      items: [DropdownMenuItem<GamePhase?>(value: null, child: Text(tr('No phase'))), for (final p in GamePhase.values) DropdownMenuItem<GamePhase?>(value: p, child: Text(p.label))],
                       onChanged: (v) => setState(() => _phase = v),
                     ),
                   ),
                 ]),
-                CheckboxListTile(contentPadding: EdgeInsets.zero, title: const Text('Premium sadržaj'), value: _premium, onChanged: (v) => setState(() => _premium = v!)),
-                SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Aktivan'), value: _active, onChanged: (v) => setState(() => _active = v)),
+                CheckboxListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Premium content')), value: _premium, onChanged: (v) => setState(() => _premium = v!)),
+                SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Active|masculine')), value: _active, onChanged: (v) => setState(() => _active = v)),
                 Row(children: [
                   AuthImage(fileId: _thumbnailId, width: 128, height: 72),
                   const SizedBox(width: 12),
-                  OutlinedButton.icon(onPressed: _upload, icon: const Icon(Icons.upload), label: const Text('Naslovna slika')),
+                  OutlinedButton.icon(onPressed: _upload, icon: const Icon(Icons.upload), label: Text(tr('Thumbnail'))),
                 ]),
                 if (_error != null && _error!.fieldErrors.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!.message, style: TextStyle(color: Theme.of(context).colorScheme.error))),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: _busy ? null : _save, child: const Text('Sačuvaj')),
+                FilledButton(onPressed: _busy ? null : _save, child: Text(tr('Save'))),
               ]),
             ),
           ),
@@ -655,10 +661,10 @@ class _CoursesTabState extends State<_CoursesTab> {
   }
 
   Future<void> _delete(Course c) async {
-    if (!await confirmAction(context, title: 'Brisanje kursa', message: 'Trajno obrisati kurs "${c.title}" i sve njegove lekcije?', confirmLabel: 'Obriši', destructive: true)) return;
+    if (!await confirmAction(context, title: 'Brisanje kursa', message: 'Trajno obrisati kurs "${c.title}" i sve njegove lekcije?', confirmLabel: tr('Delete'), destructive: true)) return;
     try {
       await _api.delete('/api/courses/${c.id}');
-      if (mounted) showSuccess(context, 'Kurs je obrisan.');
+      if (mounted) showSuccess(context, tr('The course was deleted.'));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -672,32 +678,32 @@ class _CoursesTabState extends State<_CoursesTab> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(children: [
-              SearchField(hint: 'Pretraga kurseva', onChanged: (v) {
+              SearchField(hint: tr('Search courses'), onChanged: (v) {
                 _search = v;
                 _page = 1;
                 _load();
               }),
               const Spacer(),
-              FilledButton.icon(onPressed: widget.categories.isEmpty ? null : () => _open(), icon: const Icon(Icons.add), label: const Text('Novi kurs')),
+              FilledButton.icon(onPressed: widget.categories.isEmpty ? null : () => _open(), icon: const Icon(Icons.add), label: Text(tr('New course'))),
             ]),
             Expanded(
               child: _result == null
                   ? const LoadingView()
                   : _result!.items.isEmpty
-                      ? const EmptyView(message: 'Nema kurseva.')
+                      ? EmptyView(message: tr('No courses.'))
                       : ListView(children: [
                           for (final c in _result!.items)
                             ListTile(
                               leading: AuthImage(fileId: c.imageFileId, width: 96, height: 54),
                               title: Text(c.title),
-                              subtitle: Text('${c.categoryName} · ${c.level.label} · ${c.lessonCount} lekcija · ${c.authorName}'),
+                              subtitle: Text('${c.categoryName} · ${c.level.label} · ${tr('{n} lessons', {'n': c.lessonCount})} · ${c.authorName}'),
                               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                                 if (c.isPremium) const Chip(label: Text('Premium')),
                                 const SizedBox(width: 8),
-                                Text(c.isActive ? 'Aktivan' : 'Neaktivan'),
-                                IconButton(tooltip: 'Lekcije', onPressed: () => showDialog(context: context, builder: (_) => _LessonsDialog(courseId: c.id, title: c.title)).then((_) => _load()), icon: const Icon(Icons.list_alt)),
-                                IconButton(tooltip: 'Uredi', onPressed: () => _open(c), icon: const Icon(Icons.edit_outlined)),
-                                IconButton(tooltip: 'Obriši', onPressed: () => _delete(c), icon: const Icon(Icons.delete_outline)),
+                                Text(c.isActive ? tr('Active|masculine') : tr('Inactive|masculine')),
+                                IconButton(tooltip: tr('Lessons'), onPressed: () => showDialog(context: context, builder: (_) => _LessonsDialog(courseId: c.id, title: c.title)).then((_) => _load()), icon: const Icon(Icons.list_alt)),
+                                IconButton(tooltip: tr('Edit'), onPressed: () => _open(c), icon: const Icon(Icons.edit_outlined)),
+                                IconButton(tooltip: tr('Delete'), onPressed: () => _delete(c), icon: const Icon(Icons.delete_outline)),
                               ]),
                             ),
                         ]),
@@ -765,7 +771,7 @@ class _CourseDialogState extends State<_CourseDialog> {
       final api = context.read<ApiClient>();
       widget.existing == null ? await api.post('/api/courses', body) : await api.put('/api/courses/${widget.existing!.id}', body);
       if (mounted) {
-        showSuccess(context, widget.existing == null ? 'Kurs "${_title.text.trim()}" je kreiran. Dodajte mu lekcije.' : 'Izmjene kursa su sačuvane.');
+        showSuccess(context, widget.existing == null ? tr('The course "{title}" was created. Now add its lessons.', {'title': _title.text.trim()}) : tr('The course changes were saved.'));
         Navigator.pop(context, true);
       }
     } on ApiException catch (e) {
@@ -784,26 +790,28 @@ class _CourseDialogState extends State<_CourseDialog> {
             child: Form(
               key: _form,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                DialogHeader(widget.existing == null ? 'Novi kurs' : 'Uređivanje kursa'),
-                TextFormField(controller: _title, decoration: InputDecoration(labelText: 'Naslov *', errorText: _error?.field('Title')), validator: (v) => Validators.length(v, 3, 150, 'Naslov')),
+                DialogHeader(widget.existing == null ? tr('New course') : tr('Edit course')),
+                TextFormField(controller: _title, decoration: InputDecoration(labelText: tr('Title *'), errorText: _error?.field('Title')), validator: (v) => Validators.length(v, 3, 150, tr('Title'))),
                 const SizedBox(height: 12),
-                TextFormField(controller: _description, maxLines: 3, decoration: const InputDecoration(labelText: 'Opis'), validator: (v) => Validators.optionalMax(v, 2000, 'Opis')),
+                TextFormField(controller: _description, maxLines: 3, decoration: InputDecoration(labelText: tr('Description')), validator: (v) => Validators.optionalMax(v, 2000, tr('Description'))),
                 const SizedBox(height: 12),
                 Row(children: [
                   Expanded(
                     child: DropdownButtonFormField<int>(
+                      isExpanded: true,
                       initialValue: _categoryId,
-                      decoration: const InputDecoration(labelText: 'Kategorija *'),
+                      decoration: InputDecoration(labelText: tr('Category *')),
                       items: [for (final c in widget.categories) DropdownMenuItem(value: c.id, child: Text(c.name))],
                       onChanged: (v) => setState(() => _categoryId = v),
-                      validator: (v) => v == null ? 'Odaberite kategoriju.' : null,
+                      validator: (v) => v == null ? tr('Select a category.') : null,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<DifficultyLevel>(
+                      isExpanded: true,
                       initialValue: _level,
-                      decoration: const InputDecoration(labelText: 'Nivo *'),
+                      decoration: InputDecoration(labelText: tr('Level *')),
                       items: [for (final l in DifficultyLevel.values) DropdownMenuItem(value: l, child: Text(l.label))],
                       onChanged: (v) => setState(() => _level = v!),
                     ),
@@ -813,32 +821,34 @@ class _CourseDialogState extends State<_CourseDialog> {
                 Row(children: [
                   Expanded(
                     child: DropdownButtonFormField<int?>(
+                      isExpanded: true,
                       initialValue: _themeId,
-                      decoration: const InputDecoration(labelText: 'Motiv (za preporuke)'),
-                      items: [const DropdownMenuItem<int?>(value: null, child: Text('Bez motiva')), for (final t in widget.themes) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
+                      decoration: InputDecoration(labelText: tr('Theme (for recommendations)')),
+                      items: [DropdownMenuItem<int?>(value: null, child: Text(tr('No theme'))), for (final t in widget.themes) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
                       onChanged: (v) => setState(() => _themeId = v),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<GamePhase?>(
+                      isExpanded: true,
                       initialValue: _phase,
-                      decoration: const InputDecoration(labelText: 'Faza igre'),
-                      items: [const DropdownMenuItem<GamePhase?>(value: null, child: Text('Bez faze')), for (final p in GamePhase.values) DropdownMenuItem<GamePhase?>(value: p, child: Text(p.label))],
+                      decoration: InputDecoration(labelText: tr('Game phase')),
+                      items: [DropdownMenuItem<GamePhase?>(value: null, child: Text(tr('No phase'))), for (final p in GamePhase.values) DropdownMenuItem<GamePhase?>(value: p, child: Text(p.label))],
                       onChanged: (v) => setState(() => _phase = v),
                     ),
                   ),
                 ]),
-                CheckboxListTile(contentPadding: EdgeInsets.zero, title: const Text('Premium sadržaj'), value: _premium, onChanged: (v) => setState(() => _premium = v!)),
-                SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Aktivan'), value: _active, onChanged: (v) => setState(() => _active = v)),
+                CheckboxListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Premium content')), value: _premium, onChanged: (v) => setState(() => _premium = v!)),
+                SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Active|masculine')), value: _active, onChanged: (v) => setState(() => _active = v)),
                 Row(children: [
                   AuthImage(fileId: _imageId, width: 128, height: 72),
                   const SizedBox(width: 12),
-                  OutlinedButton.icon(onPressed: _upload, icon: const Icon(Icons.upload), label: const Text('Slika kursa')),
+                  OutlinedButton.icon(onPressed: _upload, icon: const Icon(Icons.upload), label: Text(tr('Course image'))),
                 ]),
                 if (_error != null && _error!.fieldErrors.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!.message, style: TextStyle(color: Theme.of(context).colorScheme.error))),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: _busy ? null : _save, child: const Text('Sačuvaj')),
+                FilledButton(onPressed: _busy ? null : _save, child: Text(tr('Save'))),
               ]),
             ),
           ),
@@ -908,7 +918,7 @@ class _LessonsDialogState extends State<_LessonsDialog> {
     final body = {'orderNo': int.parse(_order.text.trim()), 'title': _lessonTitle.text.trim(), 'content': _content.text.trim(), 'fen': _fen.text.trim().isEmpty ? null : _fen.text.trim()};
     try {
       _editing == null ? await _api.post('/api/courses/${widget.courseId}/lessons', body) : await _api.put('/api/courses/lessons/${_editing!.id}', body);
-      if (mounted) showSuccess(context, _editing == null ? 'Lekcija je dodana.' : 'Lekcija je izmijenjena.');
+      if (mounted) showSuccess(context, _editing == null ? tr('The lesson was added.') : tr('The lesson was updated.'));
       await _load();
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -916,7 +926,7 @@ class _LessonsDialogState extends State<_LessonsDialog> {
   }
 
   Future<void> _delete(CourseLesson l) async {
-    if (!await confirmAction(context, title: 'Brisanje lekcije', message: 'Obrisati lekciju "${l.title}"?', confirmLabel: 'Obriši', destructive: true)) return;
+    if (!await confirmAction(context, title: 'Brisanje lekcije', message: 'Obrisati lekciju "${l.title}"?', confirmLabel: tr('Delete'), destructive: true)) return;
     try {
       await _api.delete('/api/courses/lessons/${l.id}');
       await _load();
@@ -933,14 +943,14 @@ class _LessonsDialogState extends State<_LessonsDialog> {
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(children: [
-              DialogHeader('Lekcije – ${widget.title}'),
+              DialogHeader(tr('Lessons – {title}', {'title': widget.title})),
               Expanded(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     child: _course == null
                         ? const LoadingView()
                         : _course!.lessons.isEmpty
-                            ? const EmptyView(message: 'Kurs još nema lekcija.')
+                            ? EmptyView(message: tr('The course has no lessons yet.'))
                             : ListView(children: [
                                 for (final l in _course!.lessons)
                                   ListTile(
@@ -948,8 +958,8 @@ class _LessonsDialogState extends State<_LessonsDialog> {
                                     title: Text(l.title),
                                     subtitle: Text(l.content ?? '', maxLines: 2, overflow: TextOverflow.ellipsis),
                                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                                      IconButton(tooltip: 'Uredi', onPressed: () => _edit(l), icon: const Icon(Icons.edit_outlined)),
-                                      IconButton(tooltip: 'Obriši', onPressed: () => _delete(l), icon: const Icon(Icons.delete_outline)),
+                                      IconButton(tooltip: tr('Edit'), onPressed: () => _edit(l), icon: const Icon(Icons.edit_outlined)),
+                                      IconButton(tooltip: tr('Delete'), onPressed: () => _delete(l), icon: const Icon(Icons.delete_outline)),
                                     ]),
                                   ),
                               ]),
@@ -960,26 +970,26 @@ class _LessonsDialogState extends State<_LessonsDialog> {
                     child: Form(
                       key: _form,
                       child: ListView(children: [
-                        Text(_editing == null ? 'Nova lekcija' : 'Uređivanje lekcije', style: Theme.of(context).textTheme.titleMedium),
+                        Text(_editing == null ? tr('New lesson') : tr('Edit lesson'), style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 12),
-                        TextFormField(controller: _order, decoration: InputDecoration(labelText: 'Redni broj *', errorText: _error?.field('OrderNo')), validator: (v) => Validators.intRange(v, 1, 200, 'Redni broj')),
+                        TextFormField(controller: _order, decoration: InputDecoration(labelText: tr('Order *'), errorText: _error?.field('OrderNo')), validator: (v) => Validators.intRange(v, 1, 200, tr('Order'))),
                         const SizedBox(height: 12),
-                        TextFormField(controller: _lessonTitle, decoration: const InputDecoration(labelText: 'Naslov *'), validator: (v) => Validators.length(v, 3, 150, 'Naslov')),
+                        TextFormField(controller: _lessonTitle, decoration: InputDecoration(labelText: tr('Title *')), validator: (v) => Validators.length(v, 3, 150, tr('Title'))),
                         const SizedBox(height: 12),
-                        TextFormField(controller: _content, maxLines: 6, decoration: const InputDecoration(labelText: 'Sadržaj lekcije *'), validator: (v) => Validators.length(v, 10, 8000, 'Sadržaj')),
+                        TextFormField(controller: _content, maxLines: 6, decoration: InputDecoration(labelText: tr('Lesson content *')), validator: (v) => Validators.length(v, 10, 8000, tr('Content'))),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _fen,
-                          decoration: const InputDecoration(labelText: 'FEN pozicija (opciono)'),
+                          decoration: InputDecoration(labelText: tr('FEN position (optional)')),
                           onChanged: (_) => setState(() {}),
-                          validator: (v) => (v?.trim().isEmpty ?? true) || isValidFen(v!.trim()) ? null : 'FEN nije ispravan.',
+                          validator: (v) => (v?.trim().isEmpty ?? true) || isValidFen(v!.trim()) ? null : tr('The FEN is not valid.'),
                         ),
                         if (_fen.text.trim().isNotEmpty && isValidFen(_fen.text.trim())) Padding(padding: const EdgeInsets.only(top: 8), child: Center(child: ChessBoardView(fen: _fen.text.trim(), size: 180))),
                         const SizedBox(height: 12),
                         Row(children: [
-                          if (_editing != null) TextButton(onPressed: () => setState(_reset), child: const Text('Odustani')),
+                          if (_editing != null) TextButton(onPressed: () => setState(_reset), child: Text(tr('Cancel'))),
                           const Spacer(),
-                          FilledButton(onPressed: _save, child: Text(_editing == null ? 'Dodaj lekciju' : 'Sačuvaj')),
+                          FilledButton(onPressed: _save, child: Text(_editing == null ? tr('Add lesson') : tr('Save'))),
                         ]),
                       ]),
                     ),

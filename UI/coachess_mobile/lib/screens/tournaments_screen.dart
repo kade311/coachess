@@ -29,8 +29,8 @@ class _TournamentsAppBar extends StatelessWidget implements PreferredSizeWidget 
 
   @override
   Widget build(BuildContext context) => AppBar(
-        title: const Text('Turniri'),
-        bottom: const TabBar(tabs: [Tab(text: 'Otvoreni'), Tab(text: 'Moje prijave'), Tab(text: 'Završeni')]),
+        title: Text(tr('Tournaments')),
+        bottom: TabBar(tabs: [Tab(text: tr('Open|tournaments')), Tab(text: tr('My registrations')), Tab(text: tr('Finished|tournaments'))]),
       );
 }
 
@@ -66,7 +66,7 @@ class _TournamentListState extends State<_TournamentList> {
         listenable: _loader,
         builder: (context, _) {
           if (_loader.items.isEmpty && _loader.loading) return const LoadingView();
-          if (_loader.items.isEmpty) return const EmptyView(message: 'Nema turnira u ovoj kategoriji.');
+          if (_loader.items.isEmpty) return EmptyView(message: tr('No tournaments in this category.'));
           return RefreshIndicator(
             onRefresh: _loader.reload,
             child: ListView(padding: const EdgeInsets.all(12), children: [
@@ -87,16 +87,16 @@ class _TournamentListState extends State<_TournamentList> {
                             Expanded(child: Text(t.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                             StatusChip(t.status),
                           ]),
-                          Text('${t.formatName} · ${t.timeControlName} · ${t.rounds} kola'),
-                          Text('${Fmt.dateTime(t.startsAt)} · ${t.registeredPlayers}/${t.maxPlayers} igrača · ${t.freeSpots} slobodno'),
-                          Text(t.entryFeeCents == 0 ? 'Bez kotizacije' : 'Kotizacija: ${Fmt.money(t.entryFeeCents)}', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-                          if (t.myRegistrationStatus != null) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [const Text('Moja prijava: '), StatusChip(t.myRegistrationStatus!)])),
+                          Text('${t.formatName} · ${t.timeControlName} · ${tr('{n} rounds', {'n': t.rounds})}'),
+                          Text('${Fmt.dateTime(t.startsAt)} · ${tr('{n}/{max} players · {free} free', {'n': t.registeredPlayers, 'max': t.maxPlayers, 'free': t.freeSpots})}'),
+                          Text(t.entryFeeCents == 0 ? tr('No entry fee') : tr('Entry fee: {fee}', {'fee': Fmt.money(t.entryFeeCents)}), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                          if (t.myRegistrationStatus != null) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Text('${tr('My registration')}: '), StatusChip(t.myRegistrationStatus!)])),
                         ]),
                       ),
                     ]),
                   ),
                 ),
-              if (_loader.hasMore) TextButton(onPressed: _loader.loadMore, child: const Text('Učitaj još')),
+              if (_loader.hasMore) TextButton(onPressed: _loader.loadMore, child: Text(tr('Load more'))),
             ]),
           );
         },
@@ -135,14 +135,14 @@ class _TournamentDetailsSheetState extends State<TournamentDetailsSheet> {
 
   Future<void> _register() async {
     final t = _t!;
-    if (!await confirmAction(context, title: 'Registracija na turnir', message: '${t.name}\n${t.entryFeeCents == 0 ? 'Bez kotizacije.' : 'Kotizacija: ${Fmt.money(t.entryFeeCents)}'}', confirmLabel: 'Registruj me')) return;
+    if (!await confirmAction(context, title: tr('Tournament registration'), message: '${t.name}\n${t.entryFeeCents == 0 ? tr('No entry fee') : tr('Entry fee: {fee}', {'fee': Fmt.money(t.entryFeeCents)})}', confirmLabel: tr('Register me'))) return;
     setState(() => _busy = true);
     try {
       final updated = Tournament.fromJson(await _api.post('/api/tournaments/${t.id}/register') as Json);
       if (updated.myRegistrationStatus == BookingStatus.pending && updated.myRegistrationId != null && mounted) {
         await StripeCheckout.pay(context, purpose: PaymentPurpose.tournament, referenceId: updated.myRegistrationId!);
       } else if (mounted) {
-        showSuccess(context, 'Registrovani ste na turnir "${t.name}".');
+        showSuccess(context, tr('You are registered for the tournament "{name}".', {'name': t.name}));
       }
       await _load();
     } on ApiException catch (e) {
@@ -159,10 +159,10 @@ class _TournamentDetailsSheetState extends State<TournamentDetailsSheet> {
 
   Future<void> _cancel() async {
     final t = _t!;
-    if (!await confirmAction(context, title: 'Otkazivanje registracije', message: 'Otkazati registraciju na "${t.name}"? ${t.isPaid ? 'Plaćena kotizacija biće vraćena.' : ''}', confirmLabel: 'Otkaži registraciju', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Cancel registration'), message: '${tr('Cancel your registration for "{name}"?', {'name': t.name})} ${t.isPaid ? tr('The paid entry fee will be refunded.') : ''}', confirmLabel: tr('Cancel registration'), destructive: true)) return;
     try {
       await _api.post('/api/tournaments/registrations/${t.myRegistrationId}/cancel', {});
-      if (mounted) showSuccess(context, 'Registracija je otkazana.');
+      if (mounted) showSuccess(context, tr('The registration was cancelled.'));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -186,25 +186,25 @@ class _TournamentDetailsSheetState extends State<TournamentDetailsSheet> {
                 const SizedBox(height: 12),
                 if (t.description != null) Text(t.description!),
                 const SizedBox(height: 12),
-                InfoRow(icon: Icons.grid_view, label: 'Format', value: t.formatName),
-                InfoRow(icon: Icons.timer_outlined, label: 'Vremenska kontrola', value: t.timeControlName),
-                InfoRow(icon: Icons.repeat, label: 'Broj kola', value: '${t.rounds}'),
-                InfoRow(icon: Icons.event, label: 'Početak', value: Fmt.dateTime(t.startsAt)),
-                InfoRow(icon: Icons.event_busy, label: 'Rok za prijave', value: Fmt.dateTime(t.registrationDeadline)),
-                InfoRow(icon: Icons.people, label: 'Prijavljeni', value: '${t.registeredPlayers}/${t.maxPlayers} (${t.freeSpots} slobodnih mjesta)'),
-                InfoRow(icon: Icons.euro, label: 'Kotizacija', value: t.entryFeeCents == 0 ? 'Bez kotizacije' : Fmt.money(t.entryFeeCents)),
-                InfoRow(icon: Icons.emoji_events, label: 'Nagradni fond', value: Fmt.money(t.prizeFundCents)),
-                if (t.isPremiumFreeEntry) const InfoRow(icon: Icons.workspace_premium, label: 'Premium', value: 'Besplatan ulaz za Premium članove'),
+                InfoRow(icon: Icons.grid_view, label: tr('Format'), value: t.formatName),
+                InfoRow(icon: Icons.timer_outlined, label: tr('Time control'), value: t.timeControlName),
+                InfoRow(icon: Icons.repeat, label: tr('Rounds'), value: '${t.rounds}'),
+                InfoRow(icon: Icons.event, label: tr('Start'), value: Fmt.dateTime(t.startsAt)),
+                InfoRow(icon: Icons.event_busy, label: tr('Registration deadline'), value: Fmt.dateTime(t.registrationDeadline)),
+                InfoRow(icon: Icons.people, label: tr('Registered'), value: tr('{n}/{max} ({free} spots left)', {'n': t.registeredPlayers, 'max': t.maxPlayers, 'free': t.freeSpots})),
+                InfoRow(icon: Icons.euro, label: tr('Entry fee'), value: t.entryFeeCents == 0 ? tr('No entry fee') : Fmt.money(t.entryFeeCents)),
+                InfoRow(icon: Icons.emoji_events, label: tr('Prize fund'), value: Fmt.money(t.prizeFundCents)),
+                if (t.isPremiumFreeEntry) InfoRow(icon: Icons.workspace_premium, label: tr('Premium'), value: tr('Free entry for Premium members')),
                 const SizedBox(height: 16),
-                if (t.myRegistrationStatus != null) Row(children: [const Text('Moja prijava: '), StatusChip(t.myRegistrationStatus!), if (t.isPaid) const Padding(padding: EdgeInsets.only(left: 8), child: Chip(label: Text('Plaćeno')))]),
+                if (t.myRegistrationStatus != null) Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [Text('${tr('My registration')}: '), StatusChip(t.myRegistrationStatus!), if (t.isPaid) Chip(label: Text(tr('Paid')))]),
                 const SizedBox(height: 12),
                 if (t.myRegistrationStatus == BookingStatus.pending && !t.isPaid)
-                  FilledButton.icon(onPressed: _pay, icon: const Icon(Icons.credit_card), label: const Text('Plati kotizaciju'))
+                  FilledButton.icon(onPressed: _pay, icon: const Icon(Icons.credit_card), label: Text(tr('Pay the entry fee')))
                 else
-                  FilledButton(onPressed: _busy || !t.canRegister.allowed ? null : _register, child: const Text('Registruj se')),
+                  FilledButton(onPressed: _busy || !t.canRegister.allowed ? null : _register, child: Text(tr('Register'))),
                 if (!t.canRegister.allowed && t.myRegistrationStatus != BookingStatus.pending) DisabledReason(reason: t.canRegister.reason ?? ''),
                 if (t.myRegistrationStatus == BookingStatus.pending || t.myRegistrationStatus == BookingStatus.confirmed)
-                  TextButton(onPressed: _cancel, child: const Text('Otkaži registraciju')),
+                  TextButton(onPressed: _cancel, child: Text(tr('Cancel registration'))),
               ]),
       ),
     );

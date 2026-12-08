@@ -2,6 +2,14 @@ import 'package:coachess_core/coachess_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// The server sends the outcome as a code (Win, Loss, Draw, InProgress).
+String _outcomeLabel(String outcome) => switch (outcome) {
+      'Win' => tr('Win'),
+      'Loss' => tr('Loss'),
+      'Draw' => tr('Draw'),
+      _ => tr('In progress'),
+    };
+
 class GamesHistoryScreen extends StatefulWidget {
   const GamesHistoryScreen({super.key});
 
@@ -29,33 +37,33 @@ class _GamesHistoryScreenState extends State<GamesHistoryScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Analiza partija')),
+        appBar: AppBar(title: Text(tr('Game analysis'))),
         body: ListenableBuilder(
           listenable: _loader,
           builder: (context, _) {
             if (_loader.items.isEmpty && _loader.loading) return const LoadingView();
-            if (_loader.items.isEmpty) return const EmptyView(message: 'Još niste odigrali nijednu partiju.');
+            if (_loader.items.isEmpty) return EmptyView(message: tr('You have not played any games yet.'));
             return RefreshIndicator(
               onRefresh: _loader.reload,
               child: ListView(children: [
                 for (final g in _loader.items)
                   ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: g.outcome == 'Pobjeda' ? Colors.green : g.outcome == 'Poraz' ? Colors.red : Colors.grey,
-                      child: Text(g.outcome.substring(0, 1), style: const TextStyle(color: Colors.white)),
+                      backgroundColor: g.outcome == 'Win' ? Colors.green : g.outcome == 'Loss' ? Colors.red : Colors.grey,
+                      child: Text(_outcomeLabel(g.outcome).substring(0, 1), style: const TextStyle(color: Colors.white)),
                     ),
-                    title: Text('vs ${g.opponentName}'),
-                    subtitle: Text('${g.myColor} · ${g.timeControlName} · ${Fmt.dateTime(g.startedAt)}\nAnaliza: ${switch (g.analysisStatus) {
-                      AnalysisStatus.completed => 'spremna',
-                      AnalysisStatus.pending => 'u obradi (Stockfish)',
-                      AnalysisStatus.failed => 'nije uspjela',
-                      AnalysisStatus.notRequested => 'nije dostupna (prekratka partija)',
-                    }}'),
+                    title: Text(tr('vs {name}', {'name': g.opponentName})),
+                    subtitle: Text('${g.myColor == 'White' ? tr('White') : tr('Black')} · ${_outcomeLabel(g.outcome)} · ${g.timeControlName} · ${Fmt.dateTime(g.startedAt)}\n${tr('Analysis: {status}', {'status': switch (g.analysisStatus) {
+                      AnalysisStatus.completed => tr('ready'),
+                      AnalysisStatus.pending => tr('in progress (Stockfish)'),
+                      AnalysisStatus.failed => tr('failed'),
+                      AnalysisStatus.notRequested => tr('not available (game too short)'),
+                    }})}'),
                     isThreeLine: true,
                     trailing: g.ratingChange == null ? null : Text('${g.ratingChange! >= 0 ? '+' : ''}${g.ratingChange}'),
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GameReviewScreen(gameId: g.id))),
                   ),
-                if (_loader.hasMore) TextButton(onPressed: _loader.loadMore, child: const Text('Učitaj još')),
+                if (_loader.hasMore) TextButton(onPressed: _loader.loadMore, child: Text(tr('Load more'))),
               ]),
             );
           },
@@ -122,7 +130,7 @@ class _GameReviewScreenState extends State<GameReviewScreen> {
     final g = _game;
     final me = context.read<AuthState>().user!.id;
     return Scaffold(
-      appBar: AppBar(title: Text('Partija #${widget.gameId}')),
+      appBar: AppBar(title: Text(tr('Game #{id}', {'id': widget.gameId}))),
       body: g == null
           ? const LoadingView()
           : ListView(padding: const EdgeInsets.all(16), children: [
@@ -132,25 +140,25 @@ class _GameReviewScreenState extends State<GameReviewScreen> {
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 IconButton(onPressed: _ply > 0 ? () => setState(() => _ply = 0) : null, icon: const Icon(Icons.first_page)),
                 IconButton(onPressed: _ply > 0 ? () => setState(() => _ply--) : null, icon: const Icon(Icons.chevron_left)),
-                Text('Potez ${(_ply + 1) ~/ 2} / ${(_fens.length) ~/ 2}'),
+                Text(tr('Move {n} / {total}', {'n': (_ply + 1) ~/ 2, 'total': (_fens.length) ~/ 2})),
                 IconButton(onPressed: _ply < _fens.length - 1 ? () => setState(() => _ply++) : null, icon: const Icon(Icons.chevron_right)),
                 IconButton(onPressed: _ply < _fens.length - 1 ? () => setState(() => _ply = _fens.length - 1) : null, icon: const Icon(Icons.last_page)),
               ]),
-              const SectionTitle('Stockfish analiza (tvoji potezi)'),
+              SectionTitle(tr('Stockfish analysis (your moves)')),
               if (_analysis == null)
-                Text(g.analysisStatus == AnalysisStatus.pending ? 'Analiza je u obradi u Worker servisu. Osvježite za nekoliko trenutaka.' : 'Analiza nije dostupna za ovu partiju.')
+                Text(g.analysisStatus == AnalysisStatus.pending ? tr('The Worker service is analysing the game. Refresh in a moment.') : tr('No analysis is available for this game.'))
               else ...[
-                _bar('Ukupna preciznost', _analysis!.overallAccuracy),
-                _bar('Otvaranje', _analysis!.openingAccuracy),
-                _bar('Srednja igra', _analysis!.middlegameAccuracy),
-                _bar('Završnica', _analysis!.endgameAccuracy),
-                _bar('Topovska završnica', _analysis!.rookEndgameAccuracy),
+                _bar(tr('Overall accuracy'), _analysis!.overallAccuracy),
+                _bar(tr('Opening'), _analysis!.openingAccuracy),
+                _bar(tr('Middlegame'), _analysis!.middlegameAccuracy),
+                _bar(tr('Endgame'), _analysis!.endgameAccuracy),
+                _bar(tr('Rook endgame'), _analysis!.rookEndgameAccuracy),
                 const SizedBox(height: 8),
-                Text('Grube greške – otvaranje: ${_analysis!.openingBlunders}, srednja igra: ${_analysis!.middlegameBlunders}, završnica: ${_analysis!.endgameBlunders}'),
-                Text('Greške u vremenskoj oskudici: ${_analysis!.timeTroubleBlunders} · analizirano poteza: ${_analysis!.movesAnalyzed}'),
-                const DisabledReason(reason: 'Ovi podaci se koriste kao ulaz u ML model za personalizovane preporuke zagonetki.'),
+                Text(tr('Blunders – opening: {o}, middlegame: {m}, endgame: {e}', {'o': _analysis!.openingBlunders, 'm': _analysis!.middlegameBlunders, 'e': _analysis!.endgameBlunders})),
+                Text(tr('Time-trouble mistakes: {t} · moves analysed: {n}', {'t': _analysis!.timeTroubleBlunders, 'n': _analysis!.movesAnalyzed})),
+                DisabledReason(reason: tr('This data is an input to the ML model for personalised puzzle recommendations.')),
               ],
-              if (g.analysisStatus == AnalysisStatus.pending) TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Osvježi')),
+              if (g.analysisStatus == AnalysisStatus.pending) TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(tr('Refresh'))),
             ]),
     );
   }

@@ -70,6 +70,9 @@ public class Notification
     public User User { get; set; } = null!;
     public string Title { get; set; } = null!;
     public string Message { get; set; } = null!;
+    /// <summary>Bosnian version of the title (the app can be switched between English and Bosnian).</summary>
+    public string? TitleBs { get; set; }
+    public string? MessageBs { get; set; }
     public NotificationType Type { get; set; }
     public bool IsRead { get; set; }
     public DateTime CreatedAt { get; set; }

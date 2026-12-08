@@ -63,21 +63,23 @@ class _CoachesScreenState extends State<CoachesScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text('Filteri', style: Theme.of(ctx).textTheme.titleLarge),
+              Text(tr('Filters'), style: Theme.of(ctx).textTheme.titleLarge),
               const Spacer(),
               IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close)),
             ]),
             DropdownButtonFormField<int?>(
+              isExpanded: true,
               initialValue: _specializationId,
-              decoration: const InputDecoration(labelText: 'Specijalizacija'),
-              items: [const DropdownMenuItem<int?>(value: null, child: Text('Sve')), for (final s in _specializations) DropdownMenuItem<int?>(value: s.id, child: Text(s.name))],
+              decoration: InputDecoration(labelText: tr('Specialization')),
+              items: [DropdownMenuItem<int?>(value: null, child: Text(tr('All'))), for (final s in _specializations) DropdownMenuItem<int?>(value: s.id, child: Text(s.name))],
               onChanged: (v) => setLocal(() => _specializationId = v),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int?>(
+              isExpanded: true,
               initialValue: _titleId,
-              decoration: const InputDecoration(labelText: 'FIDE titula'),
-              items: [const DropdownMenuItem<int?>(value: null, child: Text('Sve')), for (final t in _titles) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
+              decoration: InputDecoration(labelText: tr('FIDE title')),
+              items: [DropdownMenuItem<int?>(value: null, child: Text(tr('All'))), for (final t in _titles) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
               onChanged: (v) => setLocal(() => _titleId = v),
             ),
             const SizedBox(height: 16),
@@ -86,7 +88,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
                 Navigator.pop(ctx);
                 _loader.reload();
               },
-              child: const Text('Primijeni'),
+              child: Text(tr('Apply')),
             ),
           ]),
         ),
@@ -96,9 +98,9 @@ class _CoachesScreenState extends State<CoachesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Treneri'), actions: [
+        appBar: AppBar(title: Text(tr('Coaches')), actions: [
           IconButton(
-            tooltip: 'Grupne sesije',
+            tooltip: tr('Group sessions'),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GroupSessionsScreen())),
             icon: const Icon(Icons.groups_2_outlined),
           ),
@@ -109,7 +111,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
             child: Row(children: [
               Expanded(
                 child: TextField(
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Pretraga po imenu ili oblasti', isDense: true),
+                  decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Search by name or area'), isDense: true),
                   onChanged: (v) {
                     _debounce?.cancel();
                     _debounce = Timer(const Duration(milliseconds: 400), () {
@@ -119,20 +121,20 @@ class _CoachesScreenState extends State<CoachesScreen> {
                   },
                 ),
               ),
-              IconButton(tooltip: 'Filteri', onPressed: _filters, icon: const Icon(Icons.tune)),
+              IconButton(tooltip: tr('Filters'), onPressed: _filters, icon: const Icon(Icons.tune)),
               PopupMenuButton<String>(
-                tooltip: 'Sortiranje',
+                tooltip: tr('Sort'),
                 icon: const Icon(Icons.sort),
                 initialValue: _sort,
                 onSelected: (v) {
                   _sort = v;
                   _loader.reload();
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'rating', child: Text('Najbolje ocijenjeni')),
-                  PopupMenuItem(value: 'reviews', child: Text('Najviše recenzija')),
-                  PopupMenuItem(value: 'fide', child: Text('FIDE rejting')),
-                  PopupMenuItem(value: 'price', child: Text('Najniža cijena')),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'rating', child: Text(tr('Top rated'))),
+                  PopupMenuItem(value: 'reviews', child: Text(tr('Most reviews'))),
+                  PopupMenuItem(value: 'fide', child: Text(tr('FIDE rating'))),
+                  PopupMenuItem(value: 'price', child: Text(tr('Lowest price'))),
                 ],
               ),
             ]),
@@ -143,7 +145,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
               builder: (context, _) {
                 if (_loader.items.isEmpty && _loader.loading) return const LoadingView();
                 if (_loader.error != null && _loader.items.isEmpty) return ErrorView(message: _loader.error!.message, onRetry: _loader.reload);
-                if (_loader.items.isEmpty) return const EmptyView(message: 'Nema trenera za zadane kriterije.');
+                if (_loader.items.isEmpty) return EmptyView(message: tr('No coaches match the criteria.'));
                 return RefreshIndicator(
                   onRefresh: _loader.reload,
                   child: ListView.builder(
@@ -161,18 +163,26 @@ class _CoachesScreenState extends State<CoachesScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('${c.fideTitleCode ?? ''} ${c.fullName}'.trim(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                Text('${c.specializationName} · FIDE ${c.fideRating}'),
+                                Text('${c.fideTitleCode ?? ''} ${c.fullName}'.trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                Text('${c.specializationName} · FIDE ${c.fideRating}', maxLines: 1, overflow: TextOverflow.ellipsis),
                                 Row(children: [
                                   const Icon(Icons.star, size: 16, color: Colors.amber),
-                                  Text(' ${c.averageRating.toStringAsFixed(1)} (${c.reviewCount}) · ${c.studentCount} učenika'),
+                                  Flexible(
+                                    child: Text(
+                                      ' ${c.averageRating.toStringAsFixed(1)} (${c.reviewCount}) · ${tr('{n} students', {'n': c.studentCount})}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                 ]),
-                                Text('${Fmt.money(c.sessionPriceCents)} / sesija', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                                Text(tr('{price} / session', {'price': Fmt.money(c.sessionPriceCents)}), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
                               ]),
                             ),
+                            const SizedBox(width: 8),
                             FilledButton.tonal(
+                              style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12)),
                               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CoachProfileScreen(coachId: c.id))),
-                              child: const Text('View Profile'),
+                              child: Text(tr('View profile')),
                             ),
                           ]),
                         ),

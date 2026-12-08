@@ -1,4 +1,5 @@
 using Coachess.Model.Exceptions;
+using Coachess.Model.Localization;
 using Coachess.Services.Infrastructure;
 using Microsoft.Extensions.Logging;
 using Stripe;
@@ -59,7 +60,7 @@ public sealed class StripeGateway : IStripeGateway
         catch (StripeException ex)
         {
             _logger.LogError(ex, "Stripe PaymentIntent creation failed");
-            throw new PaymentProviderException("Platni servis trenutno nije dostupan. Pokušajte ponovo za nekoliko minuta.");
+            throw new PaymentProviderException(L.T($"The payment service is currently unavailable. Please try again in a few minutes."));
         }
     }
 
@@ -67,7 +68,7 @@ public sealed class StripeGateway : IStripeGateway
     {
         if (!_settings.StripeSecretKey.StartsWith("sk_test_", StringComparison.Ordinal))
         {
-            throw new BusinessException("Seed uplate se kreiraju isključivo u Stripe sandbox (test) okruženju.");
+            throw new BusinessException(L.T($"Seed payments are created only in the Stripe sandbox (test) environment."));
         }
 
         var intent = await new PaymentIntentService(_client).CreateAsync(new PaymentIntentCreateOptions
@@ -92,7 +93,7 @@ public sealed class StripeGateway : IStripeGateway
         catch (StripeException ex)
         {
             _logger.LogError(ex, "Stripe PaymentIntent {Id} retrieval failed", paymentIntentId);
-            throw new PaymentProviderException("Status plaćanja trenutno nije moguće provjeriti.");
+            throw new PaymentProviderException(L.T($"The payment status cannot be checked right now."));
         }
     }
 
@@ -128,7 +129,7 @@ public sealed class StripeGateway : IStripeGateway
         catch (StripeException ex)
         {
             _logger.LogError(ex, "Stripe refund for {Id} failed", paymentIntentId);
-            throw new PaymentProviderException("Refundacija nije uspjela kod platnog servisa: " + ex.StripeError?.Message);
+            throw new PaymentProviderException(L.T($"The payment service could not process the refund: {ex.StripeError?.Message}"));
         }
     }
 
@@ -136,7 +137,7 @@ public sealed class StripeGateway : IStripeGateway
     {
         if (string.IsNullOrEmpty(_settings.StripeWebhookSecret))
         {
-            throw new BusinessException("Stripe webhook nije konfigurisan.");
+            throw new BusinessException(L.T($"The Stripe webhook is not configured."));
         }
 
         try
@@ -156,7 +157,7 @@ public sealed class StripeGateway : IStripeGateway
         catch (StripeException ex)
         {
             _logger.LogWarning(ex, "Invalid Stripe webhook signature");
-            throw new UnauthorizedAppException("Neispravan potpis webhook poruke.");
+            throw new UnauthorizedAppException("Invalid webhook signature.");
         }
     }
 

@@ -99,7 +99,7 @@ class _ComputerGameScreenState extends State<ComputerGameScreen> {
   }
 
   Future<void> _resign() async {
-    if (!await confirmAction(context, title: 'Predaja', message: 'Predati partiju računaru?', confirmLabel: 'Predaj se', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Resign'), message: tr('Resign the game against the computer?'), confirmLabel: tr('Resign'), destructive: true)) return;
     _finish(widget.playAsWhite ? GameResult.blackWins : GameResult.whiteWins, GameEndReason.resignation);
   }
 
@@ -108,13 +108,7 @@ class _ComputerGameScreenState extends State<ComputerGameScreen> {
     _ticker?.cancel();
     setState(() {
       _over = true;
-      _status = '${result.label} – ${switch (reason) {
-        GameEndReason.checkmate => 'mat',
-        GameEndReason.stalemate => 'pat',
-        GameEndReason.timeout => 'isteklo vrijeme',
-        GameEndReason.resignation => 'predaja',
-        _ => 'nedovoljno materijala'
-      }}';
+      _status = '${result.label} – ${reason.label}';
     });
     if (_moves.isEmpty) return;
     try {
@@ -128,20 +122,20 @@ class _ComputerGameScreenState extends State<ComputerGameScreen> {
         'moveClocksMs': _clocks.join(' '),
       }) as Json);
       if (!mounted) return;
-      showSuccess(context, game.analysisStatus == AnalysisStatus.pending ? 'Partija je sačuvana i poslana na Stockfish analizu.' : 'Partija je sačuvana.');
+      showSuccess(context, game.analysisStatus == AnalysisStatus.pending ? tr('The game was saved and sent for Stockfish analysis.') : tr('The game was saved.'));
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Partija završena'),
+          title: Text(tr('Game over')),
           content: Text(_status),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Zatvori')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Close'))),
             FilledButton(
               onPressed: () {
                 Navigator.pop(ctx);
                 Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => GameReviewScreen(gameId: game.id)));
               },
-              child: const Text('Pregled partije'),
+              child: Text(tr('Review game')),
             ),
           ],
         ),
@@ -167,15 +161,15 @@ class _ComputerGameScreenState extends State<ComputerGameScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text('Računar (nivo ${widget.level}) · ${widget.timeControl.name}')),
+      appBar: AppBar(title: Text('${tr('Computer (level {n})', {'n': widget.level})} · ${widget.timeControl.name}')),
       body: ListView(padding: const EdgeInsets.all(12), children: [
-        clock(widget.playAsWhite ? 'Računar' : 'Vi', !widget.playAsWhite),
+        clock(widget.playAsWhite ? tr('Computer') : tr('You'), !widget.playAsWhite),
         ChessBoardView(fen: _position.fen, whiteBottom: widget.playAsWhite, interactive: myTurn, onMove: _onMove, lastMove: _moves.isEmpty ? null : _moves.last),
-        clock(widget.playAsWhite ? 'Vi' : 'Računar', widget.playAsWhite),
-        if (_thinking) const Center(child: Text('Računar razmišlja...')),
+        clock(widget.playAsWhite ? tr('You') : tr('Computer'), widget.playAsWhite),
+        if (_thinking) Center(child: Text(tr('The computer is thinking...'))),
         if (_over) Center(child: Text(_status, style: Theme.of(context).textTheme.titleMedium)),
         const SizedBox(height: 12),
-        OutlinedButton.icon(onPressed: _over ? null : _resign, icon: const Icon(Icons.flag), label: const Text('Predaj se')),
+        OutlinedButton.icon(onPressed: _over ? null : _resign, icon: const Icon(Icons.flag), label: Text(tr('Resign'))),
       ]),
     );
   }

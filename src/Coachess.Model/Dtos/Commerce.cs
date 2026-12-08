@@ -42,35 +42,35 @@ public class TournamentSearch : BaseSearch
 
 public class TournamentUpsertRequest
 {
-    [Required(ErrorMessage = "Naziv turnira je obavezan.")]
-    [StringLength(150, MinimumLength = 3, ErrorMessage = "Naziv mora imati između 3 i 150 znakova.")]
+    [Required(ErrorMessage = "Tournament name is required.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "The name must have between 3 and 150 characters.")]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(2000, ErrorMessage = "Opis može imati najviše 2000 znakova.")]
+    [StringLength(2000, ErrorMessage = "The description can have at most 2000 characters.")]
     public string? Description { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite format turnira.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a tournament format.")]
     public int TournamentFormatId { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite vremensku kontrolu.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a time control.")]
     public int TimeControlId { get; set; }
 
-    [Range(1, 15, ErrorMessage = "Broj rundi mora biti između 1 i 15.")]
+    [Range(1, 15, ErrorMessage = "The number of rounds must be between 1 and 15.")]
     public int Rounds { get; set; }
 
-    [Range(2, 512, ErrorMessage = "Maksimalan broj igrača mora biti između 2 i 512.")]
+    [Range(2, 512, ErrorMessage = "The maximum number of players must be between 2 and 512.")]
     public int MaxPlayers { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "Kotizacija mora biti između 0 i 1000,00 EUR (u centima).")]
+    [Range(0, 100000, ErrorMessage = "The entry fee must be between 0 and 1000.00 EUR (in cents).")]
     public long EntryFeeCents { get; set; }
 
-    [Range(0, 10000000, ErrorMessage = "Nagradni fond mora biti između 0 i 100000,00 EUR (u centima).")]
+    [Range(0, 10000000, ErrorMessage = "The prize fund must be between 0 and 100000.00 EUR (in cents).")]
     public long PrizeFundCents { get; set; }
 
-    [Required(ErrorMessage = "Datum početka je obavezan.")]
+    [Required(ErrorMessage = "Start date is required.")]
     public DateTime StartsAt { get; set; }
 
-    [Required(ErrorMessage = "Rok za registraciju je obavezan.")]
+    [Required(ErrorMessage = "Registration deadline is required.")]
     public DateTime RegistrationDeadline { get; set; }
 
     public bool IsPremiumFreeEntry { get; set; }
@@ -80,10 +80,10 @@ public class TournamentUpsertRequest
 
 public class ChangeTournamentStatusRequest
 {
-    [EnumDataType(typeof(TournamentStatus), ErrorMessage = "Nepoznat status turnira.")]
+    [EnumDataType(typeof(TournamentStatus), ErrorMessage = "Unknown tournament status.")]
     public TournamentStatus Status { get; set; }
 
-    [StringLength(500, ErrorMessage = "Razlog može imati najviše 500 znakova.")]
+    [StringLength(500, ErrorMessage = "The reason can have at most 500 characters.")]
     public string? Reason { get; set; }
 }
 
@@ -130,10 +130,10 @@ public class PaymentConfigDto
 
 public class CreatePaymentRequest
 {
-    [EnumDataType(typeof(PaymentPurpose), ErrorMessage = "Nepoznata svrha plaćanja.")]
+    [EnumDataType(typeof(PaymentPurpose), ErrorMessage = "Unknown payment purpose.")]
     public PaymentPurpose Purpose { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Stavka za plaćanje nije odabrana.")]
+    [Range(1, int.MaxValue, ErrorMessage = "No item to pay was selected.")]
     public int ReferenceId { get; set; }
 }
 
@@ -195,11 +195,11 @@ public class PaymentSearch : BaseSearch
 
 public class RefundRequest
 {
-    [Range(1, 10000000, ErrorMessage = "Iznos refundacije mora biti veći od 0 (u centima).")]
+    [Range(1, 10000000, ErrorMessage = "The refund amount must be greater than 0 (in cents).")]
     public long? AmountCents { get; set; }
 
-    [Required(ErrorMessage = "Razlog refundacije je obavezan.")]
-    [StringLength(500, MinimumLength = 5, ErrorMessage = "Razlog mora imati između 5 i 500 znakova.")]
+    [Required(ErrorMessage = "A refund reason is required.")]
+    [StringLength(500, MinimumLength = 5, ErrorMessage = "The reason must have between 5 and 500 characters.")]
     public string Reason { get; set; } = string.Empty;
 }
 
@@ -256,7 +256,7 @@ public class SubscriptionDto
 
 public class CreateSubscriptionRequest
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite plan pretplate.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a subscription plan.")]
     public int SubscriptionPlanId { get; set; }
 }
 

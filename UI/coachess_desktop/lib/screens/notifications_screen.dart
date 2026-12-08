@@ -69,7 +69,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           child: Column(children: [
             Row(children: [
               SegmentedButton<bool?>(
-                segments: const [ButtonSegment(value: null, label: Text('Sve')), ButtonSegment(value: false, label: Text('Nepročitane')), ButtonSegment(value: true, label: Text('Pročitane'))],
+                segments: [ButtonSegment(value: null, label: Text(tr('All'))), ButtonSegment(value: false, label: Text(tr('Unread'))), ButtonSegment(value: true, label: Text(tr('Read')))],
                 selected: {_isRead},
                 onSelectionChanged: (s) {
                   setState(() => _isRead = s.first);
@@ -78,14 +78,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 },
               ),
               const Spacer(),
-              OutlinedButton.icon(onPressed: _markAll, icon: const Icon(Icons.done_all), label: const Text('Označi sve kao pročitano')),
+              OutlinedButton.icon(onPressed: _markAll, icon: const Icon(Icons.done_all), label: Text(tr('Mark all as read'))),
             ]),
             const SizedBox(height: 8),
             Expanded(
               child: _result == null
                   ? const LoadingView()
                   : _result!.items.isEmpty
-                      ? const EmptyView(message: 'Nema obavještenja.', icon: Icons.notifications_none)
+                      ? EmptyView(message: tr('No notifications.'), icon: Icons.notifications_none)
                       : ListView.separated(
                           itemCount: _result!.items.length,
                           separatorBuilder: (_, _) => const Divider(height: 1),
@@ -96,7 +96,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               title: Text(n.title, style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold)),
                               subtitle: Text('${n.message}\n${Fmt.dateTime(n.createdAt)}'),
                               isThreeLine: true,
-                              trailing: n.isRead ? null : TextButton(onPressed: () => _markRead(n), child: const Text('Označi pročitano')),
+                              trailing: n.isRead ? null : TextButton(onPressed: () => _markRead(n), child: Text(tr('Mark as read'))),
                             );
                           },
                         ),

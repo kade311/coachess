@@ -51,15 +51,15 @@ class _CoachVerificationScreenState extends State<CoachVerificationScreen> {
 
   Future<void> _approve() async {
     final c = _selected!;
-    if (!await confirmAction(context, title: 'Odobravanje profila', message: 'Odobriti i objaviti profil trenera ${c.fullName}? Profil će postati vidljiv svim korisnicima.', confirmLabel: 'Odobri i objavi')) return;
-    await _act(() => _api.post('/api/coaches/verifications/${c.id}/approve'), 'Profil trenera ${c.fullName} je odobren i objavljen.');
+    if (!await confirmAction(context, title: tr('Approve profile'), message: tr('Approve and publish the coach profile of {name}? The profile will become visible to all users.', {'name': c.fullName}), confirmLabel: tr('Approve and publish'))) return;
+    await _act(() => _api.post('/api/coaches/verifications/${c.id}/approve'), tr('The coach profile of {name} was approved and published.', {'name': c.fullName}));
   }
 
   Future<void> _reject() async {
     final c = _selected!;
-    final reason = await askReason(context, title: 'Odbijanje prijave', hint: 'Npr. FIDE certifikat nije čitljiv, pošaljite novu kopiju.', confirmLabel: 'Odbij prijavu');
+    final reason = await askReason(context, title: tr('Reject application'), hint: tr('E.g. the FIDE certificate is not readable, please send a new copy.'), confirmLabel: tr('Reject application'));
     if (reason == null) return;
-    await _act(() => _api.post('/api/coaches/verifications/${c.id}/reject', {'reason': reason}), 'Prijava je odbijena, a trener je obaviješten o razlogu.');
+    await _act(() => _api.post('/api/coaches/verifications/${c.id}/reject', {'reason': reason}), tr('The application was rejected and the coach was told the reason.'));
   }
 
   Future<void> _act(Future<dynamic> Function() call, String success) async {
@@ -86,17 +86,17 @@ class _CoachVerificationScreenState extends State<CoachVerificationScreen> {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(children: [
-              SearchField(width: double.infinity, hint: 'Pretraga po imenu ili FIDE ID', onChanged: (v) {
+              SearchField(width: double.infinity, hint: tr('Search by name or FIDE ID'), onChanged: (v) {
                 _search = v;
                 _page = 1;
                 _loadList();
               }),
               const SizedBox(height: 12),
               DropdownFilter<VerificationStatus>(
-                label: 'Status zahtjeva',
+                label: tr('Application status'),
                 width: double.infinity,
                 value: _status,
-                items: {null: 'Svi statusi', for (final s in VerificationStatus.values) s: s.label},
+                items: {null: tr('All statuses'), for (final s in VerificationStatus.values) s: s.label},
                 onChanged: (v) {
                   _status = v;
                   _page = 1;
@@ -108,14 +108,14 @@ class _CoachVerificationScreenState extends State<CoachVerificationScreen> {
                 child: _loading && _result == null
                     ? const LoadingView()
                     : (_result?.items.isEmpty ?? true)
-                        ? const EmptyView(message: 'Nema zahtjeva za zadane filtere.')
+                        ? EmptyView(message: tr('No applications match the filters.'))
                         : ListView(children: [
                             for (final c in _result!.items)
                               ListTile(
                                 selected: _selected?.id == c.id,
                                 leading: AuthImage(fileId: c.profileImageId, circle: true, size: 40, fallbackText: c.fullName),
                                 title: Text(c.fullName),
-                                subtitle: Text('${c.fideTitleCode ?? 'bez titule'} · FIDE ${c.fideRating} · ${Fmt.date(c.submittedAt)}'),
+                                subtitle: Text('${c.fideTitleCode ?? tr('no title')} · FIDE ${c.fideRating} · ${Fmt.date(c.submittedAt)}'),
                                 trailing: StatusChip(c.status),
                                 onTap: () => _select(c.id),
                               ),
@@ -133,7 +133,7 @@ class _CoachVerificationScreenState extends State<CoachVerificationScreen> {
         child: Card(
           margin: const EdgeInsets.fromLTRB(0, 16, 16, 16),
           child: _selected == null
-              ? const EmptyView(message: 'Odaberite prijavu sa liste da biste vidjeli detalje.', icon: Icons.touch_app_outlined)
+              ? EmptyView(message: tr('Select an application from the list to see its details.'), icon: Icons.touch_app_outlined)
               : _details(_selected!),
         ),
       ),
@@ -155,44 +155,44 @@ class _CoachVerificationScreenState extends State<CoachVerificationScreen> {
         StatusChip(c.status),
       ]),
       const Divider(height: 32),
-      InfoRow(icon: Icons.workspace_premium_outlined, label: 'FIDE titula', value: c.fideTitleName ?? 'Bez titule'),
+      InfoRow(icon: Icons.workspace_premium_outlined, label: tr('FIDE title'), value: c.fideTitleName ?? tr('No title')),
       InfoRow(icon: Icons.badge_outlined, label: 'FIDE ID', value: c.fideId ?? '—'),
-      InfoRow(icon: Icons.trending_up, label: 'FIDE rejting', value: '${c.fideRating}'),
-      InfoRow(icon: Icons.flag_outlined, label: 'Država', value: c.countryName ?? '—'),
-      InfoRow(icon: Icons.history_edu, label: 'Iskustvo', value: '${c.yearsExperience} godina'),
-      InfoRow(icon: Icons.school_outlined, label: 'Specijalizacija', value: c.specializationName),
-      InfoRow(icon: Icons.event, label: 'Prijava poslana', value: Fmt.dateTime(c.submittedAt)),
-      if (c.reviewedAt != null) InfoRow(icon: Icons.fact_check_outlined, label: 'Obradio', value: '${c.reviewedByName ?? '—'}, ${Fmt.dateTime(c.reviewedAt!)}'),
-      if (c.rejectionReason != null) InfoRow(icon: Icons.report_outlined, label: 'Razlog odbijanja', value: c.rejectionReason!),
-      const SectionTitle('Biografija'),
+      InfoRow(icon: Icons.trending_up, label: tr('FIDE rating'), value: '${c.fideRating}'),
+      InfoRow(icon: Icons.flag_outlined, label: tr('Country'), value: c.countryName ?? '—'),
+      InfoRow(icon: Icons.history_edu, label: tr('Experience'), value: tr('{n} years', {'n': c.yearsExperience})),
+      InfoRow(icon: Icons.school_outlined, label: tr('Specialization'), value: c.specializationName),
+      InfoRow(icon: Icons.event, label: tr('Application sent'), value: Fmt.dateTime(c.submittedAt)),
+      if (c.reviewedAt != null) InfoRow(icon: Icons.fact_check_outlined, label: tr('Reviewed by'), value: '${c.reviewedByName ?? '—'}, ${Fmt.dateTime(c.reviewedAt!)}'),
+      if (c.rejectionReason != null) InfoRow(icon: Icons.report_outlined, label: tr('Rejection reason'), value: c.rejectionReason!),
+      SectionTitle(tr('Biography')),
       Text(c.biography),
-      if (c.methodology != null) ...[const SectionTitle('Metodologija'), Text(c.methodology!)],
-      if (c.competitiveExperience != null) ...[const SectionTitle('Takmičarsko iskustvo'), Text(c.competitiveExperience!)],
-      const SectionTitle('Dostavljeni dokumenti'),
-      if (c.documents.isEmpty) const Text('Kandidat nije dostavio dokumente.'),
+      if (c.methodology != null) ...[SectionTitle(tr('Methodology')), Text(c.methodology!)],
+      if (c.competitiveExperience != null) ...[SectionTitle(tr('Competitive experience')), Text(c.competitiveExperience!)],
+      SectionTitle(tr('Submitted documents')),
+      if (c.documents.isEmpty) Text(tr('The applicant has not submitted any documents.')),
       for (final d in c.documents)
         ListTile(
           leading: Icon(d.contentType == 'application/pdf' ? Icons.picture_as_pdf : Icons.image_outlined),
           title: Text(d.documentTypeName),
           subtitle: Text('${d.fileName} · ${(d.sizeBytes / 1024).toStringAsFixed(0)} KB · ${Fmt.date(d.uploadedAt)}'),
-          trailing: OutlinedButton.icon(onPressed: () => openDocument(context, _api, d.id, d.fileName), icon: const Icon(Icons.open_in_new), label: const Text('Otvori')),
+          trailing: OutlinedButton.icon(onPressed: () => openDocument(context, _api, d.id, d.fileName), icon: const Icon(Icons.open_in_new), label: Text(tr('Open'))),
         ),
       const SizedBox(height: 24),
       Row(children: [
         FilledButton.icon(
           onPressed: pending && !_busy && c.documents.isNotEmpty ? _approve : null,
           icon: const Icon(Icons.check),
-          label: const Text('Odobri i objavi profil'),
+          label: Text(tr('Approve and publish profile')),
         ),
         const SizedBox(width: 12),
         OutlinedButton.icon(
           onPressed: pending && !_busy ? _reject : null,
           icon: const Icon(Icons.close),
-          label: const Text('Odbij prijavu'),
+          label: Text(tr('Reject application')),
         ),
       ]),
-      if (!pending) const DisabledReason(reason: 'Prijava je već obrađena – odobreni ili odbijeni zahtjev nije moguće ponovo mijenjati.'),
-      if (pending && c.documents.isEmpty) const DisabledReason(reason: 'Odobravanje nije moguće dok kandidat ne dostavi dokumente.'),
+      if (!pending) DisabledReason(reason: tr('This application was already reviewed – an approved or rejected application cannot be changed.')),
+      if (pending && c.documents.isEmpty) DisabledReason(reason: tr('It cannot be approved until the applicant submits documents.')),
     ]);
   }
 }

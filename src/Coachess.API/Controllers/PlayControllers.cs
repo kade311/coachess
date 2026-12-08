@@ -1,5 +1,6 @@
 using Coachess.Model.Common;
 using Coachess.Model.Dtos;
+using Coachess.Model.Localization;
 using Coachess.Services.Recommender;
 using Coachess.Services.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -67,7 +68,7 @@ public sealed class RecommenderAdminController(IRecommenderAdminService admin) :
     public async Task<IActionResult> Train()
     {
         await admin.RequestTrainingAsync();
-        return Accepted(new { message = "Zahtjev za treniranje je poslan Worker servisu. Novi model će se pojaviti u listi nakon završetka." });
+        return Accepted(new { message = L.T($"The training request was sent to the Worker service. The new model will appear in the list when training finishes.") });
     }
 
     [HttpGet("stats")]

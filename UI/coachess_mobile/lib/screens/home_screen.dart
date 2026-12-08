@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final user = context.watch<AuthState>().user!;
     return Scaffold(
-      appBar: AppBar(title: Text('Zdravo, ${user.firstName}!'), actions: [
+      appBar: AppBar(title: Text(tr('Hi, {name}!', {'name': user.firstName})), actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Chip(avatar: const Icon(Icons.trending_up, size: 18), label: Text('${user.rating}')),
@@ -72,16 +72,16 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_loading && _recommendation == null) const LoadingView(),
           if (_error != null) ErrorView(message: _error!.message, onRetry: _load),
           if (_recommendation != null) _RecommendationCard(recommendation: _recommendation!, onDone: _load),
-          const SectionTitle('Brze akcije'),
+          SectionTitle(tr('Quick actions')),
           Row(children: [
-            _QuickAction(icon: Icons.person_search, label: 'Find a coach', onTap: () => widget.onNavigate(1)),
-            _QuickAction(icon: Icons.bolt, label: 'Compete live', onTap: () => widget.onNavigate(3)),
-            _QuickAction(icon: Icons.menu_book, label: 'Courses & drills', onTap: () => widget.onNavigate(2)),
-            _QuickAction(icon: Icons.emoji_events, label: 'Turniri', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TournamentsScreen()))),
+            _QuickAction(icon: Icons.person_search, label: tr('Find a coach'), onTap: () => widget.onNavigate(1)),
+            _QuickAction(icon: Icons.bolt, label: tr('Compete live'), onTap: () => widget.onNavigate(3)),
+            _QuickAction(icon: Icons.menu_book, label: tr('Courses & drills'), onTap: () => widget.onNavigate(2)),
+            _QuickAction(icon: Icons.emoji_events, label: tr('Tournaments'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TournamentsScreen()))),
           ]),
-          SectionTitle('Popularni treneri', trailing: TextButton(onPressed: () => widget.onNavigate(1), child: const Text('Svi'))),
+          SectionTitle(tr('Popular coaches'), trailing: TextButton(onPressed: () => widget.onNavigate(1), child: Text(tr('All')))),
           SizedBox(
-            height: 170,
+            height: 196,
             child: ListView(scrollDirection: Axis.horizontal, children: [
               for (final c in _coaches)
                 SizedBox(
@@ -94,8 +94,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(children: [
                           AuthImage(fileId: c.profileImageId, circle: true, size: 56, fallbackText: c.fullName),
                           const SizedBox(height: 6),
-                          Text('${c.fideTitleCode ?? ''} ${c.fullName}'.trim(), maxLines: 2, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          Text(c.specializationName, style: const TextStyle(fontSize: 12)),
+                          Text('${c.fideTitleCode ?? ''} ${c.fullName}'.trim(), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(c.specializationName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                          const Spacer(),
                           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                             const Icon(Icons.star, size: 14, color: Colors.amber),
                             Text(' ${c.averageRating.toStringAsFixed(1)}', style: const TextStyle(fontSize: 12)),
@@ -108,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ]),
           ),
           if (_content.isNotEmpty) ...[
-            const SectionTitle('Lekcije za tebe'),
+            SectionTitle(tr('Lessons for you')),
             for (final c in _content)
               Card(
                 child: ListTile(
@@ -120,13 +121,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
           ],
-          const SectionTitle('Zajednica'),
+          SectionTitle(tr('Community')),
           Row(children: [
             Expanded(
               child: Card(
                 child: ListTile(
                   leading: const Icon(Icons.people),
-                  title: const Text('Friends'),
+                  title: Text(tr('Friends')),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FriendsScreen())),
                 ),
               ),
@@ -135,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Card(
                 child: ListTile(
                   leading: const Icon(Icons.groups),
-                  title: const Text('Clubs'),
+                  title: Text(tr('Clubs')),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClubsScreen())),
                 ),
               ),
@@ -189,7 +190,7 @@ class _RecommendationCard extends StatelessWidget {
           Row(children: [
             const Icon(Icons.auto_awesome),
             const SizedBox(width: 8),
-            Text('Preporučena zagonetka', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(tr('Recommended puzzle'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
           ]),
           const SizedBox(height: 8),
           Text(recommendation.headline, style: const TextStyle(fontStyle: FontStyle.italic)),
@@ -204,14 +205,14 @@ class _RecommendationCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(p.goal, style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 4),
-                Text('Šansa za uspjeh: ${(recommendation.predictedSuccess * 100).round()}% · +${recommendation.expectedRatingGain} ELO', style: const TextStyle(fontSize: 12)),
+                Text(tr('Chance of success: {p}% · +{gain} ELO', {'p': (recommendation.predictedSuccess * 100).round(), 'gain': recommendation.expectedRatingGain}), style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 FilledButton(
                   onPressed: () async {
                     await Navigator.push(context, MaterialPageRoute(builder: (_) => PuzzleSolverScreen(puzzles: [p], mode: PuzzleMode.recommended, recommendationLogId: recommendation.recommendationLogId)));
                     onDone();
                   },
-                  child: const Text('Riješi zagonetku'),
+                  child: Text(tr('Solve the puzzle')),
                 ),
               ]),
             ),

@@ -1,7 +1,8 @@
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,7 +22,7 @@ public interface IRefundProcessor
 
 public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe, CoachessSettings settings) : IRefundProcessor
 {
-    public const string DashboardRefundReason = "Refundacija pokrenuta iz Stripe Dashboard-a";
+    public const string DashboardRefundReason = "Refund started from the Stripe Dashboard";
 
     public async Task<long> RefundRemainingAsync(IEnumerable<Payment> payments, string reason, int? processedByUserId)
     {
@@ -42,13 +43,13 @@ public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe,
     {
         if (payment.Status is not (PaymentStatus.Succeeded or PaymentStatus.PartiallyRefunded))
         {
-            throw new BusinessException("Refundirati se mogu samo uspješno naplaćene uplate.");
+            throw new BusinessException(L.T($"Only successfully charged payments can be refunded."));
         }
 
         var remaining = payment.AmountChargedCents - payment.RefundedAmountCents;
         if (amountCents <= 0 || amountCents > remaining)
         {
-            throw new ValidationAppException("AmountCents", $"Iznos refundacije mora biti između 0,01 i {remaining / 100m:0.00} {payment.Currency.ToUpperInvariant()} (stvarno naplaćeni iznos umanjen za prethodne povrate).");
+            throw new ValidationAppException("AmountCents", L.T($"The refund amount must be between 0.01 and {remaining / 100m:0.00} {payment.Currency.ToUpperInvariant()} (the amount actually charged minus earlier refunds)."));
         }
 
         var refundNumber = payment.Refunds.Count + 1;
@@ -56,7 +57,7 @@ public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe,
         var status = MapStatus(result.Status);
         if (status == RefundStatus.Failed)
         {
-            throw new PaymentProviderException("Platni servis je odbio refundaciju.");
+            throw new PaymentProviderException(L.T($"The payment service rejected the refund."));
         }
 
         AddRefund(payment, result.Id, amountCents, reason, status, processedByUserId);
@@ -110,7 +111,7 @@ public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe,
             payment.RefundedAmountCents = Math.Max(0, payment.RefundedAmountCents - refund.AmountCents);
             RecalculateAfterRefund(payment);
             AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, previousPaymentStatus.ToString(), payment.Status.ToString(), null,
-                $"Stripe refundacija {refund.StripeRefundId} nije uspjela – iznos je vraćen u saldo uplate");
+                $"Stripe refund {refund.StripeRefundId} failed – the amount was returned to the payment balance");
         }
 
         return new RefundStatusChange(refund, previous);
@@ -156,7 +157,7 @@ public sealed class RefundProcessor(CoachessDbContext db, IStripeGateway stripe,
         payment.RefundedAmountCents += amountCents;
         RecalculateAfterRefund(payment);
         AuditTrail.Record(db, AuditEntityType.Payment, payment.Id, previousStatus.ToString(), payment.Status.ToString(), processedByUserId,
-            status == RefundStatus.Pending ? $"{reason} (refundacija u obradi kod Stripe-a)" : reason);
+            status == RefundStatus.Pending ? $"{reason} (refund being processed by Stripe)" : reason);
         return refund;
     }
 

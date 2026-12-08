@@ -1,6 +1,7 @@
 using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
 using Coachess.Services.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -33,7 +34,7 @@ public sealed class AuthController(IAuthService auth, IReferenceService<Country>
     public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request)
     {
         await auth.ForgotPasswordAsync(request);
-        return Ok(new { message = "Ako račun postoji, kod za reset lozinke je poslan na e-mail." });
+        return Ok(new { message = L.T($"If the account exists, a password reset code has been sent to its e-mail.") });
     }
 
     [AllowAnonymous]
@@ -41,7 +42,7 @@ public sealed class AuthController(IAuthService auth, IReferenceService<Country>
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
     {
         await auth.ResetPasswordAsync(request);
-        return Ok(new { message = "Lozinka je uspješno promijenjena. Prijavite se novom lozinkom." });
+        return Ok(new { message = L.T($"Your password has been changed. Sign in with the new password.") });
     }
 
     [HttpPost("logout")]
@@ -55,7 +56,7 @@ public sealed class AuthController(IAuthService auth, IReferenceService<Country>
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
     {
         await auth.ChangePasswordAsync(request);
-        return Ok(new { message = "Lozinka je uspješno promijenjena." });
+        return Ok(new { message = L.T($"Your password has been changed.") });
     }
 }
 

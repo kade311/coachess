@@ -3,8 +3,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -81,7 +82,7 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
 
     public async Task<PuzzleDto> GetAsync(int id)
     {
-        var puzzle = await VisibleQuery().Where(p => p.Id == id).Select(Details).FirstOrDefaultAsync() ?? throw new NotFoundException("Zagonetka nije pronađena.");
+        var puzzle = await VisibleQuery().Where(p => p.Id == id).Select(Details).FirstOrDefaultAsync() ?? throw new NotFoundException(L.T($"Puzzle not found."));
         return Finish(puzzle);
     }
 
@@ -94,7 +95,7 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
             var ids = await db.Puzzles.AsNoTracking().Where(p => p.IsActive && p.ClubId == null).OrderBy(p => p.Id).Select(p => p.Id).ToListAsync();
             if (ids.Count == 0)
             {
-                throw new NotFoundException("Trenutno nema dostupnih zagonetki.");
+                throw new NotFoundException(L.T($"There are no puzzles available right now."));
             }
 
             return ids[(int)(day.Ticks / TimeSpan.TicksPerDay % ids.Count)];
@@ -116,7 +117,7 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
         var max = request.MaxRating ?? (request.Mode is PuzzleMode.Rush or PuzzleMode.Survival ? rating + 500 : 4000);
         if (min > max)
         {
-            throw new ValidationAppException(nameof(request.MinRating), "Minimalni rejting mora biti manji od maksimalnog.");
+            throw new ValidationAppException(nameof(request.MinRating), L.T($"The minimum rating must be lower than the maximum."));
         }
 
         query = query.Where(p => p.Rating >= min && p.Rating <= max);
@@ -137,7 +138,7 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
 
     public async Task<PuzzleDto> UpdateAsync(int id, PuzzleUpsertRequest request)
     {
-        var entity = await db.Puzzles.FirstOrDefaultAsync(p => p.Id == id) ?? throw new NotFoundException("Zagonetka nije pronađena.");
+        var entity = await db.Puzzles.FirstOrDefaultAsync(p => p.Id == id) ?? throw new NotFoundException(L.T($"Puzzle not found."));
         await EnsureCanManageAsync(entity.ClubId);
         await ApplyAsync(entity, request);
         await db.SaveChangesAsync();
@@ -146,11 +147,11 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
 
     public async Task DeleteAsync(int id)
     {
-        var entity = await db.Puzzles.FirstOrDefaultAsync(p => p.Id == id) ?? throw new NotFoundException("Zagonetka nije pronađena.");
+        var entity = await db.Puzzles.FirstOrDefaultAsync(p => p.Id == id) ?? throw new NotFoundException(L.T($"Puzzle not found."));
         await EnsureCanManageAsync(entity.ClubId);
         if (await db.PuzzleAttempts.AnyAsync(a => a.PuzzleId == id) || await db.RecommendationLogs.AnyAsync(r => r.PuzzleId == id))
         {
-            throw new ConflictException("Zagonetka ima evidentirane pokušaje koji se koriste za treniranje modela preporuke, pa se ne može obrisati. Deaktivirajte je umjesto brisanja.");
+            throw new ConflictException(L.T($"The puzzle has recorded attempts that are used to train the recommendation model, so it cannot be deleted. Deactivate it instead."));
         }
 
         db.Puzzles.Remove(entity);
@@ -161,19 +162,19 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
     {
         var userId = currentUser.UserId;
         var puzzle = await VisibleQuery().Where(p => p.Id == puzzleId && p.IsActive).Select(p => new { p.Id, p.Rating }).FirstOrDefaultAsync()
-                     ?? throw new NotFoundException("Zagonetka nije pronađena.");
+                     ?? throw new NotFoundException(L.T($"Puzzle not found."));
         var isPremium = await Premium.IsPremiumAsync(db, userId);
         var today = DateTime.UtcNow.Date;
         var attemptsToday = await db.PuzzleAttempts.CountAsync(a => a.UserId == userId && a.CreatedAt >= today);
         if (!isPremium && request.Mode != PuzzleMode.Daily && attemptsToday >= settings.FreeDailyPuzzleLimit)
         {
-            throw new ForbiddenException($"Dostigli ste dnevni limit od {settings.FreeDailyPuzzleLimit} zagonetki. Coachess Premium donosi neograničene zagonetke.");
+            throw new ForbiddenException(L.T($"You have reached the daily limit of {settings.FreeDailyPuzzleLimit} puzzles. Coachess Premium gives you unlimited puzzles."));
         }
 
         if (request.RecommendationLogId.HasValue &&
             !await db.RecommendationLogs.AnyAsync(r => r.Id == request.RecommendationLogId && r.UserId == userId && r.PuzzleId == puzzleId))
         {
-            throw new ValidationAppException(nameof(request.RecommendationLogId), "Preporuka ne pripada ovoj zagonetki.");
+            throw new ValidationAppException(nameof(request.RecommendationLogId), L.T($"The recommendation does not belong to this puzzle."));
         }
 
         var user = await db.Users.FirstAsync(u => u.Id == userId);
@@ -195,7 +196,7 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
             CreatedAt = DateTime.UtcNow
         });
         await db.SaveChangesAsync();
-        cache.Remove(Recommender.RecommendationCache.ForUser(userId));
+        Recommender.RecommendationCache.Invalidate(cache, userId);
         var (streak, _) = await StreakAsync(userId);
         return new PuzzleAttemptResultDto
         {
@@ -288,7 +289,7 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
 
         if (clubId is null || !await db.ClubMemberships.AnyAsync(m => m.ClubId == clubId && m.UserId == currentUser.UserId && m.Role == ClubRole.Admin))
         {
-            throw new ForbiddenException("Samo administrator platforme ili administrator kluba može upravljati ovom zagonetkom.");
+            throw new ForbiddenException(L.T($"Only a platform administrator or a club administrator can manage this puzzle."));
         }
     }
 
@@ -297,13 +298,13 @@ public sealed class PuzzleService(CoachessDbContext db, ICurrentUserService curr
         await EnsureCanManageAsync(request.ClubId);
         if (!await db.PuzzleThemes.AnyAsync(t => t.Id == request.PuzzleThemeId))
         {
-            throw new ValidationAppException(nameof(request.PuzzleThemeId), "Odabrani motiv ne postoji.");
+            throw new ValidationAppException(nameof(request.PuzzleThemeId), L.T($"The selected theme does not exist."));
         }
 
         var moves = request.SolutionMoves.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (moves.Length % 2 == 0)
         {
-            throw new ValidationAppException(nameof(request.SolutionMoves), "Rješenje mora imati neparan broj poteza (potez igrača, odgovor, potez igrača...).");
+            throw new ValidationAppException(nameof(request.SolutionMoves), L.T($"The solution must have an odd number of moves (player move, reply, player move...)."));
         }
 
         entity.Title = request.Title.Trim();

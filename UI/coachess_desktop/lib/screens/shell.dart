@@ -24,18 +24,18 @@ class AdminShell extends StatefulWidget {
 class _AdminShellState extends State<AdminShell> {
   int _index = 0;
 
-  static const _items = [
-    (Icons.dashboard_outlined, 'Dashboard'),
-    (Icons.verified_user_outlined, 'Verifikacija trenera'),
-    (Icons.emoji_events_outlined, 'Turniri'),
-    (Icons.extension_outlined, 'Sadržaj i zagonetke'),
-    (Icons.receipt_long_outlined, 'Stripe transakcije'),
-    (Icons.event_note_outlined, 'Rezervacije'),
-    (Icons.people_outline, 'Korisnici'),
-    (Icons.psychology_outlined, 'Sistem preporuke'),
-    (Icons.tune, 'Šifarnici'),
-    (Icons.notifications_outlined, 'Obavještenja'),
-    (Icons.manage_accounts_outlined, 'Moj profil'),
+  static List<(IconData, String)> get _items => [
+    (Icons.dashboard_outlined, tr('Dashboard')),
+    (Icons.verified_user_outlined, tr('Coach verification')),
+    (Icons.emoji_events_outlined, tr('Tournaments')),
+    (Icons.extension_outlined, tr('Content and puzzles')),
+    (Icons.receipt_long_outlined, tr('Stripe transactions')),
+    (Icons.event_note_outlined, tr('Bookings')),
+    (Icons.people_outline, tr('Users')),
+    (Icons.psychology_outlined, tr('Recommender system')),
+    (Icons.tune, tr('Reference data')),
+    (Icons.notifications_outlined, tr('Notifications')),
+    (Icons.manage_accounts_outlined, tr('My profile')),
   ];
 
   @override
@@ -59,7 +59,7 @@ class _AdminShellState extends State<AdminShell> {
       };
 
   Future<void> _logout() async {
-    if (!await confirmAction(context, title: 'Odjava', message: 'Da li se želite odjaviti iz administratorskog panela?', confirmLabel: 'Odjavi se')) return;
+    if (!await confirmAction(context, title: tr('Sign out'), message: tr('Do you want to sign out of the admin panel?'), confirmLabel: tr('Sign out'))) return;
     if (!mounted) return;
     context.read<NotificationPoller>().stop();
     await context.read<AuthState>().logout();
@@ -89,7 +89,7 @@ class _AdminShellState extends State<AdminShell> {
                   selected: i == _index,
                   selectedTileColor: Colors.white24,
                   leading: Icon(_items[i].$1, color: Colors.white),
-                  title: Text(_items[i].$2, style: const TextStyle(color: Colors.white)),
+                  title: Text(_items[i].$2, style: const TextStyle(color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
                   trailing: i == 9 && unread > 0 ? Badge(label: Text('$unread')) : null,
                   onTap: () => setState(() => _index = i),
                 ),
@@ -107,7 +107,7 @@ class _AdminShellState extends State<AdminShell> {
                 Text(_items[_index].$2, style: Theme.of(context).textTheme.titleLarge),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Obavještenja',
+                  tooltip: tr('Notifications'),
                   onPressed: () => setState(() => _index = 9),
                   icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_outlined)),
                 ),
@@ -116,10 +116,11 @@ class _AdminShellState extends State<AdminShell> {
                 const SizedBox(width: 8),
                 Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(user.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const Text('Administrator', style: TextStyle(fontSize: 12)),
+                  Text(tr('Administrator'), style: const TextStyle(fontSize: 12)),
                 ]),
                 const SizedBox(width: 12),
-                IconButton(tooltip: 'Odjava', onPressed: _logout, icon: const Icon(Icons.logout)),
+                const LanguageSwitcher(),
+                IconButton(tooltip: tr('Sign out'), onPressed: _logout, icon: const Icon(Icons.logout)),
               ]),
             ),
             Expanded(child: _page()),

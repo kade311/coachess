@@ -51,8 +51,8 @@ class _TournamentsScreenState extends State<TournamentsScreen> {
       final report = TournamentReport.fromJson(j as Json);
       if (!mounted) return;
       final bytes = await PdfReports.tournaments(report, context.read<AuthState>().user!.fullName);
-      await Printing.layoutPdf(onLayout: (_) async => bytes, name: 'coachess-turniri.pdf');
-      if (mounted) await saveBytes(context, bytes, 'coachess-izvjestaj-turniri.pdf', 'pdf', 'PDF dokument');
+      await Printing.layoutPdf(onLayout: (_) async => bytes, name: 'coachess-tournaments.pdf');
+      if (mounted) await saveBytes(context, bytes, 'coachess-tournament-report.pdf', 'pdf', tr('PDF document'));
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
     }
@@ -61,14 +61,14 @@ class _TournamentsScreenState extends State<TournamentsScreen> {
   Future<void> _changeStatus(Tournament t, TournamentStatus next) async {
     String? reason;
     if (next == TournamentStatus.cancelled) {
-      reason = await askReason(context, title: 'Otkazivanje turnira', hint: 'Razlog će biti poslan svim prijavljenim igračima; plaćene kotizacije se refundiraju.', confirmLabel: 'Otkaži turnir');
+      reason = await askReason(context, title: tr('Cancel tournament'), hint: tr('The reason is sent to all registered players; paid entry fees are refunded.'), confirmLabel: tr('Cancel tournament'));
       if (reason == null) return;
-    } else if (!mounted || !await confirmAction(context, title: 'Promjena statusa', message: 'Promijeniti status turnira "${t.name}" u "${next.label}"?')) {
+    } else if (!mounted || !await confirmAction(context, title: tr('Change status'), message: tr('Change the status of the tournament "{name}" to "{status}"?', {'name': t.name, 'status': next.label}))) {
       return;
     }
     try {
       await _api.post('/api/tournaments/${t.id}/status', {'status': next.name, 'reason': reason});
-      if (mounted) showSuccess(context, 'Status turnira je promijenjen u "${next.label}".');
+      if (mounted) showSuccess(context, tr('The tournament status was changed to "{status}".', {'status': next.label}));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -76,10 +76,10 @@ class _TournamentsScreenState extends State<TournamentsScreen> {
   }
 
   Future<void> _delete(Tournament t) async {
-    if (!await confirmAction(context, title: 'Brisanje turnira', message: 'Trajno obrisati turnir "${t.name}"?', confirmLabel: 'Obriši', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Delete tournament'), message: tr('Permanently delete the tournament "{name}"?', {'name': t.name}), confirmLabel: tr('Delete'), destructive: true)) return;
     try {
       await _api.delete('/api/tournaments/${t.id}');
-      if (mounted) showSuccess(context, 'Turnir je obrisan.');
+      if (mounted) showSuccess(context, tr('The tournament was deleted.'));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -116,35 +116,35 @@ class _TournamentsScreenState extends State<TournamentsScreen> {
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                SearchField(hint: 'Pretraga turnira', onChanged: (v) {
+                SearchField(hint: tr('Search tournaments'), onChanged: (v) {
                   _search = v;
                   _page = 1;
                   _load();
                 }),
-                DropdownFilter<TournamentStatus>(label: 'Status', value: _status, items: {null: 'Svi', for (final s in TournamentStatus.values) s: s.label}, onChanged: (v) {
+                DropdownFilter<TournamentStatus>(label: tr('Status'), value: _status, items: {null: tr('All'), for (final s in TournamentStatus.values) s: s.label}, onChanged: (v) {
                   _status = v;
                   _page = 1;
                   _load();
                 }),
                 DateRangeButton(range: _range, onChanged: (r) => setState(() => _range = r)),
-                FilledButton.icon(onPressed: _report, icon: const Icon(Icons.picture_as_pdf), label: const Text('PDF izvještaj')),
+                FilledButton.icon(onPressed: _report, icon: const Icon(Icons.picture_as_pdf), label: Text(tr('PDF report'))),
               ]),
               const SizedBox(height: 12),
               Expanded(
                 child: _result == null
                     ? const LoadingView()
                     : _result!.items.isEmpty
-                        ? const EmptyView(message: 'Nema turnira za zadane filtere.')
+                        ? EmptyView(message: tr('No tournaments match the filters.'))
                         : SingleChildScrollView(
-                            child: DataTable(columnSpacing: 18, columns: const [
-                              DataColumn(label: Text('Turnir')),
-                              DataColumn(label: Text('Format')),
-                              DataColumn(label: Text('Igrači')),
-                              DataColumn(label: Text('Kotizacija')),
-                              DataColumn(label: Text('Procj. prihod')),
-                              DataColumn(label: Text('Početak')),
-                              DataColumn(label: Text('Status')),
-                              DataColumn(label: Text('Akcije')),
+                            child: DataTable(columnSpacing: 18, columns: [
+                              DataColumn(label: Text(tr('Tournament'))),
+                              DataColumn(label: Text(tr('Format'))),
+                              DataColumn(label: Text(tr('Players'))),
+                              DataColumn(label: Text(tr('Entry fee'))),
+                              DataColumn(label: Text(tr('Est. revenue'))),
+                              DataColumn(label: Text(tr('Start'))),
+                              DataColumn(label: Text(tr('Status'))),
+                              DataColumn(label: Text(tr('Actions'))),
                             ], rows: [
                               for (final t in _result!.items)
                                 DataRow(cells: [
@@ -155,26 +155,26 @@ class _TournamentsScreenState extends State<TournamentsScreen> {
                                   ])),
                                   DataCell(Text('${t.formatName}\n${t.timeControlName}', style: const TextStyle(fontSize: 12))),
                                   DataCell(Text('${t.registeredPlayers}/${t.maxPlayers}')),
-                                  DataCell(Text(t.entryFeeCents == 0 ? 'Besplatno' : Fmt.money(t.entryFeeCents))),
+                                  DataCell(Text(t.entryFeeCents == 0 ? tr('Free') : Fmt.money(t.entryFeeCents))),
                                   DataCell(Text(Fmt.money(t.estimatedRevenueCents))),
                                   DataCell(Text(Fmt.dateTime(t.startsAt))),
                                   DataCell(StatusChip(t.status)),
                                   DataCell(Row(children: [
-                                    IconButton(tooltip: 'Prijavljeni igrači', onPressed: () => _registrations(t), icon: const Icon(Icons.groups_outlined)),
+                                    IconButton(tooltip: tr('Registered players'), onPressed: () => _registrations(t), icon: const Icon(Icons.groups_outlined)),
                                     IconButton(
-                                      tooltip: t.status == TournamentStatus.completed || t.status == TournamentStatus.cancelled ? 'Završeni ili otkazani turnir se ne može uređivati' : 'Uredi',
+                                      tooltip: t.status == TournamentStatus.completed || t.status == TournamentStatus.cancelled ? tr('A finished or cancelled tournament cannot be edited') : tr('Edit'),
                                       onPressed: t.status == TournamentStatus.completed || t.status == TournamentStatus.cancelled ? null : () => _edit(t),
                                       icon: const Icon(Icons.edit_outlined),
                                     ),
                                     PopupMenuButton<TournamentStatus>(
-                                      tooltip: _next[t.status]!.isEmpty ? 'Status se više ne može mijenjati' : 'Promijeni status',
+                                      tooltip: _next[t.status]!.isEmpty ? tr('The status can no longer be changed') : tr('Change status'),
                                       enabled: _next[t.status]!.isNotEmpty,
                                       icon: const Icon(Icons.swap_horiz),
                                       itemBuilder: (_) => [for (final s in _next[t.status]!) PopupMenuItem(value: s, child: Text('→ ${s.label}'))],
                                       onSelected: (s) => _changeStatus(t, s),
                                     ),
                                     IconButton(
-                                      tooltip: t.status == TournamentStatus.draft && t.registeredPlayers == 0 ? 'Obriši' : 'Brisanje je moguće samo za turnire u pripremi bez prijava – objavljene turnire otkažite',
+                                      tooltip: t.status == TournamentStatus.draft && t.registeredPlayers == 0 ? tr('Delete') : tr('Only draft tournaments without registrations can be deleted – cancel published tournaments instead'),
                                       onPressed: t.status == TournamentStatus.draft && t.registeredPlayers == 0 ? () => _delete(t) : null,
                                       icon: const Icon(Icons.delete_outline),
                                     ),
@@ -302,24 +302,26 @@ class _TournamentFormState extends State<TournamentForm> {
       final format = _formats.firstWhere((f) => f.id == _formatId).name;
       final tc = _timeControls.firstWhere((t) => t.id == _timeControlId).name;
       final ok = await confirmAction(context,
-          title: 'Pregled prije kreiranja',
-          message: '${_name.text.trim()}\n$format · $tc · ${_rounds.text} kola\nMaks. igrača: ${_maxPlayers.text}\nKotizacija: ${_fee.text} € · Nagradni fond: ${_prize.text} €\n'
-              'Početak: ${Fmt.dateTime(_startsAt)}\nRok za prijave: ${Fmt.dateTime(_deadline)}\n\nTurnir se kreira u statusu "U pripremi"; objavljuje se promjenom statusa u "Otvoren".',
-          confirmLabel: 'Kreiraj turnir');
+          title: tr('Review before creating'),
+          message: tr('{name}\n{format} · {tc} · {rounds} rounds\nMax. players: {max}\nEntry fee: {fee} € · Prize fund: {prize} €\nStart: {start}\nRegistration deadline: {deadline}\n\nThe tournament is created as "Draft"; it is published by changing its status to "Open".', {
+            'name': _name.text.trim(), 'format': format, 'tc': tc, 'rounds': _rounds.text, 'max': _maxPlayers.text, 'fee': _fee.text, 'prize': _prize.text,
+            'start': Fmt.dateTime(_startsAt), 'deadline': Fmt.dateTime(_deadline),
+          }),
+          confirmLabel: tr('Create tournament'));
       if (!ok) return;
     }
     setState(() => _busy = true);
     try {
       if (widget.existing == null) {
         await _api.post('/api/tournaments', _request);
-        if (mounted) showSuccess(context, 'Turnir "${_name.text.trim()}" je kreiran u statusu "U pripremi".');
+        if (mounted) showSuccess(context, tr('The tournament "{name}" was created as "Draft".', {'name': _name.text.trim()}));
         _form.currentState!.reset();
         _name.clear();
         _description.clear();
         setState(() => _imageId = null);
       } else {
         await _api.put('/api/tournaments/${widget.existing!.id}', _request);
-        if (mounted) showSuccess(context, 'Izmjene turnira su sačuvane.');
+        if (mounted) showSuccess(context, tr('The tournament changes were saved.'));
       }
       widget.onSaved();
     } on ApiException catch (e) {
@@ -336,75 +338,77 @@ class _TournamentFormState extends State<TournamentForm> {
       key: _form,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          Expanded(child: Text(widget.existing == null ? 'Brzo kreiranje turnira' : 'Uređivanje turnira', style: Theme.of(context).textTheme.titleMedium)),
-          if (widget.existing != null) IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close), tooltip: 'Zatvori'),
+          Expanded(child: Text(widget.existing == null ? tr('Quick tournament creation') : tr('Edit tournament'), style: Theme.of(context).textTheme.titleMedium)),
+          if (widget.existing != null) IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close), tooltip: tr('Close')),
         ]),
         const SizedBox(height: 12),
-        TextFormField(controller: _name, decoration: InputDecoration(labelText: 'Naziv turnira *', errorText: _error?.field('Name')), validator: (v) => Validators.length(v, 3, 150, 'Naziv')),
+        TextFormField(controller: _name, decoration: InputDecoration(labelText: tr('Tournament name *'), errorText: _error?.field('Name')), validator: (v) => Validators.length(v, 3, 150, tr('Name'))),
         const SizedBox(height: 12),
-        TextFormField(controller: _description, maxLines: 2, decoration: const InputDecoration(labelText: 'Opis'), validator: (v) => Validators.optionalMax(v, 2000, 'Opis')),
+        TextFormField(controller: _description, maxLines: 2, decoration: InputDecoration(labelText: tr('Description')), validator: (v) => Validators.optionalMax(v, 2000, tr('Description'))),
         const SizedBox(height: 12),
         DropdownButtonFormField<int>(
+          isExpanded: true,
           initialValue: _formatId,
-          decoration: InputDecoration(labelText: 'Format turnira *', errorText: _error?.field('TournamentFormatId')),
+          decoration: InputDecoration(labelText: tr('Tournament format *'), errorText: _error?.field('TournamentFormatId')),
           items: [for (final f in _formats) DropdownMenuItem(value: f.id, child: Text(f.name))],
           onChanged: (v) => setState(() => _formatId = v),
-          validator: (v) => v == null ? 'Odaberite format turnira.' : null,
+          validator: (v) => v == null ? tr('Select a tournament format.') : null,
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<int>(
+          isExpanded: true,
           initialValue: _timeControlId,
-          decoration: InputDecoration(labelText: 'Vremenska kontrola *', errorText: _error?.field('TimeControlId')),
+          decoration: InputDecoration(labelText: tr('Time control *'), errorText: _error?.field('TimeControlId')),
           items: [for (final t in _timeControls) DropdownMenuItem(value: t.id, child: Text(t.name))],
           onChanged: (v) => setState(() => _timeControlId = v),
-          validator: (v) => v == null ? 'Odaberite vremensku kontrolu.' : null,
+          validator: (v) => v == null ? tr('Select a time control.') : null,
         ),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: TextFormField(controller: _rounds, decoration: const InputDecoration(labelText: 'Broj kola *'), validator: (v) => Validators.intRange(v, 1, 15, 'Broj kola'))),
+          Expanded(child: TextFormField(controller: _rounds, decoration: InputDecoration(labelText: tr('Rounds *')), validator: (v) => Validators.intRange(v, 1, 15, tr('Rounds')))),
           const SizedBox(width: 12),
-          Expanded(child: TextFormField(controller: _maxPlayers, decoration: InputDecoration(labelText: 'Maks. igrača *', errorText: _error?.field('MaxPlayers')), validator: (v) => Validators.intRange(v, 2, 512, 'Maks. igrača'))),
+          Expanded(child: TextFormField(controller: _maxPlayers, decoration: InputDecoration(labelText: tr('Max. players *'), errorText: _error?.field('MaxPlayers')), validator: (v) => Validators.intRange(v, 2, 512, tr('Max. players')))),
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: TextFormField(controller: _fee, decoration: InputDecoration(labelText: 'Kotizacija (EUR) *', errorText: _error?.field('EntryFeeCents')), validator: (v) => Validators.money(v, 0, 100000, 'Kotizacija'))),
+          Expanded(child: TextFormField(controller: _fee, decoration: InputDecoration(labelText: tr('Entry fee (EUR) *'), errorText: _error?.field('EntryFeeCents')), validator: (v) => Validators.money(v, 0, 100000, tr('Entry fee')))),
           const SizedBox(width: 12),
-          Expanded(child: TextFormField(controller: _prize, decoration: const InputDecoration(labelText: 'Nagradni fond (EUR) *'), validator: (v) => Validators.money(v, 0, 10000000, 'Nagradni fond'))),
+          Expanded(child: TextFormField(controller: _prize, decoration: InputDecoration(labelText: tr('Prize fund (EUR) *')), validator: (v) => Validators.money(v, 0, 10000000, tr('Prize fund')))),
         ]),
         const SizedBox(height: 12),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.event),
-          title: const Text('Početak turnira'),
+          title: Text(tr('Tournament start')),
           subtitle: Text(Fmt.dateTime(_startsAt)),
           trailing: TextButton(onPressed: () async {
             final v = await pickDateTime(context, _startsAt);
             if (v != null) setState(() => _startsAt = v);
-          }, child: const Text('Promijeni')),
+          }, child: Text(tr('Change'))),
         ),
         if (_error?.field('StartsAt') != null) Text(_error!.field('StartsAt')!, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.event_busy),
-          title: const Text('Rok za prijave'),
+          title: Text(tr('Registration deadline')),
           subtitle: Text(Fmt.dateTime(_deadline)),
           trailing: TextButton(onPressed: () async {
             final v = await pickDateTime(context, _deadline);
             if (v != null) setState(() => _deadline = v);
-          }, child: const Text('Promijeni')),
+          }, child: Text(tr('Change'))),
         ),
         if (_error?.field('RegistrationDeadline') != null || _deadline.isAfter(_startsAt))
-          Text(_error?.field('RegistrationDeadline') ?? 'Rok za prijave mora biti prije početka turnira.', style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Besplatan ulaz za Premium članove'), value: _premiumFree, onChanged: (v) => setState(() => _premiumFree = v)),
+          Text(_error?.field('RegistrationDeadline') ?? tr('The registration deadline must be before the tournament starts.'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
+        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Free entry for Premium members')), value: _premiumFree, onChanged: (v) => setState(() => _premiumFree = v)),
         Row(children: [
           AuthImage(fileId: _imageId, width: 96, height: 54),
           const SizedBox(width: 12),
-          OutlinedButton.icon(onPressed: _uploadImage, icon: const Icon(Icons.upload), label: const Text('Slika turnira')),
+          OutlinedButton.icon(onPressed: _uploadImage, icon: const Icon(Icons.upload), label: Text(tr('Tournament image'))),
         ]),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: _busy || _deadline.isAfter(_startsAt) ? null : _save,
-          child: Text(widget.existing == null ? 'Pregled i kreiranje' : 'Sačuvaj izmjene'),
+          child: Text(widget.existing == null ? tr('Review and create') : tr('Save changes')),
         ),
       ]),
     );
@@ -441,11 +445,11 @@ class _RegistrationsDialogState extends State<_RegistrationsDialog> {
   }
 
   Future<void> _reject(TournamentRegistration r) async {
-    final reason = await askReason(context, title: 'Poništavanje registracije', hint: 'Npr. igrač ne ispunjava uslove turnira.', confirmLabel: 'Poništi registraciju');
+    final reason = await askReason(context, title: tr('Cancel registration'), hint: tr('E.g. the player does not meet the tournament requirements.'), confirmLabel: tr('Cancel registration'));
     if (reason == null || !mounted) return;
     try {
       await context.read<ApiClient>().post('/api/tournaments/registrations/${r.id}/cancel', {'reason': reason});
-      if (mounted) showSuccess(context, 'Registracija je poništena, igrač je obaviješten, a plaćena kotizacija refundirana.');
+      if (mounted) showSuccess(context, tr('The registration was cancelled, the player was notified and the paid entry fee refunded.'));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -460,8 +464,8 @@ class _RegistrationsDialogState extends State<_RegistrationsDialog> {
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(children: [
-              DialogHeader('Prijavljeni igrači – ${widget.tournament.name}'),
-              SearchField(width: double.infinity, hint: 'Pretraga igrača', onChanged: (v) {
+              DialogHeader(tr('Registered players – {name}', {'name': widget.tournament.name})),
+              SearchField(width: double.infinity, hint: tr('Search players'), onChanged: (v) {
                 _search = v;
                 _page = 1;
                 _load();
@@ -471,17 +475,17 @@ class _RegistrationsDialogState extends State<_RegistrationsDialog> {
                 child: _result == null
                     ? const LoadingView()
                     : _result!.items.isEmpty
-                        ? const EmptyView(message: 'Nema prijavljenih igrača.')
+                        ? EmptyView(message: tr('No registered players.'))
                         : ListView(children: [
                             for (final r in _result!.items)
                               ListTile(
                                 leading: AuthImage(fileId: r.player.profileImageId, circle: true, size: 36, fallbackText: r.player.fullName),
                                 title: Text('${r.player.fullName} (${r.player.username})'),
-                                subtitle: Text('ELO ${r.player.rating} · prijava ${Fmt.date(r.createdAt)} · ${r.isPaid ? 'Plaćeno' : 'Nije plaćeno'}'),
+                                subtitle: Text(tr('ELO {rating} · registered {date} · {paid}', {'rating': r.player.rating, 'date': Fmt.date(r.createdAt), 'paid': r.isPaid ? tr('Paid') : tr('Not paid')})),
                                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                                   StatusChip(r.status),
                                   IconButton(
-                                    tooltip: r.status == BookingStatus.pending || r.status == BookingStatus.confirmed ? 'Poništi registraciju' : 'Registracija nije aktivna',
+                                    tooltip: r.status == BookingStatus.pending || r.status == BookingStatus.confirmed ? tr('Cancel registration') : tr('The registration is not active'),
                                     onPressed: r.status == BookingStatus.pending || r.status == BookingStatus.confirmed ? () => _reject(r) : null,
                                     icon: const Icon(Icons.person_remove_outlined),
                                   ),

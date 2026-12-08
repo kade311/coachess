@@ -92,7 +92,7 @@ public sealed class BookingsController(IBookingService bookings) : ApiController
 
 public sealed class CancelRequest
 {
-    [System.ComponentModel.DataAnnotations.StringLength(500, ErrorMessage = "Razlog može imati najviše 500 znakova.")]
+    [System.ComponentModel.DataAnnotations.StringLength(500, ErrorMessage = "The reason can have at most 500 characters.")]
     public string? Reason { get; set; }
 }
 

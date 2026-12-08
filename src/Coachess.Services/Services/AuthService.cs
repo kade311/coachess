@@ -1,8 +1,9 @@
 using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -38,17 +39,17 @@ public sealed class AuthService(
         var email = request.Email.Trim().ToLowerInvariant();
         if (await db.Users.AnyAsync(u => u.Username == username))
         {
-            throw new ValidationAppException(nameof(request.Username), "Korisničko ime je zauzeto. Odaberite drugo.");
+            throw new ValidationAppException(nameof(request.Username), L.T($"This username is taken. Choose another one."));
         }
 
         if (await db.Users.AnyAsync(u => u.Email == email))
         {
-            throw new ValidationAppException(nameof(request.Email), "Račun sa ovom e-mail adresom već postoji.");
+            throw new ValidationAppException(nameof(request.Email), L.T($"An account with this e-mail address already exists."));
         }
 
         if (!await db.Countries.AnyAsync(c => c.Id == request.CountryId))
         {
-            throw new ValidationAppException(nameof(request.CountryId), "Odabrana država ne postoji.");
+            throw new ValidationAppException(nameof(request.CountryId), L.T($"The selected country does not exist."));
         }
 
         var playerRoleId = await db.Roles.Where(r => r.Name == Roles.Player).Select(r => r.Id).SingleAsync();
@@ -71,8 +72,8 @@ public sealed class AuthService(
         await db.SaveChangesAsync();
         logger.LogInformation("User {Username} registered", username);
 
-        await publisher.SendEmailAsync(user.Email, "Dobrodošli u Coachess",
-            $"Zdravo {user.FirstName},\n\nVaš Coachess račun je uspješno kreiran. Sretno na tabli!\n\nCoachess tim");
+        await publisher.SendEmailAsync(user.Email, L.T($"Welcome to Coachess"),
+            L.T($"Hello {user.FirstName},\n\nYour Coachess account has been created. Good luck at the board!\n\nThe Coachess team"));
         return await BuildResponseAsync(user.Id);
     }
 
@@ -85,12 +86,12 @@ public sealed class AuthService(
         if (user is null || !hasher.Verify(request.Password, user.PasswordHash))
         {
             logger.LogWarning("Failed login for {Username}", request.Username);
-            throw new UnauthorizedAppException("Pogrešno korisničko ime ili lozinka.");
+            throw new UnauthorizedAppException(L.T($"Wrong username or password."));
         }
 
         if (!user.IsActive)
         {
-            throw new ForbiddenException("Vaš račun je deaktiviran. Kontaktirajte administratora.");
+            throw new ForbiddenException(L.T($"Your account has been deactivated. Contact the administrator."));
         }
 
         return await BuildResponseAsync(user.Id);
@@ -98,7 +99,7 @@ public sealed class AuthService(
 
     public async Task LogoutAsync()
     {
-        var jti = currentUser.Jti ?? throw new UnauthorizedAppException("Token nije validan.");
+        var jti = currentUser.Jti ?? throw new UnauthorizedAppException(L.T($"The token is not valid."));
         if (!await db.RevokedTokens.AnyAsync(t => t.Jti == jti))
         {
             db.RevokedTokens.Add(new RevokedToken
@@ -139,8 +140,8 @@ public sealed class AuthService(
             CreatedAt = DateTime.UtcNow
         });
         await db.SaveChangesAsync();
-        await publisher.SendEmailAsync(user.Email, "Coachess – kod za reset lozinke",
-            $"Zdravo {user.FirstName},\n\nVaš kod za reset lozinke je: {code}\nKod vrijedi {settings.PasswordResetExpiryMinutes} minuta.\n\nAko niste tražili reset, zanemarite ovu poruku.");
+        await publisher.SendEmailAsync(user.Email, L.T($"Coachess – password reset code"),
+            L.T($"Hello {user.FirstName},\n\nYour password reset code is: {code}\nThe code is valid for {settings.PasswordResetExpiryMinutes} minutes.\n\nIf you did not ask for a reset, ignore this message."));
     }
 
     public async Task ResetPasswordAsync(ResetPasswordRequest request)
@@ -153,20 +154,20 @@ public sealed class AuthService(
             .FirstOrDefaultAsync();
         if (token is null || token.FailedAttempts >= MaxResetAttempts)
         {
-            throw new ValidationAppException(nameof(request.Code), "Kod je istekao ili nije validan. Zatražite novi kod.");
+            throw new ValidationAppException(nameof(request.Code), L.T($"The code has expired or is not valid. Request a new code."));
         }
 
         if (!string.Equals(token.CodeHash, SecureCodes.Sha256(request.Code), StringComparison.Ordinal))
         {
             token.FailedAttempts++;
             await db.SaveChangesAsync();
-            throw new ValidationAppException(nameof(request.Code), "Pogrešan kod. Provjerite e-mail i pokušajte ponovo.");
+            throw new ValidationAppException(nameof(request.Code), L.T($"Wrong code. Check your e-mail and try again."));
         }
 
         token.UsedAt = DateTime.UtcNow;
         token.User.PasswordHash = hasher.Hash(request.NewPassword);
         await db.SaveChangesAsync();
-        await publisher.NotifyAsync(token.UserId, "Lozinka promijenjena", "Vaša lozinka je uspješno resetovana.", Model.Enums.NotificationType.System);
+        await publisher.NotifyAsync(token.UserId, $"Password changed", $"Your password has been reset.", Model.Enums.NotificationType.System);
     }
 
     public async Task ChangePasswordAsync(ChangePasswordRequest request)
@@ -174,12 +175,12 @@ public sealed class AuthService(
         var user = await db.Users.FirstAsync(u => u.Id == currentUser.UserId);
         if (!hasher.Verify(request.CurrentPassword, user.PasswordHash))
         {
-            throw new ValidationAppException(nameof(request.CurrentPassword), "Trenutna lozinka nije ispravna.");
+            throw new ValidationAppException(nameof(request.CurrentPassword), L.T($"The current password is not correct."));
         }
 
         user.PasswordHash = hasher.Hash(request.NewPassword);
         await db.SaveChangesAsync();
-        await publisher.NotifyAsync(user.Id, "Lozinka promijenjena", "Vaša lozinka je uspješno promijenjena.", Model.Enums.NotificationType.System);
+        await publisher.NotifyAsync(user.Id, $"Password changed", $"Your password has been changed.", Model.Enums.NotificationType.System);
     }
 
     private async Task<AuthResponse> BuildResponseAsync(int userId)

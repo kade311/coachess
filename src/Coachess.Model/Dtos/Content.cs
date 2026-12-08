@@ -36,23 +36,23 @@ public class VideoGuideSearch : BaseSearch
 
 public class VideoGuideUpsertRequest
 {
-    [Required(ErrorMessage = "Naslov je obavezan.")]
-    [StringLength(150, MinimumLength = 3, ErrorMessage = "Naslov mora imati između 3 i 150 znakova.")]
+    [Required(ErrorMessage = "Title is required.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "The title must have between 3 and 150 characters.")]
     public string Title { get; set; } = string.Empty;
 
-    [StringLength(2000, ErrorMessage = "Opis može imati najviše 2000 znakova.")]
+    [StringLength(2000, ErrorMessage = "The description can have at most 2000 characters.")]
     public string? Description { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite kategoriju iz liste.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a category from the list.")]
     public int ContentCategoryId { get; set; }
 
     public int? CoachProfileId { get; set; }
 
-    [Required(ErrorMessage = "URL videa je obavezan.")]
-    [Url(ErrorMessage = "Unesite ispravan URL u formatu https://...")]
+    [Required(ErrorMessage = "Video URL is required.")]
+    [Url(ErrorMessage = "Enter a valid URL in the format https://...")]
     public string VideoUrl { get; set; } = string.Empty;
 
-    [Range(1, 600, ErrorMessage = "Trajanje mora biti između 1 i 600 minuta.")]
+    [Range(1, 600, ErrorMessage = "The duration must be between 1 and 600 minutes.")]
     public int DurationMinutes { get; set; }
 
     public bool IsPremium { get; set; }
@@ -109,17 +109,17 @@ public class CourseSearch : BaseSearch
 
 public class CourseUpsertRequest
 {
-    [Required(ErrorMessage = "Naslov je obavezan.")]
-    [StringLength(150, MinimumLength = 3, ErrorMessage = "Naslov mora imati između 3 i 150 znakova.")]
+    [Required(ErrorMessage = "Title is required.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "The title must have between 3 and 150 characters.")]
     public string Title { get; set; } = string.Empty;
 
-    [StringLength(2000, ErrorMessage = "Opis može imati najviše 2000 znakova.")]
+    [StringLength(2000, ErrorMessage = "The description can have at most 2000 characters.")]
     public string? Description { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite kategoriju iz liste.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a category from the list.")]
     public int ContentCategoryId { get; set; }
 
-    [EnumDataType(typeof(DifficultyLevel), ErrorMessage = "Odaberite nivo težine.")]
+    [EnumDataType(typeof(DifficultyLevel), ErrorMessage = "Choose a difficulty level.")]
     public DifficultyLevel Level { get; set; }
 
     public bool IsPremium { get; set; }
@@ -137,17 +137,17 @@ public class CourseUpsertRequest
 
 public class CourseLessonUpsertRequest
 {
-    [Range(1, 200, ErrorMessage = "Redni broj mora biti između 1 i 200.")]
+    [Range(1, 200, ErrorMessage = "The lesson number must be between 1 and 200.")]
     public int OrderNo { get; set; }
 
-    [Required(ErrorMessage = "Naslov lekcije je obavezan.")]
-    [StringLength(150, MinimumLength = 3, ErrorMessage = "Naslov mora imati između 3 i 150 znakova.")]
+    [Required(ErrorMessage = "Lesson title is required.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "The title must have between 3 and 150 characters.")]
     public string Title { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Sadržaj lekcije je obavezan.")]
-    [StringLength(8000, MinimumLength = 10, ErrorMessage = "Sadržaj mora imati između 10 i 8000 znakova.")]
+    [Required(ErrorMessage = "Lesson content is required.")]
+    [StringLength(8000, MinimumLength = 10, ErrorMessage = "The content must have between 10 and 8000 characters.")]
     public string Content { get; set; } = string.Empty;
 
-    [StringLength(100, ErrorMessage = "FEN može imati najviše 100 znakova.")]
+    [StringLength(100, ErrorMessage = "FEN can have at most 100 characters.")]
     public string? Fen { get; set; }
 }

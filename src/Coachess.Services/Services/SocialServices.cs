@@ -2,8 +2,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,14 +22,14 @@ public static class Activity
         var result = new Dictionary<int, string>();
         foreach (var id in solving)
         {
-            result[id] = "Rješava zagonetke";
+            result[id] = L.T($"Solving puzzles");
         }
 
         foreach (var g in playing)
         {
             foreach (var id in new[] { g.WhiteUserId, g.BlackUserId }.OfType<int>())
             {
-                result[id] = $"Igra {g.Name} partiju";
+                result[id] = L.T($"Playing a {g.Name} game");
             }
         }
 
@@ -111,20 +112,20 @@ public sealed class FriendService(CoachessDbContext db, ICurrentUserService curr
         var userId = currentUser.UserId;
         if (request.UserId == userId)
         {
-            throw new BusinessException("Ne možete poslati zahtjev sami sebi.");
+            throw new BusinessException(L.T($"You cannot send a request to yourself."));
         }
 
         var target = await db.Users.AsNoTracking().Where(u => u.Id == request.UserId && u.IsActive).Select(u => new { u.Id }).FirstOrDefaultAsync()
-                     ?? throw new NotFoundException("Korisnik nije pronađen.");
+                     ?? throw new NotFoundException(L.T($"User not found."));
         var existing = await db.Friendships.FirstOrDefaultAsync(f => (f.RequesterId == userId && f.AddresseeId == target.Id) || (f.RequesterId == target.Id && f.AddresseeId == userId));
         if (existing is { Status: FriendshipStatus.Accepted })
         {
-            throw new ConflictException("Već ste prijatelji.");
+            throw new ConflictException(L.T($"You are already friends."));
         }
 
         if (existing is { Status: FriendshipStatus.Pending })
         {
-            throw new ConflictException(existing.AddresseeId == userId ? "Ovaj korisnik vam je već poslao zahtjev – prihvatite ga u listi zahtjeva." : "Zahtjev je već poslan.");
+            throw new ConflictException(existing.AddresseeId == userId ? L.T($"This user has already sent you a request – accept it in your request list.") : L.T($"The request has already been sent."));
         }
 
         if (existing is not null)
@@ -136,17 +137,17 @@ public sealed class FriendService(CoachessDbContext db, ICurrentUserService curr
         db.Friendships.Add(friendship);
         await db.SaveChangesAsync();
         var me = await db.Users.Where(u => u.Id == userId).Select(u => u.Username).SingleAsync();
-        await publisher.NotifyAsync(target.Id, "Novi zahtjev za prijateljstvo", $"{me} vam je poslao zahtjev za prijateljstvo.", NotificationType.Social);
+        await publisher.NotifyAsync(target.Id, $"New friend request", $"{me} sent you a friend request.", NotificationType.Social);
         return await LoadAsync(friendship.Id);
     }
 
     public async Task<FriendDto> RespondAsync(int friendshipId, bool accept)
     {
         var friendship = await db.Friendships.Include(f => f.Addressee).FirstOrDefaultAsync(f => f.Id == friendshipId && f.AddresseeId == currentUser.UserId)
-                         ?? throw new NotFoundException("Zahtjev nije pronađen.");
+                         ?? throw new NotFoundException(L.T($"Request not found."));
         if (friendship.Status != FriendshipStatus.Pending)
         {
-            throw new BusinessException("Na ovaj zahtjev je već odgovoreno.");
+            throw new BusinessException(L.T($"This request has already been answered."));
         }
 
         friendship.Status = accept ? FriendshipStatus.Accepted : FriendshipStatus.Declined;
@@ -154,7 +155,7 @@ public sealed class FriendService(CoachessDbContext db, ICurrentUserService curr
         await db.SaveChangesAsync();
         if (accept)
         {
-            await publisher.NotifyAsync(friendship.RequesterId, "Zahtjev prihvaćen", $"{friendship.Addressee.Username} je prihvatio vaš zahtjev za prijateljstvo.", NotificationType.Social);
+            await publisher.NotifyAsync(friendship.RequesterId, $"Request accepted", $"{friendship.Addressee.Username} accepted your friend request.", NotificationType.Social);
         }
 
         return await LoadAsync(friendship.Id);
@@ -164,7 +165,7 @@ public sealed class FriendService(CoachessDbContext db, ICurrentUserService curr
     {
         var userId = currentUser.UserId;
         var friendship = await db.Friendships.FirstOrDefaultAsync(f => f.Id == friendshipId && (f.RequesterId == userId || f.AddresseeId == userId))
-                         ?? throw new NotFoundException("Prijateljstvo nije pronađeno.");
+                         ?? throw new NotFoundException(L.T($"Friendship not found."));
         db.Friendships.Remove(friendship);
         await db.SaveChangesAsync();
     }
@@ -220,25 +221,25 @@ public sealed class ChallengeService(CoachessDbContext db, ICurrentUserService c
         var userId = currentUser.UserId;
         if (!await Activity.AreFriendsAsync(db, userId, request.ChallengedUserId))
         {
-            throw new ForbiddenException("Izazvati možete samo prijatelje.");
+            throw new ForbiddenException(L.T($"You can challenge only friends."));
         }
 
         if (!await db.TimeControls.AnyAsync(t => t.Id == request.TimeControlId))
         {
-            throw new ValidationAppException(nameof(request.TimeControlId), "Odabrana vremenska kontrola ne postoji.");
+            throw new ValidationAppException(nameof(request.TimeControlId), L.T($"The selected time control does not exist."));
         }
 
         var since = DateTime.UtcNow - ChallengeLifetime;
         if (await db.Challenges.AnyAsync(c => c.ChallengerId == userId && c.ChallengedId == request.ChallengedUserId && c.Status == ChallengeStatus.Pending && c.CreatedAt >= since))
         {
-            throw new ConflictException("Već ste izazvali ovog prijatelja. Sačekajte odgovor.");
+            throw new ConflictException(L.T($"You have already challenged this friend. Wait for an answer."));
         }
 
         var challenge = new Challenge { ChallengerId = userId, ChallengedId = request.ChallengedUserId, TimeControlId = request.TimeControlId, Status = ChallengeStatus.Pending, CreatedAt = DateTime.UtcNow };
         db.Challenges.Add(challenge);
         await db.SaveChangesAsync();
         var me = await db.Users.Where(u => u.Id == userId).Select(u => u.Username).SingleAsync();
-        await publisher.NotifyAsync(request.ChallengedUserId, "Novi izazov", $"{me} vas je izazvao na partiju.", NotificationType.Game);
+        await publisher.NotifyAsync(request.ChallengedUserId, $"New challenge", $"{me} challenged you to a game.", NotificationType.Game);
         return await LoadAsync(challenge.Id);
     }
 
@@ -247,7 +248,7 @@ public sealed class ChallengeService(CoachessDbContext db, ICurrentUserService c
         var userId = currentUser.UserId;
         var challenge = await db.Challenges.Include(c => c.TimeControl).Include(c => c.Challenger).Include(c => c.Challenged)
                             .FirstOrDefaultAsync(c => c.Id == id && c.ChallengedId == userId)
-                        ?? throw new NotFoundException("Izazov nije pronađen.");
+                        ?? throw new NotFoundException(L.T($"Challenge not found."));
         EnsurePending(challenge);
         await using var transaction = await db.Database.BeginTransactionAsync();
         var game = GameFactory.Create(challenge.ChallengerId, challenge.ChallengedId, challenge.TimeControl, challenge.Challenger.Rating, challenge.Challenged.Rating);
@@ -259,26 +260,26 @@ public sealed class ChallengeService(CoachessDbContext db, ICurrentUserService c
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         await realtime.MatchFoundAsync(challenge.ChallengerId, game.Id);
-        await publisher.NotifyAsync(challenge.ChallengerId, "Izazov prihvaćen", $"{challenge.Challenged.Username} je prihvatio izazov. Partija počinje!", NotificationType.Game);
+        await publisher.NotifyAsync(challenge.ChallengerId, $"Challenge accepted", $"{challenge.Challenged.Username} accepted the challenge. The game is starting!", NotificationType.Game);
         return await LoadAsync(id);
     }
 
     public async Task<ChallengeDto> DeclineAsync(int id)
     {
         var challenge = await db.Challenges.Include(c => c.Challenged).FirstOrDefaultAsync(c => c.Id == id && c.ChallengedId == currentUser.UserId)
-                        ?? throw new NotFoundException("Izazov nije pronađen.");
+                        ?? throw new NotFoundException(L.T($"Challenge not found."));
         EnsurePending(challenge);
         challenge.Status = ChallengeStatus.Declined;
         challenge.RespondedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
-        await publisher.NotifyAsync(challenge.ChallengerId, "Izazov odbijen", $"{challenge.Challenged.Username} je odbio izazov.", NotificationType.Game);
+        await publisher.NotifyAsync(challenge.ChallengerId, $"Challenge declined", $"{challenge.Challenged.Username} declined the challenge.", NotificationType.Game);
         return await LoadAsync(id);
     }
 
     public async Task<ChallengeDto> CancelAsync(int id)
     {
         var challenge = await db.Challenges.FirstOrDefaultAsync(c => c.Id == id && c.ChallengerId == currentUser.UserId)
-                        ?? throw new NotFoundException("Izazov nije pronađen.");
+                        ?? throw new NotFoundException(L.T($"Challenge not found."));
         EnsurePending(challenge);
         challenge.Status = ChallengeStatus.Cancelled;
         challenge.RespondedAt = DateTime.UtcNow;
@@ -290,14 +291,14 @@ public sealed class ChallengeService(CoachessDbContext db, ICurrentUserService c
     {
         if (challenge.Status != ChallengeStatus.Pending || challenge.CreatedAt < DateTime.UtcNow - ChallengeLifetime)
         {
-            throw new BusinessException("Izazov više nije aktivan.");
+            throw new BusinessException(L.T($"The challenge is no longer active."));
         }
     }
 
     private async Task<ChallengeDto> LoadAsync(int id)
     {
         var page = await GetMineAsync(new BaseSearch { PageSize = Paging.MaxPageSize });
-        return page.Items.FirstOrDefault(c => c.Id == id) ?? throw new NotFoundException("Izazov nije pronađen.");
+        return page.Items.FirstOrDefault(c => c.Id == id) ?? throw new NotFoundException(L.T($"Challenge not found."));
     }
 }
 
@@ -331,7 +332,7 @@ public sealed class MessageService(CoachessDbContext db, ICurrentUserService cur
         db.DirectMessages.Add(message);
         await db.SaveChangesAsync();
         var sender = await db.Users.Where(u => u.Id == userId).Select(u => u.Username).SingleAsync();
-        await publisher.NotifyAsync(friendUserId, "Nova poruka", $"{sender}: {Truncate(message.Content, 80)}", NotificationType.Social);
+        await publisher.NotifyAsync(friendUserId, $"New message", $"{sender}: {Truncate(message.Content, 80)}", NotificationType.Social);
         return new MessageDto { Id = message.Id, SenderId = userId, Content = message.Content, SentAt = message.SentAt, IsMine = true };
     }
 
@@ -339,7 +340,7 @@ public sealed class MessageService(CoachessDbContext db, ICurrentUserService cur
     {
         if (!await Activity.AreFriendsAsync(db, userId, friendId))
         {
-            throw new ForbiddenException("Poruke možete razmjenjivati samo sa prijateljima.");
+            throw new ForbiddenException(L.T($"You can exchange messages only with friends."));
         }
     }
 

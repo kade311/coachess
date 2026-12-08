@@ -3,6 +3,9 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+
+List<String> get _dayNames => [tr('Sunday'), tr('Monday'), tr('Tuesday'), tr('Wednesday'), tr('Thursday'), tr('Friday'), tr('Saturday')];
+
 class CoachPanelScreen extends StatefulWidget {
   const CoachPanelScreen({super.key});
 
@@ -39,13 +42,13 @@ class _CoachPanelScreenState extends State<CoachPanelScreen> {
     final user = context.watch<AuthState>().user!;
     final app = _application;
     return Scaffold(
-      appBar: AppBar(title: Text(user.isCoach ? 'Trenerski panel' : 'Postani trener')),
+      appBar: AppBar(title: Text(user.isCoach ? tr('Coach panel') : tr('Become a coach'))),
       body: !_loaded
           ? const LoadingView()
           : app != null && app.status == VerificationStatus.approved
               ? user.isCoach
                   ? _CoachTools(coachProfileId: user.coachProfileId ?? app.id)
-                  : const EmptyView(message: 'Vaš profil je odobren! Odjavite se i ponovo prijavite kako biste aktivirali trenerske opcije.', icon: Icons.verified)
+                  : EmptyView(message: tr('Your profile was approved! Sign out and sign in again to unlock the coach options.'), icon: Icons.verified)
               : _ApplicationView(application: app, onChanged: _load),
     );
   }
@@ -105,7 +108,7 @@ class _ApplicationViewState extends State<_ApplicationView> {
   Future<void> _submit() async {
     setState(() => _error = null);
     if (!_form.currentState!.validate()) return;
-    if (!await confirmAction(context, title: 'Slanje prijave', message: 'Poslati prijavu na verifikaciju? Administrator će provjeriti FIDE titulu i dokumente.', confirmLabel: 'Pošalji')) return;
+    if (!await confirmAction(context, title: tr('Submit application'), message: tr('Submit the application for verification? An administrator will check your FIDE title and documents.'), confirmLabel: tr('Send'))) return;
     try {
       await _api.post('/api/coaches/application', {
         'fideTitleId': _titleId,
@@ -118,7 +121,7 @@ class _ApplicationViewState extends State<_ApplicationView> {
         'competitiveExperience': _competitive.text.trim().isEmpty ? null : _competitive.text.trim(),
         'sessionPriceCents': Fmt.parseMoneyToCents(_price.text),
       });
-      if (mounted) showSuccess(context, 'Prijava je poslana. Dodajte dokumente za verifikaciju.');
+      if (mounted) showSuccess(context, tr('The application was sent. Add the documents for verification.'));
       await widget.onChanged();
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -128,17 +131,17 @@ class _ApplicationViewState extends State<_ApplicationView> {
   Future<void> _uploadDocument() async {
     final typeId = await showDialog<int>(
       context: context,
-      builder: (ctx) => SimpleDialog(title: const Text('Tip dokumenta'), children: [for (final t in _docTypes) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, t.id), child: Text(t.name))]),
+      builder: (ctx) => SimpleDialog(title: Text(tr('Document type')), children: [for (final t in _docTypes) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, t.id), child: Text(t.name))]),
     );
     if (typeId == null) return;
-    final file = await openFile(acceptedTypeGroups: const [XTypeGroup(label: 'Dokumenti', extensions: ['pdf', 'png', 'jpg', 'jpeg'])]);
+    final file = await openFile(acceptedTypeGroups: [XTypeGroup(label: tr('Documents'), extensions: const ['pdf', 'png', 'jpg', 'jpeg'])]);
     if (file == null || !mounted) return;
     final name = file.name.toLowerCase();
     final type = name.endsWith('.pdf') ? 'application/pdf' : name.endsWith('.png') ? 'image/png' : 'image/jpeg';
     try {
       final uploaded = UploadedFile.fromJson(await _api.upload('/api/files', await file.readAsBytes(), file.name, type, {'category': 'CoachDocument'}) as Json);
       await _api.post('/api/coaches/application/documents?fileId=${uploaded.id}&documentTypeId=$typeId');
-      if (mounted) showSuccess(context, 'Dokument "${file.name}" je dodan prijavi.');
+      if (mounted) showSuccess(context, tr('The document "{name}" was added to the application.', {'name': file.name}));
       await widget.onChanged();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -155,58 +158,60 @@ class _ApplicationViewState extends State<_ApplicationView> {
           color: a.status == VerificationStatus.rejected ? Colors.red.shade50 : Colors.orange.shade50,
           child: ListTile(
             leading: Icon(a.status == VerificationStatus.rejected ? Icons.cancel : Icons.hourglass_top),
-            title: Text('Status prijave: ${a.status.label}'),
-            subtitle: Text(a.status == VerificationStatus.rejected ? 'Razlog: ${a.rejectionReason ?? '-'}\nIspravite podatke i pošaljite ponovo.' : 'Prijava je poslana ${Fmt.dateTime(a.submittedAt)} i čeka verifikaciju.'),
+            title: Text(tr('Application status: {status}', {'status': a.status.label})),
+            subtitle: Text(a.status == VerificationStatus.rejected ? tr('Reason: {reason}\nCorrect the details and send it again.', {'reason': a.rejectionReason ?? '-'}) : tr('The application was sent on {date} and is awaiting verification.', {'date': Fmt.dateTime(a.submittedAt)})),
           ),
         ),
       if (a != null) ...[
-        SectionTitle('Dokumenti (${a.documents.length})', trailing: TextButton.icon(onPressed: _uploadDocument, icon: const Icon(Icons.upload_file), label: const Text('Dodaj'))),
+        SectionTitle(tr('Documents ({n})', {'n': a.documents.length}), trailing: TextButton.icon(onPressed: _uploadDocument, icon: const Icon(Icons.upload_file), label: Text(tr('Add')))),
         for (final d in a.documents) ListTile(leading: const Icon(Icons.description), title: Text(d.documentTypeName), subtitle: Text(d.fileName)),
-        if (a.documents.isEmpty) const DisabledReason(reason: 'Prijava ne može biti odobrena bez FIDE certifikata i ličnog dokumenta.'),
+        if (a.documents.isEmpty) DisabledReason(reason: tr('The application cannot be approved without a FIDE certificate and an ID document.')),
       ],
       if (editable)
         Form(
           key: _form,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const SectionTitle('Podaci za verifikaciju'),
+            SectionTitle(tr('Verification details')),
             DropdownButtonFormField<int?>(
+              isExpanded: true,
               initialValue: _titleId,
-              decoration: const InputDecoration(labelText: 'FIDE titula'),
-              items: [const DropdownMenuItem<int?>(value: null, child: Text('Bez titule')), for (final t in _titles) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
+              decoration: InputDecoration(labelText: tr('FIDE title')),
+              items: [DropdownMenuItem<int?>(value: null, child: Text(tr('No title'))), for (final t in _titles) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
               onChanged: (v) => setState(() => _titleId = v),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _fideId,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: 'FIDE ID', helperText: '4-10 cifara', errorText: _error?.field('FideId')),
-              validator: (v) => (v?.trim().isEmpty ?? true) || RegExp(r'^\d{4,10}$').hasMatch(v!.trim()) ? null : 'FIDE ID mora sadržavati 4-10 cifara.',
+              decoration: InputDecoration(labelText: 'FIDE ID', helperText: tr('4-10 digits'), errorText: _error?.field('FideId')),
+              validator: (v) => (v?.trim().isEmpty ?? true) || RegExp(r'^\d{4,10}$').hasMatch(v!.trim()) ? null : tr('The FIDE ID must have 4-10 digits.'),
             ),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: TextFormField(controller: _rating, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'FIDE rejting *'), validator: (v) => Validators.intRange(v, 1000, 3000, 'FIDE rejting'))),
+              Expanded(child: TextFormField(controller: _rating, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('FIDE rating *')), validator: (v) => Validators.intRange(v, 1000, 3000, tr('FIDE rating')))),
               const SizedBox(width: 12),
-              Expanded(child: TextFormField(controller: _years, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Godine iskustva *'), validator: (v) => Validators.intRange(v, 0, 60, 'Godine iskustva'))),
+              Expanded(child: TextFormField(controller: _years, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Years of experience *')), validator: (v) => Validators.intRange(v, 0, 60, tr('Years of experience')))),
             ]),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
+              isExpanded: true,
               initialValue: _specId,
-              decoration: const InputDecoration(labelText: 'Specijalizacija *'),
+              decoration: InputDecoration(labelText: tr('Specialization *')),
               items: [for (final s in _specs) DropdownMenuItem(value: s.id, child: Text(s.name))],
               onChanged: (v) => setState(() => _specId = v),
-              validator: (v) => v == null ? 'Odaberite specijalizaciju.' : null,
+              validator: (v) => v == null ? tr('Select a specialization.') : null,
             ),
             const SizedBox(height: 12),
-            TextFormField(controller: _price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Cijena po sesiji od 60 min (EUR) *'), validator: (v) => Validators.money(v, 500, 50000, 'Cijena')),
+            TextFormField(controller: _price, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Price per 60-min session (EUR) *')), validator: (v) => Validators.money(v, 500, 50000, tr('Price'))),
             const SizedBox(height: 12),
-            TextFormField(controller: _bio, maxLines: 4, decoration: InputDecoration(labelText: 'Biografija *', errorText: _error?.field('Biography')), validator: (v) => Validators.length(v, 30, 2000, 'Biografija')),
+            TextFormField(controller: _bio, maxLines: 4, decoration: InputDecoration(labelText: tr('Biography *'), errorText: _error?.field('Biography')), validator: (v) => Validators.length(v, 30, 2000, tr('Biography'))),
             const SizedBox(height: 12),
-            TextFormField(controller: _methodology, maxLines: 3, decoration: const InputDecoration(labelText: 'Metodologija rada'), validator: (v) => Validators.optionalMax(v, 1000, 'Metodologija')),
+            TextFormField(controller: _methodology, maxLines: 3, decoration: InputDecoration(labelText: tr('Teaching methodology')), validator: (v) => Validators.optionalMax(v, 1000, tr('Methodology'))),
             const SizedBox(height: 12),
-            TextFormField(controller: _competitive, maxLines: 3, decoration: const InputDecoration(labelText: 'Takmičarsko iskustvo'), validator: (v) => Validators.optionalMax(v, 1000, 'Takmičarsko iskustvo')),
+            TextFormField(controller: _competitive, maxLines: 3, decoration: InputDecoration(labelText: tr('Competitive experience')), validator: (v) => Validators.optionalMax(v, 1000, tr('Competitive experience'))),
             if (_error != null && _error!.fieldErrors.isEmpty) Text(_error!.message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _submit, child: Text(a == null ? 'Pošalji prijavu' : 'Pošalji ponovo')),
+            FilledButton(onPressed: _submit, child: Text(a == null ? tr('Send application') : tr('Send again'))),
           ]),
         ),
     ]);
@@ -271,34 +276,35 @@ class _CoachToolsState extends State<_CoachTools> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Novi interval dostupnosti (UTC)'),
+          title: Text(tr('New availability window (UTC)')),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<DayOfWeekName>(
+              isExpanded: true,
               initialValue: day,
-              decoration: const InputDecoration(labelText: 'Dan'),
-              items: [for (final d in DayOfWeekName.values) DropdownMenuItem(value: d, child: Text(const ['Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota'][d.index]))],
+              decoration: InputDecoration(labelText: tr('Day')),
+              items: [for (final d in DayOfWeekName.values) DropdownMenuItem(value: d, child: Text(_dayNames[d.index]))],
               onChanged: (v) => setLocal(() => day = v!),
             ),
-            ListTile(title: const Text('Od'), trailing: Text(fmt(start)), onTap: () async {
+            ListTile(title: Text(tr('From')), trailing: Text(fmt(start)), onTap: () async {
               final t = await showTimePicker(context: ctx, initialTime: start);
               if (t != null) setLocal(() => start = t);
             }),
-            ListTile(title: const Text('Do'), trailing: Text(fmt(end)), onTap: () async {
+            ListTile(title: Text(tr('To')), trailing: Text(fmt(end)), onTap: () async {
               final t = await showTimePicker(context: ctx, initialTime: end);
               if (t != null) setLocal(() => end = t);
             }),
-            if (end.hour * 60 + end.minute - start.hour * 60 - start.minute < 60) const DisabledReason(reason: 'Kraj mora biti najmanje 60 minuta nakon početka.'),
+            if (end.hour * 60 + end.minute - start.hour * 60 - start.minute < 60) DisabledReason(reason: tr('The end must be at least 60 minutes after the start.')),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Odustani')),
-            FilledButton(onPressed: end.hour * 60 + end.minute - start.hour * 60 - start.minute < 60 ? null : () => Navigator.pop(ctx, true), child: const Text('Dodaj')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+            FilledButton(onPressed: end.hour * 60 + end.minute - start.hour * 60 - start.minute < 60 ? null : () => Navigator.pop(ctx, true), child: Text(tr('Add'))),
           ],
         ),
       ),
     );
     if (ok != true) return;
     final dayName = day.name[0].toUpperCase() + day.name.substring(1);
-    await _act(() => _api.post('/api/coaches/availability', {'dayOfWeek': dayName, 'startTime': '${fmt(start)}:00', 'endTime': '${fmt(end)}:00'}), 'Interval dostupnosti je dodan.');
+    await _act(() => _api.post('/api/coaches/availability', {'dayOfWeek': dayName, 'startTime': '${fmt(start)}:00', 'endTime': '${fmt(end)}:00'}), tr('The availability window was added.'));
   }
 
   Future<void> _complete(Booking b) async {
@@ -307,28 +313,28 @@ class _CoachToolsState extends State<_CoachTools> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Završetak treninga'),
+        title: Text(tr('Complete lesson')),
         content: Form(
           key: form,
           child: TextFormField(
             controller: controller,
             maxLines: 5,
-            decoration: InputDecoration(labelText: b.format == SessionFormat.pgnAnalysis ? 'Komentarisana analiza *' : 'Povratna informacija (opciono)'),
-            validator: (v) => b.format == SessionFormat.pgnAnalysis ? Validators.length(v, 10, 4000, 'Analiza') : Validators.optionalMax(v, 4000, 'Povratna informacija'),
+            decoration: InputDecoration(labelText: b.format == SessionFormat.pgnAnalysis ? tr('Annotated analysis *') : tr('Feedback (optional)')),
+            validator: (v) => b.format == SessionFormat.pgnAnalysis ? Validators.length(v, 10, 4000, tr('Analysis')) : Validators.optionalMax(v, 4000, tr('Feedback')),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Odustani')),
-          FilledButton(onPressed: () => form.currentState!.validate() ? Navigator.pop(ctx, true) : null, child: const Text('Označi završenim')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => form.currentState!.validate() ? Navigator.pop(ctx, true) : null, child: Text(tr('Mark as completed'))),
         ],
       ),
     );
-    if (ok == true) await _act(() => _api.post('/api/bookings/${b.id}/complete', {'coachFeedback': controller.text.trim()}), 'Trening je označen kao završen.');
+    if (ok == true) await _act(() => _api.post('/api/bookings/${b.id}/complete', {'coachFeedback': controller.text.trim()}), tr('The lesson was marked as completed.|training'));
   }
 
   Future<void> _cancel(Booking b) async {
-    final reason = await askReason(context, title: 'Otkazivanje / odbijanje treninga', hint: 'Razlog se šalje polazniku, a plaćeni iznos se refundira.', confirmLabel: 'Otkaži');
-    if (reason != null) await _act(() => _api.post('/api/bookings/${b.id}/cancel', {'reason': reason}), 'Trening je otkazan i polaznik je obaviješten.');
+    final reason = await askReason(context, title: tr('Cancel / decline lesson'), hint: tr('The reason is sent to the student and the paid amount is refunded.'), confirmLabel: tr('Cancel|action'));
+    if (reason != null) await _act(() => _api.post('/api/bookings/${b.id}/cancel', {'reason': reason}), tr('The lesson was cancelled and the student notified.'));
   }
 
   Future<void> _newSession() async {
@@ -340,62 +346,62 @@ class _CoachToolsState extends State<_CoachTools> {
   Widget build(BuildContext context) => RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(16), children: [
-          SectionTitle('Dostupnost (UTC)', trailing: TextButton.icon(onPressed: _addAvailability, icon: const Icon(Icons.add), label: const Text('Dodaj'))),
-          if (_availability.isEmpty) const Text('Niste definisali dostupnost – polaznici ne mogu rezervisati termine.'),
+          SectionTitle(tr('Availability (UTC)'), trailing: TextButton.icon(onPressed: _addAvailability, icon: const Icon(Icons.add), label: Text(tr('Add')))),
+          if (_availability.isEmpty) Text(tr('You have not set your availability – students cannot book lessons.')),
           for (final a in _availability)
             ListTile(
               dense: true,
               leading: const Icon(Icons.schedule),
-              title: Text('${const ['Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota'][a.dayOfWeek.index]}: ${a.startTime.substring(0, 5)} – ${a.endTime.substring(0, 5)}'),
+              title: Text('${_dayNames[a.dayOfWeek.index]}: ${a.startTime.substring(0, 5)} – ${a.endTime.substring(0, 5)}'),
               trailing: IconButton(
-                tooltip: 'Ukloni',
+                tooltip: tr('Remove'),
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () async {
-                  if (await confirmAction(context, title: 'Uklanjanje intervala', message: 'Ukloniti ovaj interval dostupnosti?', confirmLabel: 'Ukloni', destructive: true)) {
-                    await _act(() => _api.delete('/api/coaches/availability/${a.id}'), 'Interval je uklonjen.');
+                  if (await confirmAction(context, title: tr('Remove window'), message: tr('Remove this availability window?'), confirmLabel: tr('Remove'), destructive: true)) {
+                    await _act(() => _api.delete('/api/coaches/availability/${a.id}'), tr('The window was removed.'));
                   }
                 },
               ),
             ),
-          const SectionTitle('Moji treninzi kao trener'),
-          if (_bookings.isEmpty) const Text('Nemate rezervacija.'),
+          SectionTitle(tr('My lessons as a coach')),
+          if (_bookings.isEmpty) Text(tr('You have no bookings.')),
           for (final b in _bookings)
             Card(
               child: ListTile(
                 title: Text('${b.studentName} · ${b.format.label}'),
-                subtitle: Text('${Fmt.dateTime(b.startsAt)} · ${b.focus ?? ''}${b.isPaid ? ' · Plaćeno' : ''}'),
+                subtitle: Text('${Fmt.dateTime(b.startsAt)} · ${b.focus ?? ''}${b.isPaid ? ' · ${tr('Paid')}' : ''}'),
                 trailing: PopupMenuButton<String>(
                   enabled: b.status == BookingStatus.pending || b.status == BookingStatus.confirmed,
-                  tooltip: b.status == BookingStatus.pending || b.status == BookingStatus.confirmed ? 'Akcije' : 'Rezervacija je ${b.status.label.toLowerCase()}',
+                  tooltip: b.status == BookingStatus.pending || b.status == BookingStatus.confirmed ? tr('Actions') : tr('The booking is {status}', {'status': b.status.label.toLowerCase()}),
                   icon: StatusChip(b.status),
                   onSelected: (v) => v == 'complete' ? _complete(b) : _cancel(b),
                   itemBuilder: (_) => [
-                    if (b.status == BookingStatus.confirmed) const PopupMenuItem(value: 'complete', child: Text('Označi završenim')),
-                    const PopupMenuItem(value: 'cancel', child: Text('Otkaži / odbij uz razlog')),
+                    if (b.status == BookingStatus.confirmed) PopupMenuItem(value: 'complete', child: Text(tr('Mark as completed'))),
+                    PopupMenuItem(value: 'cancel', child: Text(tr('Cancel / decline with a reason'))),
                   ],
                 ),
               ),
             ),
-          SectionTitle('Moje grupne sesije', trailing: TextButton.icon(onPressed: _newSession, icon: const Icon(Icons.add), label: const Text('Nova'))),
+          SectionTitle(tr('My group sessions'), trailing: TextButton.icon(onPressed: _newSession, icon: const Icon(Icons.add), label: Text(tr('New')))),
           for (final s in _sessions)
             Card(
               child: ListTile(
                 title: Text(s.title),
-                subtitle: Text('${Fmt.dateTime(s.startsAt)} · ${s.takenSeats}/${s.capacity} mjesta'),
+                subtitle: Text('${Fmt.dateTime(s.startsAt)} · ${tr('{taken}/{capacity} seats', {'taken': s.takenSeats, 'capacity': s.capacity})}'),
                 trailing: PopupMenuButton<String>(
                   enabled: s.status == GroupSessionStatus.scheduled,
                   icon: StatusChip(s.status),
                   onSelected: (v) async {
                     if (v == 'complete') {
-                      await _act(() => _api.post('/api/group-sessions/${s.id}/complete'), 'Sesija je označena kao održana.');
+                      await _act(() => _api.post('/api/group-sessions/${s.id}/complete'), tr('The session was marked as held.'));
                     } else {
-                      final reason = await askReason(context, title: 'Otkazivanje sesije', hint: 'Razlog se šalje svim učesnicima.', confirmLabel: 'Otkaži sesiju');
-                      if (reason != null) await _act(() => _api.post('/api/group-sessions/${s.id}/cancel', {'reason': reason}), 'Sesija je otkazana.');
+                      final reason = await askReason(context, title: tr('Cancel session'), hint: tr('The reason is sent to all participants.'), confirmLabel: tr('Cancel session'));
+                      if (reason != null) await _act(() => _api.post('/api/group-sessions/${s.id}/cancel', {'reason': reason}), tr('The session was cancelled.'));
                     }
                   },
                   itemBuilder: (_) => [
-                    if (s.startsAt.isBefore(DateTime.now())) const PopupMenuItem(value: 'complete', child: Text('Označi održanom')),
-                    const PopupMenuItem(value: 'cancel', child: Text('Otkaži uz razlog')),
+                    if (s.startsAt.isBefore(DateTime.now())) PopupMenuItem(value: 'complete', child: Text(tr('Mark as held'))),
+                    PopupMenuItem(value: 'cancel', child: Text(tr('Cancel with a reason'))),
                   ],
                 ),
               ),
@@ -442,7 +448,7 @@ class _GroupSessionFormState extends State<_GroupSessionForm> {
         'pricePerSeatCents': Fmt.parseMoneyToCents(_price.text),
       });
       if (!mounted) return;
-      showSuccess(context, 'Grupna sesija "${_title.text.trim()}" je objavljena.');
+      showSuccess(context, tr('The group session "{title}" was published.', {'title': _title.text.trim()}));
       Navigator.pop(context, true);
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -451,32 +457,33 @@ class _GroupSessionFormState extends State<_GroupSessionForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Nova grupna sesija')),
+        appBar: AppBar(title: Text(tr('New group session'))),
         body: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            TextFormField(controller: _title, decoration: InputDecoration(labelText: 'Naziv *', errorText: _error?.field('Title')), validator: (v) => Validators.length(v, 3, 120, 'Naziv')),
+            TextFormField(controller: _title, decoration: InputDecoration(labelText: tr('Title *'), errorText: _error?.field('Title')), validator: (v) => Validators.length(v, 3, 120, tr('Title'))),
             const SizedBox(height: 12),
-            TextFormField(controller: _description, maxLines: 3, decoration: const InputDecoration(labelText: 'Opis'), validator: (v) => Validators.optionalMax(v, 2000, 'Opis')),
+            TextFormField(controller: _description, maxLines: 3, decoration: InputDecoration(labelText: tr('Description')), validator: (v) => Validators.optionalMax(v, 2000, tr('Description'))),
             const SizedBox(height: 12),
             DropdownButtonFormField<DifficultyLevel>(
+              isExpanded: true,
               initialValue: _level,
-              decoration: const InputDecoration(labelText: 'Nivo *'),
+              decoration: InputDecoration(labelText: tr('Level *')),
               items: [for (final l in DifficultyLevel.values) DropdownMenuItem(value: l, child: Text(l.label))],
               onChanged: (v) => setState(() => _level = v!),
             ),
-            ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event), title: Text(Fmt.dateTime(_startsAt)), trailing: TextButton(onPressed: _pick, child: const Text('Promijeni'))),
+            ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event), title: Text(Fmt.dateTime(_startsAt)), trailing: TextButton(onPressed: _pick, child: Text(tr('Change')))),
             if (_error?.field('StartsAt') != null) Text(_error!.field('StartsAt')!, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
             Row(children: [
-              Expanded(child: TextFormField(controller: _duration, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Trajanje (min) *'), validator: (v) => Validators.intRange(v, 30, 240, 'Trajanje'))),
+              Expanded(child: TextFormField(controller: _duration, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Duration (min) *')), validator: (v) => Validators.intRange(v, 30, 240, tr('Duration')))),
               const SizedBox(width: 12),
-              Expanded(child: TextFormField(controller: _capacity, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Kapacitet *'), validator: (v) => Validators.intRange(v, 2, 100, 'Kapacitet'))),
+              Expanded(child: TextFormField(controller: _capacity, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Capacity *')), validator: (v) => Validators.intRange(v, 2, 100, tr('Capacity')))),
             ]),
             const SizedBox(height: 12),
-            TextFormField(controller: _price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Cijena po mjestu (EUR) *'), validator: (v) => Validators.money(v, 0, 50000, 'Cijena')),
+            TextFormField(controller: _price, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Price per seat (EUR) *')), validator: (v) => Validators.money(v, 0, 50000, tr('Price'))),
             if (_error != null && _error!.fieldErrors.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!.message, style: TextStyle(color: Theme.of(context).colorScheme.error))),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _save, child: const Text('Objavi sesiju')),
+            FilledButton(onPressed: _save, child: Text(tr('Publish session'))),
           ]),
         ),
       );

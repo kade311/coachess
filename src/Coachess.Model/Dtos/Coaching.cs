@@ -44,32 +44,32 @@ public class CoachSearch : BaseSearch
 
 public class CoachApplicationRequest
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite FIDE titulu iz liste.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a FIDE title from the list.")]
     public int? FideTitleId { get; set; }
 
-    [RegularExpression("^[0-9]{4,10}$", ErrorMessage = "FIDE ID mora sadržavati 4-10 cifara.")]
+    [RegularExpression("^[0-9]{4,10}$", ErrorMessage = "FIDE ID must contain 4-10 digits.")]
     public string? FideId { get; set; }
 
-    [Range(1000, 3000, ErrorMessage = "FIDE rejting mora biti između 1000 i 3000.")]
+    [Range(1000, 3000, ErrorMessage = "FIDE rating must be between 1000 and 3000.")]
     public int FideRating { get; set; }
 
-    [Range(0, 60, ErrorMessage = "Godine iskustva moraju biti između 0 i 60.")]
+    [Range(0, 60, ErrorMessage = "Years of experience must be between 0 and 60.")]
     public int YearsExperience { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite specijalizaciju iz liste.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a specialization from the list.")]
     public int SpecializationId { get; set; }
 
-    [Required(ErrorMessage = "Biografija je obavezna.")]
-    [StringLength(2000, MinimumLength = 30, ErrorMessage = "Biografija mora imati između 30 i 2000 znakova.")]
+    [Required(ErrorMessage = "Biography is required.")]
+    [StringLength(2000, MinimumLength = 30, ErrorMessage = "The biography must have between 30 and 2000 characters.")]
     public string Biography { get; set; } = string.Empty;
 
-    [StringLength(1000, ErrorMessage = "Metodologija može imati najviše 1000 znakova.")]
+    [StringLength(1000, ErrorMessage = "The methodology can have at most 1000 characters.")]
     public string? Methodology { get; set; }
 
-    [StringLength(1000, ErrorMessage = "Takmičarsko iskustvo može imati najviše 1000 znakova.")]
+    [StringLength(1000, ErrorMessage = "Competitive experience can have at most 1000 characters.")]
     public string? CompetitiveExperience { get; set; }
 
-    [Range(500, 50000, ErrorMessage = "Cijena po sesiji mora biti između 5,00 i 500,00 EUR (u centima: 500-50000).")]
+    [Range(500, 50000, ErrorMessage = "The price per session must be between 5.00 and 500.00 EUR (in cents: 500-50000).")]
     public long SessionPriceCents { get; set; }
 }
 
@@ -132,13 +132,13 @@ public class CoachAvailabilityDto
 
 public class CoachAvailabilityRequest
 {
-    [EnumDataType(typeof(DayOfWeek), ErrorMessage = "Odaberite dan u sedmici.")]
+    [EnumDataType(typeof(DayOfWeek), ErrorMessage = "Choose a day of the week.")]
     public DayOfWeek DayOfWeek { get; set; }
 
-    [Required(ErrorMessage = "Početak je obavezan (format HH:mm).")]
+    [Required(ErrorMessage = "Start time is required (format HH:mm).")]
     public TimeOnly StartTime { get; set; }
 
-    [Required(ErrorMessage = "Kraj je obavezan (format HH:mm).")]
+    [Required(ErrorMessage = "End time is required (format HH:mm).")]
     public TimeOnly EndTime { get; set; }
 }
 
@@ -179,28 +179,28 @@ public class BookingSearch : BaseSearch
 
 public class CreateBookingRequest
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Odaberite trenera.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a coach.")]
     public int CoachProfileId { get; set; }
 
-    [Required(ErrorMessage = "Odaberite termin.")]
+    [Required(ErrorMessage = "Choose a slot.")]
     public DateTime StartsAt { get; set; }
 
-    [Range(60, 120, ErrorMessage = "Trajanje mora biti 60, 90 ili 120 minuta.")]
+    [Range(60, 120, ErrorMessage = "The duration must be 60, 90 or 120 minutes.")]
     public int DurationMinutes { get; set; } = 60;
 
-    [EnumDataType(typeof(SessionFormat), ErrorMessage = "Odaberite format: video poziv ili PGN analiza.")]
+    [EnumDataType(typeof(SessionFormat), ErrorMessage = "Choose a format: video call or PGN analysis.")]
     public SessionFormat Format { get; set; }
 
-    [StringLength(500, ErrorMessage = "Fokus sesije može imati najviše 500 znakova.")]
+    [StringLength(500, ErrorMessage = "The session focus can have at most 500 characters.")]
     public string? Focus { get; set; }
 
-    [StringLength(20000, ErrorMessage = "PGN može imati najviše 20000 znakova.")]
+    [StringLength(20000, ErrorMessage = "PGN can have at most 20000 characters.")]
     public string? PgnText { get; set; }
 }
 
 public class CompleteBookingRequest
 {
-    [StringLength(4000, ErrorMessage = "Povratna informacija može imati najviše 4000 znakova.")]
+    [StringLength(4000, ErrorMessage = "Feedback can have at most 4000 characters.")]
     public string? CoachFeedback { get; set; }
 }
 
@@ -234,26 +234,26 @@ public class GroupSessionSearch : BaseSearch
 
 public class GroupSessionUpsertRequest
 {
-    [Required(ErrorMessage = "Naziv je obavezan.")]
-    [StringLength(120, MinimumLength = 3, ErrorMessage = "Naziv mora imati između 3 i 120 znakova.")]
+    [Required(ErrorMessage = "Name is required.")]
+    [StringLength(120, MinimumLength = 3, ErrorMessage = "The name must have between 3 and 120 characters.")]
     public string Title { get; set; } = string.Empty;
 
-    [StringLength(2000, ErrorMessage = "Opis može imati najviše 2000 znakova.")]
+    [StringLength(2000, ErrorMessage = "The description can have at most 2000 characters.")]
     public string? Description { get; set; }
 
-    [EnumDataType(typeof(DifficultyLevel), ErrorMessage = "Odaberite nivo težine.")]
+    [EnumDataType(typeof(DifficultyLevel), ErrorMessage = "Choose a difficulty level.")]
     public DifficultyLevel Level { get; set; }
 
-    [Required(ErrorMessage = "Termin je obavezan.")]
+    [Required(ErrorMessage = "The date and time are required.")]
     public DateTime StartsAt { get; set; }
 
-    [Range(30, 240, ErrorMessage = "Trajanje mora biti između 30 i 240 minuta.")]
+    [Range(30, 240, ErrorMessage = "The duration must be between 30 and 240 minutes.")]
     public int DurationMinutes { get; set; }
 
-    [Range(2, 100, ErrorMessage = "Kapacitet mora biti između 2 i 100 mjesta.")]
+    [Range(2, 100, ErrorMessage = "Capacity must be between 2 and 100 seats.")]
     public int Capacity { get; set; }
 
-    [Range(0, 50000, ErrorMessage = "Cijena po mjestu mora biti između 0 i 500,00 EUR (u centima).")]
+    [Range(0, 50000, ErrorMessage = "The price per seat must be between 0 and 500.00 EUR (in cents).")]
     public long PricePerSeatCents { get; set; }
 }
 
@@ -289,10 +289,10 @@ public class ReviewSummaryDto
 
 public class CreateReviewRequest
 {
-    [Range(1, 5, ErrorMessage = "Ocjena mora biti između 1 i 5.")]
+    [Range(1, 5, ErrorMessage = "The rating must be between 1 and 5.")]
     public int Rating { get; set; }
 
-    [Required(ErrorMessage = "Komentar je obavezan.")]
-    [StringLength(1000, MinimumLength = 10, ErrorMessage = "Komentar mora imati između 10 i 1000 znakova.")]
+    [Required(ErrorMessage = "A comment is required.")]
+    [StringLength(1000, MinimumLength = 10, ErrorMessage = "The comment must have between 10 and 1000 characters.")]
     public string Comment { get; set; } = string.Empty;
 }

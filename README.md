@@ -35,6 +35,10 @@ Sistem preporuke (ML + Explainable AI): [`recommender-dokumentacija.md`](recomme
 
 Svi seed korisnici imaju lozinku `test`. Korisnik `mobile` nema Premium, pa se na njemu vide zaključani sadržaji i Stripe kupovina pretplate.
 
+### Jezik aplikacije
+
+Aplikacije su na engleskom jeziku. Prekidač **EN/BS** (na ekranu za prijavu, u gornjoj traci desktop aplikacije i u meniju *More* na mobilnoj) prebacuje interfejs na bosanski; izbor se pamti. Aplikacije šalju `Accept-Language` zaglavlje, pa API vraća poruke o greškama, validaciji i objašnjenja preporuka na odabranom jeziku. Notifikacije se čuvaju na oba jezika. Seed podaci (kursevi, turniri, klubovi…) su na engleskom, a imena korisnika ostaju izvorna.
+
 ---
 
 ## Pokretanje

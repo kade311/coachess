@@ -12,14 +12,14 @@ class ReferenceScreen extends StatefulWidget {
 }
 
 class _ReferenceScreenState extends State<ReferenceScreen> {
-  static const _types = [
-    ('countries', 'Države', true),
-    ('fide-titles', 'FIDE titule', true),
-    ('specializations', 'Specijalizacije trenera', false),
-    ('puzzle-themes', 'Motivi zagonetki', true),
-    ('content-categories', 'Kategorije sadržaja', false),
-    ('tournament-formats', 'Formati turnira', false),
-    ('document-types', 'Tipovi dokumenata', true),
+  static List<(String, String, bool)> get _types => [
+    ('countries', tr('Countries'), true),
+    ('fide-titles', tr('FIDE titles'), true),
+    ('specializations', tr('Coach specializations'), false),
+    ('puzzle-themes', tr('Puzzle themes'), true),
+    ('content-categories', tr('Content categories'), false),
+    ('tournament-formats', tr('Tournament formats'), false),
+    ('document-types', tr('Document types'), true),
   ];
   int _selected = 0;
 
@@ -32,8 +32,8 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
             child: ListView(children: [
               for (var i = 0; i < _types.length; i++)
                 ListTile(selected: i == _selected, title: Text(_types[i].$2), onTap: () => setState(() => _selected = i)),
-              ListTile(selected: _selected == 7, title: const Text('Vremenske kontrole'), onTap: () => setState(() => _selected = 7)),
-              ListTile(selected: _selected == 8, title: const Text('Premium planovi (cjenovnik)'), onTap: () => setState(() => _selected = 8)),
+              ListTile(selected: _selected == 7, title: Text(tr('Time controls')), onTap: () => setState(() => _selected = 7)),
+              ListTile(selected: _selected == 8, title: Text(tr('Premium plans (price list)')), onTap: () => setState(() => _selected = 8)),
             ]),
           ),
         ),
@@ -86,10 +86,10 @@ class _ReferencePanelState extends State<_ReferencePanel> {
   }
 
   Future<void> _delete(ReferenceItem item) async {
-    if (!await confirmAction(context, title: 'Brisanje zapisa', message: 'Obrisati "${item.name}" iz šifarnika "${widget.title}"?', confirmLabel: 'Obriši', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Delete entry'), message: tr('Delete "{name}" from "{list}"?', {'name': item.name, 'list': widget.title}), confirmLabel: tr('Delete'), destructive: true)) return;
     try {
       await _api.delete('/api/${widget.path}/${item.id}');
-      if (mounted) showSuccess(context, 'Zapis "${item.name}" je obrisan.');
+      if (mounted) showSuccess(context, tr('The entry "{name}" was deleted.', {'name': item.name}));
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);
@@ -105,27 +105,27 @@ class _ReferencePanelState extends State<_ReferencePanel> {
             Row(children: [
               Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(width: 24),
-              SearchField(hint: 'Pretraga', onChanged: (v) {
+              SearchField(hint: tr('Search'), onChanged: (v) {
                 _search = v;
                 _page = 1;
                 _load();
               }),
               const Spacer(),
-              FilledButton.icon(onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('Dodaj')),
+              FilledButton.icon(onPressed: () => _edit(), icon: const Icon(Icons.add), label: Text(tr('Add'))),
             ]),
             const SizedBox(height: 8),
             Expanded(
               child: _result == null
                   ? const LoadingView()
                   : _result!.items.isEmpty
-                      ? const EmptyView(message: 'Šifarnik je prazan.')
+                      ? EmptyView(message: tr('The list is empty.'))
                       : SingleChildScrollView(
                           child: DataTable(columns: [
-                            const DataColumn(label: Text('Naziv')),
-                            if (widget.hasCode) const DataColumn(label: Text('Kod')),
-                            const DataColumn(label: Text('Opis')),
-                            const DataColumn(label: Text('Broj korištenja')),
-                            const DataColumn(label: Text('Akcije')),
+                            DataColumn(label: Text(tr('Name'))),
+                            if (widget.hasCode) DataColumn(label: Text(tr('Code'))),
+                            DataColumn(label: Text(tr('Description'))),
+                            DataColumn(label: Text(tr('Times used'))),
+                            DataColumn(label: Text(tr('Actions'))),
                           ], rows: [
                             for (final r in _result!.items)
                               DataRow(cells: [
@@ -134,9 +134,9 @@ class _ReferencePanelState extends State<_ReferencePanel> {
                                 DataCell(SizedBox(width: 320, child: Text(r.description ?? '—', overflow: TextOverflow.ellipsis))),
                                 DataCell(Text('${r.usageCount}')),
                                 DataCell(Row(children: [
-                                  IconButton(tooltip: 'Uredi', onPressed: () => _edit(r), icon: const Icon(Icons.edit_outlined)),
+                                  IconButton(tooltip: tr('Edit'), onPressed: () => _edit(r), icon: const Icon(Icons.edit_outlined)),
                                   IconButton(
-                                    tooltip: r.usageCount > 0 ? 'Brisanje nije moguće – zapis koristi ${r.usageCount} drugih zapisa' : 'Obriši',
+                                    tooltip: r.usageCount > 0 ? tr('Cannot delete – {n} other records use this entry', {'n': r.usageCount}) : tr('Delete'),
                                     onPressed: r.usageCount > 0 ? null : () => _delete(r),
                                     icon: const Icon(Icons.delete_outline),
                                   ),
@@ -180,7 +180,7 @@ class _ReferenceDialogState extends State<_ReferenceDialog> {
       final api = context.read<ApiClient>();
       widget.item == null ? await api.post('/api/${widget.path}', body) : await api.put('/api/${widget.path}/${widget.item!.id}', body);
       if (mounted) {
-        showSuccess(context, widget.item == null ? 'Zapis "${_name.text.trim()}" je dodan u šifarnik.' : 'Zapis "${_name.text.trim()}" je izmijenjen.');
+        showSuccess(context, widget.item == null ? tr('The entry "{name}" was added.', {'name': _name.text.trim()}) : tr('The entry "{name}" was updated.', {'name': _name.text.trim()}));
         Navigator.pop(context, true);
       }
     } on ApiException catch (e) {
@@ -197,17 +197,17 @@ class _ReferenceDialogState extends State<_ReferenceDialog> {
             child: Form(
               key: _form,
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                DialogHeader(widget.item == null ? '${widget.title} – novi zapis' : '${widget.title} – uređivanje'),
-                TextFormField(controller: _name, decoration: InputDecoration(labelText: 'Naziv *', errorText: _error?.field('Name')), validator: (v) => Validators.length(v, 2, 100, 'Naziv')),
+                DialogHeader(widget.item == null ? tr('{list} – new entry', {'list': widget.title}) : tr('{list} – edit', {'list': widget.title})),
+                TextFormField(controller: _name, decoration: InputDecoration(labelText: tr('Name *'), errorText: _error?.field('Name')), validator: (v) => Validators.length(v, 2, 100, tr('Name'))),
                 if (widget.hasCode) ...[
                   const SizedBox(height: 12),
-                  TextFormField(controller: _code, decoration: InputDecoration(labelText: 'Kod', helperText: 'Kratka oznaka, npr. GM ili BA', errorText: _error?.field('Code')), validator: (v) => Validators.optionalMax(v, 20, 'Kod')),
+                  TextFormField(controller: _code, decoration: InputDecoration(labelText: tr('Code'), helperText: tr('Short code, e.g. GM or BA'), errorText: _error?.field('Code')), validator: (v) => Validators.optionalMax(v, 20, tr('Code'))),
                 ],
                 const SizedBox(height: 12),
-                TextFormField(controller: _description, maxLines: 3, decoration: const InputDecoration(labelText: 'Opis'), validator: (v) => Validators.optionalMax(v, 500, 'Opis')),
+                TextFormField(controller: _description, maxLines: 3, decoration: InputDecoration(labelText: tr('Description')), validator: (v) => Validators.optionalMax(v, 500, tr('Description'))),
                 if (_error != null && _error!.fieldErrors.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!.message, style: TextStyle(color: Theme.of(context).colorScheme.error))),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: _save, child: const Text('Sačuvaj')),
+                FilledButton(onPressed: _save, child: Text(tr('Save'))),
               ]),
             ),
           ),
@@ -261,20 +261,21 @@ class _TimeControlsPanelState extends State<_TimeControlsPanel> {
               child: Form(
                 key: form,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  DialogHeader(item == null ? 'Nova vremenska kontrola' : 'Uređivanje vremenske kontrole'),
-                  TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Naziv *', helperText: 'npr. Blitz 3+2'), validator: (v) => Validators.length(v, 2, 50, 'Naziv')),
+                  DialogHeader(item == null ? tr('New time control') : tr('Edit time control')),
+                  TextFormField(controller: name, decoration: InputDecoration(labelText: tr('Name *'), helperText: tr('e.g. Blitz 3+2')), validator: (v) => Validators.length(v, 2, 50, tr('Name'))),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<TimeControlCategory>(
+                    isExpanded: true,
                     initialValue: category,
-                    decoration: const InputDecoration(labelText: 'Kategorija *'),
+                    decoration: InputDecoration(labelText: tr('Category *')),
                     items: [for (final c in TimeControlCategory.values) DropdownMenuItem(value: c, child: Text(c.label))],
                     onChanged: (v) => setLocal(() => category = v!),
                   ),
                   const SizedBox(height: 12),
                   Row(children: [
-                    Expanded(child: TextFormField(controller: base, decoration: const InputDecoration(labelText: 'Osnovno vrijeme (min) *'), validator: (v) => Validators.intRange(v, 1, 180, 'Osnovno vrijeme'))),
+                    Expanded(child: TextFormField(controller: base, decoration: InputDecoration(labelText: tr('Base time (min) *')), validator: (v) => Validators.intRange(v, 1, 180, tr('Base time')))),
                     const SizedBox(width: 12),
-                    Expanded(child: TextFormField(controller: inc, decoration: const InputDecoration(labelText: 'Inkrement (s) *'), validator: (v) => Validators.intRange(v, 0, 60, 'Inkrement'))),
+                    Expanded(child: TextFormField(controller: inc, decoration: InputDecoration(labelText: tr('Increment (s) *')), validator: (v) => Validators.intRange(v, 0, 60, tr('Increment')))),
                   ]),
                   const SizedBox(height: 16),
                   FilledButton(
@@ -288,7 +289,7 @@ class _TimeControlsPanelState extends State<_TimeControlsPanel> {
                         if (ctx.mounted) showError(ctx, e);
                       }
                     },
-                    child: const Text('Sačuvaj'),
+                    child: Text(tr('Save')),
                   ),
                 ]),
               ),
@@ -298,13 +299,13 @@ class _TimeControlsPanelState extends State<_TimeControlsPanel> {
       ),
     );
     if (saved == true) {
-      if (mounted) showSuccess(context, 'Vremenska kontrola je sačuvana.');
+      if (mounted) showSuccess(context, tr('The time control was saved.'));
       await _load();
     }
   }
 
   Future<void> _delete(TimeControl t) async {
-    if (!await confirmAction(context, title: 'Brisanje', message: 'Obrisati vremensku kontrolu "${t.name}"?', confirmLabel: 'Obriši', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Delete'), message: tr('Delete the time control "{name}"?', {'name': t.name}), confirmLabel: tr('Delete'), destructive: true)) return;
     try {
       await _api.delete('/api/time-controls/${t.id}');
       await _load();
@@ -320,7 +321,7 @@ class _TimeControlsPanelState extends State<_TimeControlsPanel> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(children: [
-              Text('Vremenske kontrole', style: Theme.of(context).textTheme.titleLarge),
+              Text(tr('Time controls'), style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(width: 24),
               SearchField(onChanged: (v) {
                 _search = v;
@@ -328,18 +329,18 @@ class _TimeControlsPanelState extends State<_TimeControlsPanel> {
                 _load();
               }),
               const Spacer(),
-              FilledButton.icon(onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('Dodaj')),
+              FilledButton.icon(onPressed: () => _edit(), icon: const Icon(Icons.add), label: Text(tr('Add'))),
             ]),
             Expanded(
               child: _result == null
                   ? const LoadingView()
                   : SingleChildScrollView(
-                      child: DataTable(columns: const [
-                        DataColumn(label: Text('Naziv')),
-                        DataColumn(label: Text('Kategorija')),
-                        DataColumn(label: Text('Vrijeme')),
-                        DataColumn(label: Text('Korištenja')),
-                        DataColumn(label: Text('Akcije')),
+                      child: DataTable(columns: [
+                        DataColumn(label: Text(tr('Name'))),
+                        DataColumn(label: Text(tr('Category'))),
+                        DataColumn(label: Text(tr('Time'))),
+                        DataColumn(label: Text(tr('Uses'))),
+                        DataColumn(label: Text(tr('Actions'))),
                       ], rows: [
                         for (final t in _result!.items)
                           DataRow(cells: [
@@ -348,9 +349,9 @@ class _TimeControlsPanelState extends State<_TimeControlsPanel> {
                             DataCell(Text('${t.baseMinutes} min + ${t.incrementSeconds} s')),
                             DataCell(Text('${t.usageCount}')),
                             DataCell(Row(children: [
-                              IconButton(tooltip: 'Uredi', onPressed: () => _edit(t), icon: const Icon(Icons.edit_outlined)),
+                              IconButton(tooltip: tr('Edit'), onPressed: () => _edit(t), icon: const Icon(Icons.edit_outlined)),
                               IconButton(
-                                tooltip: t.usageCount > 0 ? 'Brisanje nije moguće – koristi se u partijama ili turnirima' : 'Obriši',
+                                tooltip: t.usageCount > 0 ? tr('Cannot delete – used in games or tournaments') : tr('Delete'),
                                 onPressed: t.usageCount > 0 ? null : () => _delete(t),
                                 icon: const Icon(Icons.delete_outline),
                               ),
@@ -414,20 +415,21 @@ class _PlansPanelState extends State<_PlansPanel> {
               child: Form(
                 key: form,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  DialogHeader(plan == null ? 'Novi Premium plan' : 'Uređivanje plana'),
-                  TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Naziv *'), validator: (v) => Validators.length(v, 2, 50, 'Naziv')),
+                  DialogHeader(plan == null ? tr('New Premium plan') : tr('Edit plan')),
+                  TextFormField(controller: name, decoration: InputDecoration(labelText: tr('Name *')), validator: (v) => Validators.length(v, 2, 50, tr('Name'))),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<SubscriptionInterval>(
+                    isExpanded: true,
                     initialValue: interval,
-                    decoration: const InputDecoration(labelText: 'Interval naplate *'),
+                    decoration: InputDecoration(labelText: tr('Billing interval *')),
                     items: [for (final i in SubscriptionInterval.values) DropdownMenuItem(value: i, child: Text(i.label))],
                     onChanged: (v) => setLocal(() => interval = v!),
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(controller: price, decoration: const InputDecoration(labelText: 'Cijena (EUR) *', helperText: 'Server koristi ovu cijenu pri naplati'), validator: (v) => Validators.money(v, 100, 100000, 'Cijena')),
+                  TextFormField(controller: price, decoration: InputDecoration(labelText: tr('Price (EUR) *'), helperText: tr('The server charges this price')), validator: (v) => Validators.money(v, 100, 100000, tr('Price'))),
                   const SizedBox(height: 12),
-                  TextFormField(controller: description, maxLines: 3, decoration: const InputDecoration(labelText: 'Opis pogodnosti'), validator: (v) => Validators.optionalMax(v, 500, 'Opis')),
-                  SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Aktivan u ponudi'), value: active, onChanged: (v) => setLocal(() => active = v)),
+                  TextFormField(controller: description, maxLines: 3, decoration: InputDecoration(labelText: tr('Benefits description')), validator: (v) => Validators.optionalMax(v, 500, tr('Description'))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Available for purchase')), value: active, onChanged: (v) => setLocal(() => active = v)),
                   FilledButton(
                     onPressed: () async {
                       if (!form.currentState!.validate()) return;
@@ -439,7 +441,7 @@ class _PlansPanelState extends State<_PlansPanel> {
                         if (ctx.mounted) showError(ctx, e);
                       }
                     },
-                    child: const Text('Sačuvaj'),
+                    child: Text(tr('Save')),
                   ),
                 ]),
               ),
@@ -449,13 +451,13 @@ class _PlansPanelState extends State<_PlansPanel> {
       ),
     );
     if (saved == true) {
-      if (mounted) showSuccess(context, 'Premium plan je sačuvan.');
+      if (mounted) showSuccess(context, tr('The Premium plan was saved.'));
       await _load();
     }
   }
 
   Future<void> _delete(SubscriptionPlan p) async {
-    if (!await confirmAction(context, title: 'Brisanje plana', message: 'Obrisati plan "${p.name}"?', confirmLabel: 'Obriši', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Delete plan'), message: tr('Delete the plan "{name}"?', {'name': p.name}), confirmLabel: tr('Delete'), destructive: true)) return;
     try {
       await _api.delete('/api/subscription-plans/${p.id}');
       await _load();
@@ -471,14 +473,14 @@ class _PlansPanelState extends State<_PlansPanel> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(children: [
-              Text('Premium planovi', style: Theme.of(context).textTheme.titleLarge),
+              Text(tr('Premium plans'), style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(width: 24),
               SearchField(onChanged: (v) {
                 _search = v;
                 _load();
               }),
               const Spacer(),
-              FilledButton.icon(onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('Dodaj')),
+              FilledButton.icon(onPressed: () => _edit(), icon: const Icon(Icons.add), label: Text(tr('Add'))),
             ]),
             Expanded(
               child: _result == null
@@ -488,12 +490,12 @@ class _PlansPanelState extends State<_PlansPanel> {
                         ListTile(
                           leading: const Icon(Icons.workspace_premium),
                           title: Text('${p.name} – ${Fmt.money(p.priceCents)} / ${p.interval.label.toLowerCase()}'),
-                          subtitle: Text('${p.description ?? ''}\n${p.isActive ? 'Aktivan' : 'Neaktivan'} · ${p.usageCount} pretplata'),
+                          subtitle: Text('${p.description ?? ''}\n${p.isActive ? tr('Active|masculine') : tr('Inactive|masculine')} · ${tr('{n} subscriptions', {'n': p.usageCount})}'),
                           isThreeLine: true,
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                            IconButton(tooltip: 'Uredi', onPressed: () => _edit(p), icon: const Icon(Icons.edit_outlined)),
+                            IconButton(tooltip: tr('Edit'), onPressed: () => _edit(p), icon: const Icon(Icons.edit_outlined)),
                             IconButton(
-                              tooltip: p.usageCount > 0 ? 'Plan ima pretplate – deaktivirajte ga umjesto brisanja' : 'Obriši',
+                              tooltip: p.usageCount > 0 ? tr('The plan has subscriptions – deactivate it instead of deleting it') : tr('Delete'),
                               onPressed: p.usageCount > 0 ? null : () => _delete(p),
                               icon: const Icon(Icons.delete_outline),
                             ),

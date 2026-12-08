@@ -44,7 +44,7 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
       final puzzles = (j as List).map((e) => Puzzle.fromJson(e as Json)).toList();
       if (!mounted) return;
       if (puzzles.isEmpty) {
-        showError(context, ApiException(404, 'Nema zagonetki za zadane kriterije.'));
+        showError(context, ApiException(404, tr('No puzzles match the criteria.')));
         return;
       }
       await Navigator.push(context, MaterialPageRoute(builder: (_) => PuzzleSolverScreen(puzzles: puzzles, mode: mode)));
@@ -77,20 +77,21 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text('Custom Puzzles', style: Theme.of(ctx).textTheme.titleLarge),
+              Text(tr('Custom Puzzles'), style: Theme.of(ctx).textTheme.titleLarge),
               const Spacer(),
               IconButton(onPressed: () => Navigator.pop(ctx, false), icon: const Icon(Icons.close)),
             ]),
             DropdownButtonFormField<int?>(
+              isExpanded: true,
               initialValue: themeId,
-              decoration: const InputDecoration(labelText: 'Motiv'),
-              items: [const DropdownMenuItem<int?>(value: null, child: Text('Svi motivi')), for (final t in themes) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
+              decoration: InputDecoration(labelText: tr('Theme')),
+              items: [DropdownMenuItem<int?>(value: null, child: Text(tr('All themes'))), for (final t in themes) DropdownMenuItem<int?>(value: t.id, child: Text(t.name))],
               onChanged: (v) => setLocal(() => themeId = v),
             ),
             const SizedBox(height: 16),
-            Text('ELO raspon: ${range.start.round()} – ${range.end.round()}'),
+            Text(tr('ELO range: {min} – {max}', {'min': range.start.round(), 'max': range.end.round()})),
             RangeSlider(values: range, min: 400, max: 3000, divisions: 26, onChanged: (v) => setLocal(() => range = v)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Počni')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Start|verb'))),
           ]),
         ),
       ),
@@ -102,7 +103,7 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
   Widget build(BuildContext context) {
     final stats = _stats;
     return Scaffold(
-      appBar: AppBar(title: const Text('Chess Puzzles')),
+      appBar: AppBar(title: Text(tr('Chess Puzzles'))),
       body: _error != null
           ? ErrorView(message: _error!.message, onRetry: _load)
           : RefreshIndicator(
@@ -110,38 +111,38 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
               child: ListView(padding: const EdgeInsets.all(16), children: [
                 if (stats != null)
                   Row(children: [
-                    _StatBox(icon: Icons.trending_up, value: '${stats.puzzleRating}', label: 'Puzzle rejting'),
-                    _StatBox(icon: Icons.local_fire_department, value: '${stats.currentStreakDays}', label: 'Dnevni niz'),
-                    _StatBox(icon: Icons.task_alt, value: '${stats.solvedToday}', label: 'Danas riješeno'),
-                    _StatBox(icon: Icons.percent, value: Fmt.percent(stats.overallAccuracy), label: 'Uspješnost'),
+                    _StatBox(icon: Icons.trending_up, value: '${stats.puzzleRating}', label: tr('Puzzle rating')),
+                    _StatBox(icon: Icons.local_fire_department, value: '${stats.currentStreakDays}', label: tr('Daily streak')),
+                    _StatBox(icon: Icons.task_alt, value: '${stats.solvedToday}', label: tr('Solved today')),
+                    _StatBox(icon: Icons.percent, value: Fmt.percent(stats.overallAccuracy), label: tr('Success rate')),
                   ]),
                 if (stats != null && !stats.isPremium)
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.workspace_premium, color: Colors.amber),
-                      title: Text('Preostalo besplatnih zagonetki danas: ${stats.remainingFreeAttemptsToday}'),
-                      subtitle: const Text('Premium donosi neograničene zagonetke.'),
+                      title: Text(tr('Free puzzles left today: {n}', {'n': stats.remainingFreeAttemptsToday})),
+                      subtitle: Text(tr('Premium gives you unlimited puzzles.')),
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumScreen())),
                     ),
                   ),
-                const SectionTitle('Personalizovane preporuke'),
+                SectionTitle(tr('Personalised recommendations')),
                 if (_recommendations.isEmpty && stats == null) const LoadingView(),
                 for (final r in _recommendations) RecommendationExplanationCard(recommendation: r, onSolved: _load),
-                const SectionTitle('Režimi'),
+                SectionTitle(tr('Modes')),
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   childAspectRatio: 1.6,
                   children: [
-                    _ModeCard(icon: Icons.tune, title: 'Custom Puzzles', subtitle: 'Motiv i težina po izboru', onTap: _custom),
-                    _ModeCard(icon: Icons.favorite, title: 'Puzzle Survival', subtitle: '3 života, sve teže', onTap: () => _startBatch(PuzzleMode.survival)),
-                    _ModeCard(icon: Icons.timer, title: 'Puzzle Rush', subtitle: '3 minute, što više', onTap: () => _startBatch(PuzzleMode.rush)),
-                    _ModeCard(icon: Icons.local_fire_department, title: 'Daily Streak', subtitle: 'Zagonetka dana', onTap: _daily),
+                    _ModeCard(icon: Icons.tune, title: tr('Custom Puzzles'), subtitle: tr('Theme and difficulty of your choice'), onTap: _custom),
+                    _ModeCard(icon: Icons.favorite, title: tr('Puzzle Survival'), subtitle: tr('3 lives, getting harder'), onTap: () => _startBatch(PuzzleMode.survival)),
+                    _ModeCard(icon: Icons.timer, title: tr('Puzzle Rush'), subtitle: tr('3 minutes, as many as you can'), onTap: () => _startBatch(PuzzleMode.rush)),
+                    _ModeCard(icon: Icons.local_fire_department, title: tr('Daily Streak'), subtitle: tr('Puzzle of the day'), onTap: _daily),
                   ],
                 ),
                 if (stats != null && stats.themes.isNotEmpty) ...[
-                  const SectionTitle('Uspješnost po motivima'),
+                  SectionTitle(tr('Success rate by theme')),
                   for (final t in stats.themes)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -187,14 +188,14 @@ class RecommendationExplanationCard extends StatelessWidget {
                 Text('${p.themeName} · ELO ${p.rating} · ${p.phase.label}'),
                 Text(p.goal, style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 6),
-                Text('Šansa za uspjeh: ${(r.predictedSuccess * 100).round()}%', style: const TextStyle(fontSize: 12)),
-                Text('Očekivani ELO dobitak: +${r.expectedRatingGain}', style: const TextStyle(fontSize: 12)),
+                Text(tr('Chance of success: {p}%', {'p': (r.predictedSuccess * 100).round()}), style: const TextStyle(fontSize: 12)),
+                Text(tr('Expected ELO gain: +{g}', {'g': r.expectedRatingGain}), style: const TextStyle(fontSize: 12)),
               ]),
             ),
           ]),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: const Text('Zašto mi je ovo preporučeno?'),
+            title: Text(tr('Why was this recommended to me?')),
             children: [
               for (final reason in r.reasons)
                 Padding(
@@ -203,7 +204,7 @@ class RecommendationExplanationCard extends StatelessWidget {
                 ),
               if (r.contributions.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text('Uticaj faktora na procjenu modela${r.modelVersion != null ? ' (v${r.modelVersion})' : ''}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text('${tr('How each factor affects the model estimate')}${r.modelVersion != null ? ' (v${r.modelVersion})' : ''}', style: const TextStyle(fontWeight: FontWeight.w600)),
                 for (final c in r.contributions)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
@@ -223,7 +224,7 @@ class RecommendationExplanationCard extends StatelessWidget {
                     ]),
                   ),
               ],
-              if (r.isColdStart) const DisabledReason(reason: 'Personalizovani ML model još nije istreniran – koristi se procjena na osnovu rejtinga.'),
+              if (r.isColdStart) DisabledReason(reason: tr('The personalised ML model is not trained yet – a rating-based estimate is used.')),
             ],
           ),
           Align(
@@ -233,7 +234,7 @@ class RecommendationExplanationCard extends StatelessWidget {
                 await Navigator.push(context, MaterialPageRoute(builder: (_) => PuzzleSolverScreen(puzzles: [p], mode: PuzzleMode.recommended, recommendationLogId: r.recommendationLogId)));
                 await onSolved();
               },
-              child: const Text('Započni'),
+              child: Text(tr('Start|verb')),
             ),
           ),
         ]),

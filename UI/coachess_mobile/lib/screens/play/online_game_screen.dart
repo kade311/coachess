@@ -58,7 +58,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
       await _hub!.start();
       await _hub!.invoke('JoinGame', args: <Object>[widget.gameId]);
     } on Exception catch (e) {
-      debugPrint('SignalR veza nije uspostavljena, koristi se polling: $e');
+      debugPrint('SignalR connection failed, falling back to polling: $e');
     }
   }
 
@@ -108,7 +108,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
       await _api.post('/api/games/${widget.gameId}/claim-timeout');
       await _load();
     } on ApiException catch (e) {
-      debugPrint('Timeout još nije potvrđen: ${e.message}');
+      debugPrint('Timeout not confirmed yet: ${e.message}');
     } finally {
       _claiming = false;
     }
@@ -141,7 +141,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
   }
 
   Future<void> _resign() async {
-    if (!await confirmAction(context, title: 'Predaja', message: 'Da li se sigurno predajete? Partija će biti izgubljena.', confirmLabel: 'Predaj se', destructive: true)) return;
+    if (!await confirmAction(context, title: tr('Resign'), message: tr('Are you sure you want to resign? The game will be lost.'), confirmLabel: tr('Resign'), destructive: true)) return;
     try {
       await _api.post('/api/games/${widget.gameId}/resign');
       await _load();
@@ -161,16 +161,16 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(g.result == GameResult.draw ? 'Remi' : g.result == GameResult.none ? 'Partija prekinuta' : won ? 'Pobjeda!' : 'Poraz'),
-        content: Text('${g.result.label} · ${g.endReason.name}${change != null ? '\nPromjena rejtinga: ${change >= 0 ? '+' : ''}$change' : ''}\n\nStockfish analiza partije biće dostupna u "Analiza partija".'),
+        title: Text(g.result == GameResult.draw ? tr('Draw') : g.result == GameResult.none ? tr('Game aborted') : won ? tr('Victory!') : tr('Loss')),
+        content: Text('${g.result.label} · ${g.endReason.label}${change != null ? '\n${tr('Rating change: {c}', {'c': '${change >= 0 ? '+' : ''}$change'})}' : ''}\n\n${tr('The Stockfish analysis of the game will be available under "Game analysis".')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Zatvori')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Close'))),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => GameReviewScreen(gameId: g.id)));
             },
-            child: const Text('Pregled partije'),
+            child: Text(tr('Review game')),
           ),
         ],
       ),
@@ -195,23 +195,23 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
   @override
   Widget build(BuildContext context) {
     final g = _game;
-    if (g == null) return Scaffold(appBar: AppBar(title: const Text('Partija')), body: const LoadingView());
+    if (g == null) return Scaffold(appBar: AppBar(title: Text(tr('Game'))), body: const LoadingView());
     final myTurn = g.status == GameStatus.inProgress && _position.whiteToMove == _iAmWhite && !_sending;
     return Scaffold(
-      appBar: AppBar(title: Text('${g.timeControlName}${g.isRated ? ' · rejting' : ''}')),
+      appBar: AppBar(title: Text('${g.timeControlName}${g.isRated ? ' · ${tr('rated')}' : ''}')),
       body: ListView(padding: const EdgeInsets.all(12), children: [
         _iAmWhite ? _player(g.blackName, g.blackRating, false) : _player(g.whiteName, g.whiteRating, true),
         ChessBoardView(fen: _position.fen, whiteBottom: _iAmWhite, interactive: myTurn, onMove: _move, lastMove: g.moves.isEmpty ? null : g.moves.last),
         _iAmWhite ? _player(g.whiteName, g.whiteRating, true) : _player(g.blackName, g.blackRating, false),
         const SizedBox(height: 8),
-        Text(g.status == GameStatus.inProgress ? (myTurn ? 'Vi ste na potezu.' : 'Čeka se potez protivnika...') : 'Partija je završena: ${g.result.label}', textAlign: TextAlign.center),
+        Text(g.status == GameStatus.inProgress ? (myTurn ? tr('Your move.') : tr('Waiting for the opponent to move...')) : tr('The game is over: {result}', {'result': g.result.label}), textAlign: TextAlign.center),
         const SizedBox(height: 8),
-        Text(g.moves.isEmpty ? 'Još nema poteza.' : g.moves.join(' '), style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+        Text(g.moves.isEmpty ? tr('No moves yet.') : g.moves.join(' '), style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: g.status == GameStatus.inProgress ? _resign : null,
           icon: const Icon(Icons.flag),
-          label: Text(g.moves.length < 2 ? 'Prekini partiju' : 'Predaj se'),
+          label: Text(g.moves.length < 2 ? tr('Abort game') : tr('Resign')),
         ),
       ]),
     );

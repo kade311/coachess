@@ -54,7 +54,7 @@ class _PlayScreenState extends State<PlayScreen> {
       final j = await _api.get('/api/challenges', query: {'pageSize': 10});
       if (mounted) setState(() => _challenges = PagedResult.fromJson(j as Json, Challenge.fromJson).items.where((c) => c.status == ChallengeStatus.pending).toList());
     } on ApiException catch (e) {
-      debugPrint('Izazovi nisu učitani: ${e.message}');
+      debugPrint('Challenges were not loaded: ${e.message}');
     }
   }
 
@@ -75,19 +75,19 @@ class _PlayScreenState extends State<PlayScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text('Igra protiv računara', style: Theme.of(ctx).textTheme.titleLarge),
+              Text(tr('Play against the computer'), style: Theme.of(ctx).textTheme.titleLarge),
               const Spacer(),
               IconButton(onPressed: () => Navigator.pop(ctx, false), icon: const Icon(Icons.close)),
             ]),
-            Text('Težina: ${level.round()} / 5'),
+            Text(tr('Difficulty: {n} / 5', {'n': level.round()})),
             Slider(value: level, min: 1, max: 5, divisions: 4, label: '${level.round()}', onChanged: (v) => setLocal(() => level = v)),
             SegmentedButton<bool>(
-              segments: const [ButtonSegment(value: true, label: Text('Bijele figure')), ButtonSegment(value: false, label: Text('Crne figure'))],
+              segments: [ButtonSegment(value: true, label: Text(tr('White pieces'))), ButtonSegment(value: false, label: Text(tr('Black pieces')))],
               selected: {white},
               onSelectionChanged: (s) => setLocal(() => white = s.first),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Počni partiju')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Start game'))),
           ]),
         ),
       ),
@@ -117,7 +117,7 @@ class _PlayScreenState extends State<PlayScreen> {
       grouped.putIfAbsent(t.category, () => []).add(t);
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Play')),
+      appBar: AppBar(title: Text(tr('Play'))),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(16), children: [
@@ -131,29 +131,29 @@ class _PlayScreenState extends State<PlayScreen> {
           FilledButton.icon(
             onPressed: _selected == null ? null : _findOpponent,
             icon: const Icon(Icons.search),
-            label: const Padding(padding: EdgeInsets.all(12), child: Text('Pronađi protivnika')),
+            label: Padding(padding: EdgeInsets.all(12), child: Text(tr('Find an opponent'))),
           ),
-          if (_selected == null) const DisabledReason(reason: 'Odaberite vremensku kontrolu.'),
+          if (_selected == null) DisabledReason(reason: tr('Select a time control.')),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _selected == null ? null : _playComputer,
             icon: const Icon(Icons.computer),
-            label: const Padding(padding: EdgeInsets.all(12), child: Text('Igraj protiv računara')),
+            label: Padding(padding: EdgeInsets.all(12), child: Text(tr('Play the computer'))),
           ),
           const SizedBox(height: 12),
-          const DisabledReason(reason: 'Prijatelje izazivate iz sekcije Više → Prijatelji.'),
+          DisabledReason(reason: tr('Challenge friends from More → Friends.')),
           if (_challenges.isNotEmpty) ...[
-            const SectionTitle('Izazovi'),
+            SectionTitle(tr('Challenges')),
             for (final c in _challenges)
               Card(
                 child: ListTile(
                   leading: Icon(c.isIncoming ? Icons.call_received : Icons.call_made),
-                  title: Text(c.isIncoming ? '${c.challenger.username} vas izaziva' : 'Izazvali ste ${c.challenged.username}'),
+                  title: Text(c.isIncoming ? tr('{name} challenges you', {'name': c.challenger.username}) : tr('You challenged {name}', {'name': c.challenged.username})),
                   subtitle: Text('${c.timeControlName} · ${Fmt.time(c.createdAt)}'),
                   trailing: c.isIncoming
                       ? Row(mainAxisSize: MainAxisSize.min, children: [
-                          IconButton(tooltip: 'Odbij', onPressed: () => _respond(c, false), icon: const Icon(Icons.close, color: Colors.red)),
-                          IconButton(tooltip: 'Prihvati', onPressed: () => _respond(c, true), icon: const Icon(Icons.check, color: Colors.green)),
+                          IconButton(tooltip: tr('Decline'), onPressed: () => _respond(c, false), icon: const Icon(Icons.close, color: Colors.red)),
+                          IconButton(tooltip: tr('Accept'), onPressed: () => _respond(c, true), icon: const Icon(Icons.check, color: Colors.green)),
                         ])
                       : TextButton(
                           onPressed: () async {
@@ -164,7 +164,7 @@ class _PlayScreenState extends State<PlayScreen> {
                               if (context.mounted) showError(context, e);
                             }
                           },
-                          child: const Text('Otkaži'),
+                          child: Text(tr('Cancel|action')),
                         ),
                 ),
               ),
@@ -216,7 +216,7 @@ class _MatchmakingSheetState extends State<_MatchmakingSheet> {
       });
       await _hub!.start();
     } on Exception catch (e) {
-      debugPrint('SignalR nije dostupan, koristi se polling: $e');
+      debugPrint('SignalR is not available, falling back to polling: $e');
     }
     try {
       final ticket = MatchmakingTicket.fromJson(await _api.post('/api/matchmaking', {'timeControlId': widget.timeControl.id}) as Json);
@@ -269,17 +269,17 @@ class _MatchmakingSheetState extends State<_MatchmakingSheet> {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Traženje protivnika', style: Theme.of(context).textTheme.titleLarge),
+          Text(tr('Looking for an opponent'), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
           if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)) else const CircularProgressIndicator(),
           const SizedBox(height: 16),
-          Text('Vremenska kontrola: ${widget.timeControl.name}'),
+          Text(tr('Time control: {name}', {'name': widget.timeControl.name})),
           if (_ticket != null) ...[
-            Text('Ciljani ELO raspon: ${_ticket!.ratingRangeMin} – ${_ticket!.ratingRangeMax}'),
-            Text('Čekanje: ${Fmt.clock(_ticket!.waitingSeconds * 1000)}'),
+            Text(tr('Target ELO range: {min} – {max}', {'min': _ticket!.ratingRangeMin, 'max': _ticket!.ratingRangeMax})),
+            Text(tr('Waiting: {t}', {'t': Fmt.clock(_ticket!.waitingSeconds * 1000)})),
           ],
           const SizedBox(height: 16),
-          OutlinedButton(onPressed: _cancel, child: Text(_error != null ? 'Zatvori' : 'Otkaži pretragu')),
+          OutlinedButton(onPressed: _cancel, child: Text(_error != null ? tr('Close') : tr('Cancel search'))),
         ]),
       );
 }

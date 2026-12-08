@@ -3,8 +3,9 @@ using Coachess.Model.Common;
 using Coachess.Model.Dtos;
 using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
-using Coachess.Services.Database;
+using Coachess.Model.Localization;
 using Coachess.Services.Database.Entities;
+using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -59,7 +60,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
 
     public async Task<ClubDto> GetAsync(int id) =>
         await db.Clubs.AsNoTracking().Where(c => c.Id == id && c.IsActive).Select(ToDto(currentUser.UserId)).FirstOrDefaultAsync()
-        ?? throw new NotFoundException("Klub nije pronađen.");
+        ?? throw new NotFoundException(L.T($"Club not found."));
 
     public async Task<ClubDto> CreateAsync(ClubUpsertRequest request)
     {
@@ -84,7 +85,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
 
     public async Task<ClubDto> UpdateAsync(int id, ClubUpsertRequest request)
     {
-        var club = await db.Clubs.FirstOrDefaultAsync(c => c.Id == id) ?? throw new NotFoundException("Klub nije pronađen.");
+        var club = await db.Clubs.FirstOrDefaultAsync(c => c.Id == id) ?? throw new NotFoundException(L.T($"Club not found."));
         await EnsureClubAdminAsync(id);
         await ValidateAsync(request, id);
         club.Name = request.Name.Trim();
@@ -97,7 +98,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
 
     public async Task<ClubDto> JoinAsync(int id, JoinClubRequest request)
     {
-        var club = await db.Clubs.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id && c.IsActive) ?? throw new NotFoundException("Klub nije pronađen.");
+        var club = await db.Clubs.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id && c.IsActive) ?? throw new NotFoundException(L.T($"Club not found."));
         return await AddMemberAsync(club.Id);
     }
 
@@ -105,7 +106,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
     {
         var code = inviteCode.Trim().ToUpperInvariant();
         var clubId = await db.Clubs.Where(c => c.InviteCode == code && c.IsActive).Select(c => (int?)c.Id).FirstOrDefaultAsync()
-                     ?? throw new ValidationAppException("InviteCode", "Pozivni kod nije ispravan.");
+                     ?? throw new ValidationAppException("InviteCode", L.T($"The invite code is not valid."));
         return await AddMemberAsync(clubId);
     }
 
@@ -113,10 +114,10 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
     {
         var userId = currentUser.UserId;
         var membership = await db.ClubMemberships.Include(m => m.Club).FirstOrDefaultAsync(m => m.ClubId == id && m.UserId == userId)
-                         ?? throw new NotFoundException("Niste član ovog kluba.");
+                         ?? throw new NotFoundException(L.T($"You are not a member of this club."));
         if (membership.Club.OwnerUserId == userId)
         {
-            throw new BusinessException("Osnivač ne može napustiti klub. Prenesite vlasništvo ili kontaktirajte administratora.");
+            throw new BusinessException(L.T($"The founder cannot leave the club. Transfer ownership or contact the administrator."));
         }
 
         db.ClubMemberships.Remove(membership);
@@ -172,7 +173,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
         await EnsureClubAdminAsync(id);
         if (request.ImageFileId.HasValue && !await db.StoredFiles.AnyAsync(f => f.Id == request.ImageFileId && f.Category == FileCategory.PostImage && f.OwnerUserId == currentUser.UserId))
         {
-            throw new ValidationAppException(nameof(request.ImageFileId), "Slika nije pronađena.");
+            throw new ValidationAppException(nameof(request.ImageFileId), L.T($"Image not found."));
         }
 
         var post = new ClubPost { ClubId = id, AuthorUserId = currentUser.UserId, Title = request.Title.Trim(), Content = request.Content.Trim(), ImageFileId = request.ImageFileId, CreatedAt = DateTime.UtcNow };
@@ -182,7 +183,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
         var clubName = await db.Clubs.Where(c => c.Id == id).Select(c => c.Name).SingleAsync();
         foreach (var memberId in members)
         {
-            await publisher.NotifyAsync(memberId, $"Nova objava – {clubName}", post.Title, NotificationType.Club);
+            await publisher.NotifyAsync(memberId, $"New post – {clubName}", $"{post.Title}", NotificationType.Club);
         }
 
         return await db.ClubPosts.AsNoTracking().Where(p => p.Id == post.Id).Select(PostToDto).SingleAsync();
@@ -190,7 +191,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
 
     public async Task DeletePostAsync(int postId)
     {
-        var post = await db.ClubPosts.FirstOrDefaultAsync(p => p.Id == postId) ?? throw new NotFoundException("Objava nije pronađena.");
+        var post = await db.ClubPosts.FirstOrDefaultAsync(p => p.Id == postId) ?? throw new NotFoundException(L.T($"Post not found."));
         await EnsureClubAdminAsync(post.ClubId);
         db.ClubPosts.Remove(post);
         await db.SaveChangesAsync();
@@ -212,14 +213,14 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
     public async Task<CommentDto> AddCommentAsync(int postId, CreateCommentRequest request)
     {
         var post = await db.ClubPosts.AsNoTracking().Where(p => p.Id == postId).Select(p => new { p.ClubId, p.AuthorUserId, p.Title }).FirstOrDefaultAsync()
-                   ?? throw new NotFoundException("Objava nije pronađena.");
+                   ?? throw new NotFoundException(L.T($"Post not found."));
         await EnsureMemberAsync(post.ClubId);
         var comment = new ClubPostComment { ClubPostId = postId, AuthorUserId = currentUser.UserId, Content = request.Content.Trim(), CreatedAt = DateTime.UtcNow };
         db.ClubPostComments.Add(comment);
         await db.SaveChangesAsync();
         if (post.AuthorUserId != currentUser.UserId)
         {
-            await publisher.NotifyAsync(post.AuthorUserId, "Novi komentar", $"Nova reakcija na objavu '{post.Title}'.", NotificationType.Club);
+            await publisher.NotifyAsync(post.AuthorUserId, $"New comment", $"New reaction to the post '{post.Title}'.", NotificationType.Club);
         }
 
         return await db.ClubPostComments.AsNoTracking().Where(c => c.Id == comment.Id).Select(c => new CommentDto
@@ -246,7 +247,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
         var startsAt = DateTime.SpecifyKind(request.StartsAt, DateTimeKind.Utc);
         if (startsAt <= DateTime.UtcNow)
         {
-            throw new ValidationAppException(nameof(request.StartsAt), "Događaj mora biti u budućnosti.");
+            throw new ValidationAppException(nameof(request.StartsAt), L.T($"The event must be in the future."));
         }
 
         var clubEvent = new ClubEvent
@@ -264,26 +265,26 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
         var userId = currentUser.UserId;
         var clubEvent = await db.ClubEvents.AsNoTracking().Where(e => e.Id == eventId)
                             .Select(e => new { e.ClubId, e.Capacity, e.StartsAt, e.Title, Count = e.Registrations.Count }).FirstOrDefaultAsync()
-                        ?? throw new NotFoundException("Događaj nije pronađen.");
+                        ?? throw new NotFoundException(L.T($"Event not found."));
         await EnsureMemberAsync(clubEvent.ClubId);
         if (clubEvent.StartsAt <= DateTime.UtcNow)
         {
-            throw new BusinessException("Prijave za ovaj događaj su zatvorene.");
+            throw new BusinessException(L.T($"Registrations for this event are closed."));
         }
 
         if (await db.ClubEventRegistrations.AnyAsync(r => r.ClubEventId == eventId && r.UserId == userId))
         {
-            throw new ConflictException("Već ste prijavljeni na ovaj događaj.");
+            throw new ConflictException(L.T($"You are already registered for this event."));
         }
 
         if (clubEvent.Capacity.HasValue && clubEvent.Count >= clubEvent.Capacity)
         {
-            throw new ConflictException("Događaj je popunjen.");
+            throw new ConflictException(L.T($"The event is full."));
         }
 
         db.ClubEventRegistrations.Add(new ClubEventRegistration { ClubEventId = eventId, UserId = userId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await publisher.NotifyAsync(userId, "Prijava na događaj", $"Prijavljeni ste na '{clubEvent.Title}' ({clubEvent.StartsAt:dd.MM.yyyy HH:mm} UTC).", NotificationType.Club);
+        await publisher.NotifyAsync(userId, $"Event registration", $"You are registered for '{clubEvent.Title}' ({clubEvent.StartsAt:dd.MM.yyyy HH:mm} UTC).", NotificationType.Club);
         return await db.ClubEvents.AsNoTracking().Where(e => e.Id == eventId).Select(EventToDto(userId)).SingleAsync();
     }
 
@@ -293,7 +294,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
         var deleted = await db.ClubEventRegistrations.Where(r => r.ClubEventId == eventId && r.UserId == userId).ExecuteDeleteAsync();
         if (deleted == 0)
         {
-            throw new NotFoundException("Niste prijavljeni na ovaj događaj.");
+            throw new NotFoundException(L.T($"You are not registered for this event."));
         }
 
         return await db.ClubEvents.AsNoTracking().Where(e => e.Id == eventId).Select(EventToDto(userId)).SingleAsync();
@@ -304,13 +305,13 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
         var userId = currentUser.UserId;
         if (await db.ClubMemberships.AnyAsync(m => m.ClubId == clubId && m.UserId == userId))
         {
-            throw new ConflictException("Već ste član ovog kluba.");
+            throw new ConflictException(L.T($"You are already a member of this club."));
         }
 
         db.ClubMemberships.Add(new ClubMembership { ClubId = clubId, UserId = userId, Role = ClubRole.Member, JoinedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
         var club = await db.Clubs.Where(c => c.Id == clubId).Select(c => new { c.Name, c.OwnerUserId }).SingleAsync();
-        await publisher.NotifyAsync(club.OwnerUserId, "Novi član kluba", $"Novi član se pridružio klubu '{club.Name}'.", NotificationType.Club);
+        await publisher.NotifyAsync(club.OwnerUserId, $"New club member", $"A new member joined the club '{club.Name}'.", NotificationType.Club);
         return await GetAsync(clubId);
     }
 
@@ -318,17 +319,17 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
     {
         if (await db.Clubs.AnyAsync(c => c.Name == request.Name.Trim() && c.Id != id))
         {
-            throw new ValidationAppException(nameof(request.Name), "Klub sa ovim nazivom već postoji.");
+            throw new ValidationAppException(nameof(request.Name), L.T($"A club with this name already exists."));
         }
 
         if (!await db.Countries.AnyAsync(c => c.Id == request.CountryId))
         {
-            throw new ValidationAppException(nameof(request.CountryId), "Odabrana država ne postoji.");
+            throw new ValidationAppException(nameof(request.CountryId), L.T($"The selected country does not exist."));
         }
 
         if (request.LogoFileId.HasValue && !await db.StoredFiles.AnyAsync(f => f.Id == request.LogoFileId && f.Category == FileCategory.ClubLogo && f.OwnerUserId == currentUser.UserId))
         {
-            throw new ValidationAppException(nameof(request.LogoFileId), "Logo nije pronađen.");
+            throw new ValidationAppException(nameof(request.LogoFileId), L.T($"Logo not found."));
         }
     }
 
@@ -348,7 +349,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
     {
         if (!await db.Clubs.AnyAsync(c => c.Id == id && c.IsActive))
         {
-            throw new NotFoundException("Klub nije pronađen.");
+            throw new NotFoundException(L.T($"Club not found."));
         }
     }
 
@@ -356,7 +357,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
     {
         if (!currentUser.IsAdmin && !await db.ClubMemberships.AnyAsync(m => m.ClubId == clubId && m.UserId == currentUser.UserId))
         {
-            throw new ForbiddenException("Ova akcija je dostupna samo članovima kluba.");
+            throw new ForbiddenException(L.T($"This action is available only to club members."));
         }
     }
 
@@ -364,7 +365,7 @@ public sealed class ClubService(CoachessDbContext db, ICurrentUserService curren
     {
         if (!currentUser.IsAdmin && !await db.ClubMemberships.AnyAsync(m => m.ClubId == clubId && m.UserId == currentUser.UserId && m.Role == ClubRole.Admin))
         {
-            throw new ForbiddenException("Samo administrator kluba može izvršiti ovu akciju.");
+            throw new ForbiddenException(L.T($"Only a club administrator can do this."));
         }
     }
 

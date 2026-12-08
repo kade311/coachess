@@ -63,7 +63,7 @@ public class ActionAvailability
 
 public class ReasonRequest
 {
-    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Razlog je obavezan.")]
-    [System.ComponentModel.DataAnnotations.StringLength(500, MinimumLength = 5, ErrorMessage = "Razlog mora imati između 5 i 500 znakova.")]
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "A reason is required.")]
+    [System.ComponentModel.DataAnnotations.StringLength(500, MinimumLength = 5, ErrorMessage = "The reason must have between 5 and 500 characters.")]
     public string Reason { get; set; } = string.Empty;
 }

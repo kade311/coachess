@@ -7,6 +7,7 @@ using Coachess.Services.Payments;
 using Coachess.Services.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Coachess.Model.Localization;
 
 namespace Coachess.Services.Database.Seed;
 
@@ -95,7 +96,7 @@ public sealed class DataSeeder(
                 CreatedAt = _now.AddDays(-_random.Next(30, 300)),
                 LastSeenAt = _now.AddMinutes(-_random.Next(0, 60 * 24 * 20)),
                 ProfileImage = File(u.Avatar, FileCategory.Avatar, null),
-                Bio = u.Coach is null ? "Šahista koji voli taktiku i online turnire." : null,
+                Bio = u.Coach is null ? "A chess player who loves tactics and online tournaments." : null,
                 UserRoles = u.Roles.Select(r => new UserRole { Role = roles[r] }).ToList()
             };
             db.Users.Add(user);
@@ -162,11 +163,11 @@ public sealed class DataSeeder(
         await db.SaveChangesAsync();
         foreach (var profile in _coaches.Values)
         {
-            AuditTrail.Record(db, AuditEntityType.CoachVerification, profile.Id, null, nameof(VerificationStatus.Pending), profile.UserId, "Prijava poslana");
+            AuditTrail.Record(db, AuditEntityType.CoachVerification, profile.Id, null, nameof(VerificationStatus.Pending), profile.UserId, "Application submitted");
             if (profile.VerificationStatus != VerificationStatus.Pending)
             {
                 AuditTrail.Record(db, AuditEntityType.CoachVerification, profile.Id, nameof(VerificationStatus.Pending), profile.VerificationStatus.ToString(), admin.Id,
-                    profile.RejectionReason ?? "Profil verificiran i objavljen");
+                    profile.RejectionReason ?? "Profile verified and published");
             }
         }
     }
@@ -197,10 +198,10 @@ public sealed class DataSeeder(
                 },
                 Goal = p.Theme switch
                 {
-                    "MateIn1" or "BackRankMate" => "Bijeli na potezu matira u jednom potezu.",
-                    "MateIn2" => "Bijeli na potezu matira u dva poteza.",
-                    "RookEndgame" or "PawnEndgame" => "Bijeli na potezu pronalazi dobitni plan u završnici.",
-                    _ => "Bijeli na potezu dobija materijal."
+                    "MateIn1" or "BackRankMate" => "White to move mates in one.",
+                    "MateIn2" => "White to move mates in two.",
+                    "RookEndgame" or "PawnEndgame" => "White to move finds the winning plan in the endgame.",
+                    _ => "White to move wins material."
                 },
                 IsActive = true,
                 CreatedByUser = _users["desktop"],
@@ -376,7 +377,7 @@ public sealed class DataSeeder(
 
         await db.SaveChangesAsync();
         var mobile = _users["mobile"];
-        foreach (var lesson in db.CourseLessons.Local.Where(l => l.Course.Title == "Taktički osnovni kurs" || (l.Course.Title == "Pješačke završnice" && l.OrderNo == 1)))
+        foreach (var lesson in db.CourseLessons.Local.Where(l => l.Course.Title == "Basic tactics course" || (l.Course.Title == "Pawn endgames" && l.OrderNo == 1)))
         {
             db.LessonProgresses.Add(new LessonProgress { User = mobile, CourseLesson = lesson, CompletedAt = _now.AddDays(-_random.Next(1, 20)) });
         }
@@ -420,7 +421,7 @@ public sealed class DataSeeder(
                 };
                 foreach (var commenter in club.Memberships.Select(m => m.User).Where(u => u != owner).Take(2))
                 {
-                    post.Comments.Add(new ClubPostComment { AuthorUser = commenter, Content = "Odlična objava, vidimo se na tabli!", CreatedAt = post.CreatedAt.AddHours(5) });
+                    post.Comments.Add(new ClubPostComment { AuthorUser = commenter, Content = "Great post, see you at the board!", CreatedAt = post.CreatedAt.AddHours(5) });
                 }
 
                 club.Posts.Add(post);
@@ -461,10 +462,10 @@ public sealed class DataSeeder(
         var approved = _coaches.Values.Where(c => c.VerificationStatus == VerificationStatus.Approved).ToList();
         var students = _users.Values.Where(u => u.Username != "desktop" && u.CoachProfile is null).ToList();
 
-        var completed = Booking(coach, mobile, NextSlot(-9, 15), SessionFormat.VideoCall, BookingStatus.Completed, "Analiza topovskih završnica iz mojih partija");
-        completed.CoachFeedback = "Odličan napredak u tehnici odsjecanja kralja. Za domaći: 10 pozicija Lucena/Philidor.";
-        var upcoming = Booking(coach, mobile, NextSlot(4, 16), SessionFormat.VideoCall, BookingStatus.Confirmed, "Priprema otvaranja za turnir");
-        var pgn = Booking(_coaches["elena.kovac"], mobile, NextSlot(6, 9), SessionFormat.PgnAnalysis, BookingStatus.Pending, "Analiza moje partije iz Winter Opena");
+        var completed = Booking(coach, mobile, NextSlot(-9, 15), SessionFormat.VideoCall, BookingStatus.Completed, "Analysis of rook endgames from my games");
+        completed.CoachFeedback = "Great progress in the technique of cutting off the king. Homework: 10 Lucena/Philidor positions.";
+        var upcoming = Booking(coach, mobile, NextSlot(4, 16), SessionFormat.VideoCall, BookingStatus.Confirmed, "Opening preparation for a tournament");
+        var pgn = Booking(_coaches["elena.kovac"], mobile, NextSlot(6, 9), SessionFormat.PgnAnalysis, BookingStatus.Pending, "Analysis of my game from the Winter Open");
         pgn.PgnText = "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 Be7";
 
         var bookings = new List<TrainingBooking> { completed, upcoming, pgn };
@@ -472,12 +473,12 @@ public sealed class DataSeeder(
         {
             foreach (var student in students.Skip(3 + i * 4).Take(4))
             {
-                var past = Booking(profile, student, NextSlot(-(5 + bookings.Count % 20), 10 + bookings.Count % 8), SessionFormat.VideoCall, BookingStatus.Completed, "Opšti trening");
+                var past = Booking(profile, student, NextSlot(-(5 + bookings.Count % 20), 10 + bookings.Count % 8), SessionFormat.VideoCall, BookingStatus.Completed, "General training");
                 bookings.Add(past);
                 db.Reviews.Add(new Review
                 {
                     CoachProfile = profile, AuthorUser = student, Rating = _random.Next(4, 6),
-                    Comment = new[] { "Odličan trener, jasna objašnjenja i konkretni zadaci.", "Puno sam naučio o planiranju, preporučujem!", "Strpljiv i stručan, treninzi su vrlo dinamični." }[_random.Next(3)],
+                    Comment = new[] { "Great coach, clear explanations and concrete tasks.", "I learned a lot about planning, highly recommended!", "Patient and knowledgeable, the sessions are very dynamic." }[_random.Next(3)],
                     CreatedAt = past.CompletedAt!.Value.AddHours(3)
                 });
             }
@@ -487,32 +488,32 @@ public sealed class DataSeeder(
         await db.SaveChangesAsync();
         foreach (var booking in bookings)
         {
-            AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, null, nameof(BookingStatus.Pending), booking.StudentUserId, "Rezervacija kreirana");
+            AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, null, nameof(BookingStatus.Pending), booking.StudentUserId, "Booking created");
             if (booking.Status != BookingStatus.Pending)
             {
-                await AddPaymentAsync(booking.StudentUser, PaymentPurpose.TrainingBooking, booking.PriceCents, $"Individualni trening – {booking.CoachProfile.User.FullName}",
+                await AddPaymentAsync(booking.StudentUser, PaymentPurpose.TrainingBooking, booking.PriceCents, $"Private training – {booking.CoachProfile.User.FullName}",
                     booking.ConfirmedAt!.Value, p => p.TrainingBooking = booking, booking.CoachProfile);
-                AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed), booking.StudentUserId, "Uplata potvrđena");
+                AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed), booking.StudentUserId, "Payment confirmed");
             }
 
             if (booking.Status == BookingStatus.Completed)
             {
-                AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, nameof(BookingStatus.Confirmed), nameof(BookingStatus.Completed), booking.CoachProfile.UserId, "Trening održan");
+                AuditTrail.Record(db, AuditEntityType.TrainingBooking, booking.Id, nameof(BookingStatus.Confirmed), nameof(BookingStatus.Completed), booking.CoachProfile.UserId, "Training held");
             }
         }
 
         var sessions = new[]
         {
-            ("Masterclass: Topovske završnice", coach, DifficultyLevel.Advanced, 5, 12, 1500L),
-            ("Radionica: Sicilijanska odbrana", _coaches["elena.kovac"], DifficultyLevel.Intermediate, 7, 10, 1200L),
-            ("Taktički trening za početnike", _coaches["mehmed.sabanovic"], DifficultyLevel.Beginner, 3, 15, 0L),
-            ("Strategija i planovi", _coaches["jonas.berg"], DifficultyLevel.Master, 10, 8, 2500L)
+            ("Masterclass: Rook endgames", coach, DifficultyLevel.Advanced, 5, 12, 1500L),
+            ("Workshop: The Sicilian Defence", _coaches["elena.kovac"], DifficultyLevel.Intermediate, 7, 10, 1200L),
+            ("Tactics training for beginners", _coaches["mehmed.sabanovic"], DifficultyLevel.Beginner, 3, 15, 0L),
+            ("Strategy and plans", _coaches["jonas.berg"], DifficultyLevel.Master, 10, 8, 2500L)
         };
         foreach (var (title, profile, level, days, capacity, price) in sessions)
         {
             var session = new GroupSession
             {
-                CoachProfile = profile, Title = title, Description = $"{title} – rad u maloj grupi uz analizu tipičnih pozicija i pitanja učesnika.",
+                CoachProfile = profile, Title = title, Description = $"{title} – small-group work with analysis of typical positions and participants' questions.",
                 Level = level, StartsAt = _now.Date.AddDays(days).AddHours(18), DurationMinutes = 90, Capacity = capacity, PricePerSeatCents = price,
                 Status = GroupSessionStatus.Scheduled, CreatedAt = _now.AddDays(-10)
             };
@@ -526,7 +527,7 @@ public sealed class DataSeeder(
 
         var finished = new GroupSession
         {
-            CoachProfile = coach, Title = "Završnice u praksi (održano)", Description = "Održana radionica o praktičnim završnicama.", Level = DifficultyLevel.Intermediate,
+            CoachProfile = coach, Title = "Endgames in practice (held)", Description = "A completed workshop on practical endgames.", Level = DifficultyLevel.Intermediate,
             StartsAt = _now.Date.AddDays(-14).AddHours(18), DurationMinutes = 90, Capacity = 10, PricePerSeatCents = 1000, Status = GroupSessionStatus.Completed, CreatedAt = _now.AddDays(-30)
         };
         finished.Enrollments.Add(new GroupSessionEnrollment { User = mobile, PriceCents = 1000, Status = BookingStatus.Completed, CreatedAt = _now.AddDays(-20), ConfirmedAt = _now.AddDays(-20) });
@@ -535,7 +536,7 @@ public sealed class DataSeeder(
 
         foreach (var enrollment in db.GroupSessionEnrollments.Local.Where(e => e.PriceCents > 0).ToList())
         {
-            await AddPaymentAsync(enrollment.User, PaymentPurpose.GroupSession, enrollment.PriceCents, $"Grupna sesija – {enrollment.GroupSession.Title}",
+            await AddPaymentAsync(enrollment.User, PaymentPurpose.GroupSession, enrollment.PriceCents, $"Group session – {enrollment.GroupSession.Title}",
                 enrollment.ConfirmedAt!.Value, p => p.GroupSessionEnrollment = enrollment, enrollment.GroupSession.CoachProfile);
         }
     }
@@ -569,7 +570,7 @@ public sealed class DataSeeder(
                 }
             }
 
-            if (t.Name == "Bullet Knockout" || t.Name == "Jesenji Rapid Kup")
+            if (t.Name == "Bullet Knockout" || t.Name == "Autumn Rapid Cup")
             {
                 tournament.Registrations.Add(new TournamentRegistration
                 {
@@ -584,7 +585,7 @@ public sealed class DataSeeder(
         await db.SaveChangesAsync();
         foreach (var registration in db.TournamentRegistrations.Local.Where(r => r.PriceCents > 0).ToList())
         {
-            await AddPaymentAsync(registration.User, PaymentPurpose.Tournament, registration.PriceCents, $"Kotizacija – {registration.Tournament.Name}",
+            await AddPaymentAsync(registration.User, PaymentPurpose.Tournament, registration.PriceCents, $"Entry fee – {registration.Tournament.Name}",
                 registration.ConfirmedAt!.Value, p => p.TournamentRegistration = registration, null);
         }
     }
@@ -621,20 +622,26 @@ public sealed class DataSeeder(
         db.Friendships.Add(new Friendship { Requester = players[7], Addressee = mobile, Status = FriendshipStatus.Pending, CreatedAt = _now.AddHours(-5) });
         db.Friendships.Add(new Friendship { Requester = players[8], Addressee = mobile, Status = FriendshipStatus.Pending, CreatedAt = _now.AddHours(-30) });
         db.DirectMessages.AddRange(
-            new DirectMessage { Sender = players[0], Receiver = mobile, Content = "Igramo li večeras blitz?", SentAt = _now.AddHours(-3) },
-            new DirectMessage { Sender = mobile, Receiver = players[0], Content = "Može, u 20h!", SentAt = _now.AddHours(-2), ReadAt = _now.AddHours(-2) });
+            new DirectMessage { Sender = players[0], Receiver = mobile, Content = "Shall we play blitz tonight?", SentAt = _now.AddHours(-3) },
+            new DirectMessage { Sender = mobile, Receiver = players[0], Content = "Sure, at 8 pm!", SentAt = _now.AddHours(-2), ReadAt = _now.AddHours(-2) });
 
-        var notifications = new (User User, string Title, string Message, NotificationType Type, bool Read)[]
+        var notifications = new (User User, FormattableString Title, FormattableString Message, NotificationType Type, bool Read)[]
         {
-            (mobile, "Dobrodošli u Coachess", "Vaš račun je spreman. Isprobajte personalizovane zagonetke!", NotificationType.System, true),
-            (mobile, "Trening potvrđen", "Vaš trening sa GM Ivanom Sokolovim je potvrđen.", NotificationType.Booking, false),
-            (mobile, "Novi zahtjev za prijateljstvo", $"{players[7].Username} vam je poslao zahtjev za prijateljstvo.", NotificationType.Social, false),
-            (_users["desktop"], "Nove prijave trenera", "Dvije prijave trenera čekaju verifikaciju.", NotificationType.Verification, false),
-            (_users["coach"], "Nova rezervacija", "Imate novu potvrđenu rezervaciju.", NotificationType.Booking, false)
+            (mobile, $"Welcome to Coachess", $"Your account is ready. Try the personalized puzzles!", NotificationType.System, true),
+            (mobile, $"Training confirmed", $"Your training with GM Ivan Sokolov is confirmed.", NotificationType.Booking, false),
+            (mobile, $"New friend request", $"{players[7].Username} sent you a friend request.", NotificationType.Social, false),
+            (_users["desktop"], $"New coach applications", $"Two coach applications are waiting for verification.", NotificationType.Verification, false),
+            (_users["coach"], $"New booking", $"You have a new confirmed booking.", NotificationType.Booking, false)
         };
         foreach (var n in notifications)
         {
-            db.Notifications.Add(new Notification { User = n.User, Title = n.Title, Message = n.Message, Type = n.Type, IsRead = n.Read, CreatedAt = _now.AddHours(-_random.Next(1, 48)), ReadAt = n.Read ? _now : null });
+            var title = L.Both(n.Title);
+            var message = L.Both(n.Message);
+            db.Notifications.Add(new Notification
+            {
+                User = n.User, Title = title.En, Message = message.En, TitleBs = title.Bs, MessageBs = message.Bs, Type = n.Type, IsRead = n.Read,
+                CreatedAt = _now.AddHours(-_random.Next(1, 48)), ReadAt = n.Read ? _now : null
+            });
         }
     }
 

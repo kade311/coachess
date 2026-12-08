@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Coachess.Model.Common;
 using Coachess.Model.Exceptions;
+using Coachess.Model.Localization;
 using Microsoft.AspNetCore.Http;
 
 namespace Coachess.Services.Infrastructure;
@@ -85,7 +86,7 @@ public sealed class CurrentUserService(IHttpContextAccessor accessor) : ICurrent
 {
     private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
 
-    public int UserId => TryGetUserId() ?? throw new UnauthorizedAppException("Korisnik nije prijavljen.");
+    public int UserId => TryGetUserId() ?? throw new UnauthorizedAppException(L.T($"You are not signed in."));
 
     public int? TryGetUserId()
     {
