@@ -88,7 +88,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ? const EmptyView(message: 'Nema obavještenja.', icon: Icons.notifications_none)
                       : ListView.separated(
                           itemCount: _result!.items.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          separatorBuilder: (_, _) => const Divider(height: 1),
                           itemBuilder: (_, i) {
                             final n = _result!.items[i];
                             return ListTile(

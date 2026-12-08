@@ -31,7 +31,7 @@ class AuthImage extends StatelessWidget {
     );
     final image = fileId == null
         ? fallback
-        : Image.network(api.fileUrl(fileId!), headers: api.authHeaders, width: w, height: h, fit: fit, errorBuilder: (_, __, ___) => fallback);
+        : Image.network(api.fileUrl(fileId!), headers: api.authHeaders, width: w, height: h, fit: fit, errorBuilder: (_, _, _) => fallback);
     return circle ? ClipOval(child: image) : ClipRRect(borderRadius: BorderRadius.circular(8), child: image);
   }
 
@@ -123,7 +123,7 @@ class SectionTitle extends StatelessWidget {
         padding: const EdgeInsets.only(top: 16, bottom: 8),
         child: Row(children: [
           Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
-          if (trailing != null) trailing!,
+          ?trailing,
         ]),
       );
 }

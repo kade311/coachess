@@ -188,7 +188,7 @@ class CoachListItem {
 }
 
 class CoachDetails extends CoachListItem {
-  CoachDetails.fromJson(Json j)
+  CoachDetails.fromJson(super.j)
       : fideId = j['fideId'] as String?,
         yearsExperience = _int(j['yearsExperience']),
         biography = j['biography'] as String,
@@ -197,7 +197,7 @@ class CoachDetails extends CoachListItem {
         completedSessions = _int(j['completedSessions']),
         videoCount = _int(j['videoCount']),
         upcomingGroupSessions = _int(j['upcomingGroupSessions']),
-        super.fromJson(j);
+        super.fromJson();
   final String? fideId;
   final int yearsExperience;
   final String biography;

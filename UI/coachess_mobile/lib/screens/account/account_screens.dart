@@ -459,7 +459,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     onRefresh: _load,
                     child: ListView.separated(
                       itemCount: _items!.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (_, i) {
                         final n = _items![i];
                         return ListTile(

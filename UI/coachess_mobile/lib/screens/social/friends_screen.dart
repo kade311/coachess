@@ -98,7 +98,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
         subtitle: Text([
           'ELO ${u.rating}',
           u.isOnline ? (u.currentActivity ?? 'Online') : 'Offline',
-          if (extra != null) extra,
+          ?extra,
         ].join(' · ')),
         trailing: trailing,
       );

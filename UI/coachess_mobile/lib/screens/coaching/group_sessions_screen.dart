@@ -87,13 +87,14 @@ class _GroupSessionCardState extends State<GroupSessionCard> {
 
   Future<void> _enroll() async {
     final s = widget.session;
-    if (!await confirmAction(context, title: 'Rezervacija mjesta', message: '${s.title}\n${Fmt.dateTime(s.startsAt)}\nCijena: ${s.pricePerSeatCents == 0 ? 'besplatno' : Fmt.money(s.pricePerSeatCents)}', confirmLabel: 'Rezerviši')) return;
+    if (!await confirmAction(context, title: 'Rezervacija mjesta', message: '${s.title}\n${Fmt.dateTime(s.startsAt)}\nCijena: ${s.pricePerSeatCents == 0 ? 'besplatno' : Fmt.money(s.pricePerSeatCents)}', confirmLabel: 'Rezerviši') || !mounted) return;
     setState(() => _busy = true);
     try {
       final enrollment = Enrollment.fromJson(await context.read<ApiClient>().post('/api/group-sessions/${s.id}/enroll') as Json);
-      if (enrollment.status == BookingStatus.pending && mounted) {
+      if (!mounted) return;
+      if (enrollment.status == BookingStatus.pending) {
         await StripeCheckout.pay(context, purpose: PaymentPurpose.groupSession, referenceId: enrollment.id);
-      } else if (mounted) {
+      } else {
         showSuccess(context, 'Prijavljeni ste na sesiju "${s.title}".');
       }
       await widget.onChanged();
