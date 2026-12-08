@@ -63,8 +63,7 @@ class _CoachesScreenState extends State<CoachesScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text(tr('Filters'), style: Theme.of(ctx).textTheme.titleLarge),
-              const Spacer(),
+              Expanded(child: Text(tr('Filters'), style: Theme.of(ctx).textTheme.titleLarge)),
               IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close)),
             ]),
             DropdownButtonFormField<int?>(

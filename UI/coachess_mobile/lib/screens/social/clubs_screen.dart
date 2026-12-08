@@ -540,7 +540,7 @@ class _PostFormState extends State<_PostForm> {
         child: Form(
           key: _form,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [Text(tr('New post'), style: Theme.of(context).textTheme.titleLarge), const Spacer(), IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close))]),
+            Row(children: [Expanded(child: Text(tr('New post'), style: Theme.of(context).textTheme.titleLarge)), IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close))]),
             TextFormField(controller: _title, decoration: InputDecoration(labelText: tr('Title *')), validator: (v) => Validators.length(v, 3, 150, tr('Title'))),
             const SizedBox(height: 12),
             TextFormField(controller: _content, maxLines: 4, decoration: InputDecoration(labelText: tr('Text *')), validator: (v) => Validators.length(v, 5, 4000, tr('Text'))),
@@ -613,7 +613,7 @@ class _EventFormState extends State<_EventForm> {
         child: Form(
           key: _form,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [Text(tr('New event'), style: Theme.of(context).textTheme.titleLarge), const Spacer(), IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close))]),
+            Row(children: [Expanded(child: Text(tr('New event'), style: Theme.of(context).textTheme.titleLarge)), IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close))]),
             TextFormField(controller: _title, decoration: InputDecoration(labelText: tr('Name *')), validator: (v) => Validators.length(v, 3, 150, tr('Name'))),
             const SizedBox(height: 12),
             TextFormField(controller: _description, maxLines: 2, decoration: InputDecoration(labelText: tr('Description')), validator: (v) => Validators.optionalMax(v, 2000, tr('Description'))),

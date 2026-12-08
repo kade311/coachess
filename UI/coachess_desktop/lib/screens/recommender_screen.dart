@@ -75,8 +75,7 @@ class _RecommenderScreenState extends State<RecommenderScreen> {
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text(tr('ML model versions (ML.NET, binary classification of a successful solve)'), style: Theme.of(context).textTheme.titleMedium),
-              const Spacer(),
+              Expanded(child: Text(tr('ML model versions (ML.NET, binary classification of a successful solve)'), style: Theme.of(context).textTheme.titleMedium)),
               FilledButton.icon(onPressed: _train, icon: const Icon(Icons.model_training), label: Text(tr('Train a new model'))),
             ]),
             const SizedBox(height: 8),

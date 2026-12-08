@@ -75,8 +75,7 @@ class _PlayScreenState extends State<PlayScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text(tr('Play against the computer'), style: Theme.of(ctx).textTheme.titleLarge),
-              const Spacer(),
+              Expanded(child: Text(tr('Play against the computer'), style: Theme.of(ctx).textTheme.titleLarge)),
               IconButton(onPressed: () => Navigator.pop(ctx, false), icon: const Icon(Icons.close)),
             ]),
             Text(tr('Difficulty: {n} / 5', {'n': level.round()})),

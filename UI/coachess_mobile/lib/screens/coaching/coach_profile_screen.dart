@@ -195,8 +195,7 @@ class _ReviewFormState extends State<_ReviewForm> {
           key: _form,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text(tr('Coach review'), style: Theme.of(context).textTheme.titleLarge),
-              const Spacer(),
+              Expanded(child: Text(tr('Coach review'), style: Theme.of(context).textTheme.titleLarge)),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
             ]),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
