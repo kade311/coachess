@@ -265,20 +265,23 @@ class _MatchmakingSheetState extends State<_MatchmakingSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(tr('Looking for an opponent'), style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 16),
-          if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)) else const CircularProgressIndicator(),
-          const SizedBox(height: 16),
-          Text(tr('Time control: {name}', {'name': widget.timeControl.name})),
-          if (_ticket != null) ...[
-            Text(tr('Target ELO range: {min} – {max}', {'min': _ticket!.ratingRangeMin, 'max': _ticket!.ratingRangeMax})),
-            Text(tr('Waiting: {t}', {'t': Fmt.clock(_ticket!.waitingSeconds * 1000)})),
-          ],
-          const SizedBox(height: 16),
-          OutlinedButton(onPressed: _cancel, child: Text(_error != null ? tr('Close') : tr('Cancel search'))),
-        ]),
+  Widget build(BuildContext context) => PopScope(
+        canPop: false,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(tr('Looking for an opponent'), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 16),
+            if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)) else const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(tr('Time control: {name}', {'name': widget.timeControl.name})),
+            if (_ticket != null) ...[
+              Text(tr('Target ELO range: {min} – {max}', {'min': _ticket!.ratingRangeMin, 'max': _ticket!.ratingRangeMax})),
+              Text(tr('Waiting: {t}', {'t': Fmt.clock(_ticket!.waitingSeconds * 1000)})),
+            ],
+            const SizedBox(height: 16),
+            OutlinedButton(onPressed: _cancel, child: Text(_error != null ? tr('Close') : tr('Cancel search'))),
+          ]),
+        ),
       );
 }

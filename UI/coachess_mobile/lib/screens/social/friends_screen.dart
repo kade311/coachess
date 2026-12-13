@@ -4,6 +4,8 @@ import 'package:coachess_core/coachess_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../play/challenge_waiting_sheet.dart';
+
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
 
@@ -76,17 +78,38 @@ class _FriendsScreenState extends State<FriendsScreen> {
   }
 
   Future<void> _challenge(PublicUser user) async {
-    final controls = (await _api.get('/api/time-controls/lookup') as List).map((e) => TimeControl.fromJson(e as Json)).toList();
-    if (!mounted) return;
-    final selected = await showDialog<TimeControl>(
-      context: context,
-      builder: (ctx) => SimpleDialog(
-        title: Text(tr('Challenge {name}', {'name': user.username})),
-        children: [for (final t in controls) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, t), child: Text(t.name))],
-      ),
-    );
-    if (selected == null) return;
-    await _call(() => _api.post('/api/challenges', {'challengedUserId': user.id, 'timeControlId': selected.id}), tr('Challenge sent. The game starts when {name} accepts (Play screen).', {'name': user.username}));
+    try {
+      final controls = (await _api.get('/api/time-controls/lookup') as List).map((e) => TimeControl.fromJson(e as Json)).toList();
+      if (!mounted) return;
+      final selected = await showDialog<TimeControl>(
+        context: context,
+        builder: (ctx) => SimpleDialog(
+          title: Text(tr('Challenge {name}', {'name': user.username})),
+          children: [for (final t in controls) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, t), child: Text(t.name))],
+        ),
+      );
+      if (selected == null) return;
+      final challenge = await _sendChallenge(user, selected);
+      if (mounted) await waitForChallenge(context, challenge);
+    } on ApiException catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<Challenge> _sendChallenge(PublicUser user, TimeControl timeControl) async {
+    try {
+      return Challenge.fromJson(await _api.post('/api/challenges', {'challengedUserId': user.id, 'timeControlId': timeControl.id}) as Json);
+    } on ApiException catch (e) {
+      if (e.statusCode != 409) rethrow;
+      // A challenge to this friend is already waiting (e.g. the app was closed), so go back to it.
+      final j = await _api.get('/api/challenges', query: {'pageSize': 50});
+      final pending = PagedResult.fromJson(j as Json, Challenge.fromJson)
+          .items
+          .where((c) => !c.isIncoming && c.challenged.id == user.id && c.status == ChallengeStatus.pending)
+          .firstOrNull;
+      if (pending == null) rethrow;
+      return pending;
+    }
   }
 
   Widget _userTile(PublicUser u, {Widget? trailing, String? extra}) => ListTile(
