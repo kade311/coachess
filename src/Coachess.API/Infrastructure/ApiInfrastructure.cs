@@ -1,6 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Coachess.Model.Exceptions;
 using Coachess.Model.Localization;
 using Coachess.Services.Infrastructure;
@@ -144,4 +146,16 @@ public sealed partial class KebabCaseTransformer : IOutboundParameterTransformer
 
     [System.Text.RegularExpressions.GeneratedRegex("([a-z])([A-Z])")]
     private static partial System.Text.RegularExpressions.Regex KebabRegex();
+}
+
+/// <summary>
+/// All dates are stored in UTC, but SQL Server returns them without a kind, so they would be sent without the "Z" suffix
+/// and the clients would read them as local time.
+/// </summary>
+public sealed class UtcDateTimeConverter : JsonConverter<DateTime>
+{
+    public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.GetDateTime();
+
+    public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options) =>
+        writer.WriteStringValue(value.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(value, DateTimeKind.Utc) : value.ToUniversalTime());
 }

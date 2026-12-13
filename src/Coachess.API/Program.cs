@@ -81,7 +81,11 @@ builder.Services.AddScoped<DataSeeder>();
 
 builder.Services
     .AddControllers(o => o.Conventions.Add(new RouteTokenTransformerConvention(new KebabCaseTransformer())))
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(o =>
+    {
+        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        o.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter());
+    });
 builder.Services.Configure<ApiBehaviorOptions>(o => o.InvalidModelStateResponseFactory = context =>
 {
     var errors = context.ModelState.Where(e => e.Value?.Errors.Count > 0)
