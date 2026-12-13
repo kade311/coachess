@@ -196,7 +196,18 @@ class ChessPosition {
     if (pieces.isEmpty) {
       return true;
     }
-    return pieces.length == 1 && 'nb'.contains(pieces.first.toLowerCase());
+    if (pieces.length == 1 && 'nb'.contains(pieces.first.toLowerCase())) {
+      return true;
+    }
+    // Only bishops left, all on squares of the same colour (same rule as the server).
+    final bishops = <int>[];
+    for (var i = 0; i < 64; i++) {
+      final p = board[i];
+      if (p == null || p.toLowerCase() == 'k') continue;
+      if (p.toLowerCase() != 'b') return false;
+      bishops.add((i ~/ 8 + i % 8) % 2);
+    }
+    return bishops.toSet().length == 1;
   }
 
   bool get isFiftyMoveDraw => halfmove >= 100;

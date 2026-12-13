@@ -38,7 +38,7 @@ enum GameStatus { inProgress, finished, aborted }
 
 enum GameResult { none, whiteWins, blackWins, draw }
 
-enum GameEndReason { none, checkmate, resignation, timeout, stalemate, drawAgreement, insufficientMaterial, aborted }
+enum GameEndReason { none, checkmate, resignation, timeout, stalemate, drawAgreement, insufficientMaterial, aborted, fiftyMoveRule }
 
 enum AnalysisStatus { pending, completed, failed, notRequested }
 
@@ -115,6 +115,7 @@ extension EnumLabels on Enum {
         GameEndReason.drawAgreement => tr('draw by agreement'),
         GameEndReason.insufficientMaterial => tr('insufficient material'),
         GameEndReason.aborted => tr('aborted'),
+        GameEndReason.fiftyMoveRule => tr('fifty-move rule'),
         TimeControlCategory.bullet => 'Bullet',
         TimeControlCategory.blitz => 'Blitz',
         TimeControlCategory.rapid => 'Rapid',

@@ -20,7 +20,7 @@ public enum GameStatus { InProgress = 1, Finished = 2, Aborted = 3 }
 
 public enum GameResult { None = 0, WhiteWins = 1, BlackWins = 2, Draw = 3 }
 
-public enum GameEndReason { None = 0, Checkmate = 1, Resignation = 2, Timeout = 3, Stalemate = 4, DrawAgreement = 5, InsufficientMaterial = 6, Aborted = 7 }
+public enum GameEndReason { None = 0, Checkmate = 1, Resignation = 2, Timeout = 3, Stalemate = 4, DrawAgreement = 5, InsufficientMaterial = 6, Aborted = 7, FiftyMoveRule = 8 }
 
 public enum AnalysisStatus { Pending = 1, Completed = 2, Failed = 3, NotRequested = 4 }
 

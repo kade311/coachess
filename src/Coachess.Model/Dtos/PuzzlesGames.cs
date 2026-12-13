@@ -282,8 +282,6 @@ public class MakeMoveRequest
     [Required(ErrorMessage = "A move is required.")]
     [RegularExpression("^[a-h][1-8][a-h][1-8][qrbn]?$", ErrorMessage = "The move must be in UCI format, e.g. e2e4 or e7e8q.")]
     public string Move { get; set; } = string.Empty;
-
-    public GameEndReason ClaimedEnd { get; set; }
 }
 
 public class ComputerGameRequest

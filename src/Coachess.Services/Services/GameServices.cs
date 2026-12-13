@@ -5,6 +5,7 @@ using Coachess.Model.Enums;
 using Coachess.Model.Exceptions;
 using Coachess.Model.Localization;
 using Coachess.Model.Messaging;
+using Coachess.Services.Chess;
 using Coachess.Services.Database.Entities;
 using Coachess.Services.Database;
 using Coachess.Services.Infrastructure;
@@ -98,6 +99,14 @@ public sealed class GameService(
             throw new BusinessException(L.T($"It is not your move."));
         }
 
+        // The position is rebuilt from the stored moves; the client is never trusted with legality or the result.
+        var position = ChessPosition.Replay(moves, out var corruptIndex)
+                       ?? throw new InvalidOperationException($"Game {id} has an illegal stored move at index {corruptIndex}.");
+        if (!position.TryPlay(request.Move))
+        {
+            throw new ValidationAppException(nameof(request.Move), L.T($"The move {request.Move} is not legal in this position."));
+        }
+
         var now = DateTime.UtcNow;
         var increment = game.TimeControl.IncrementSeconds * 1000L;
         if (moves.Count >= 2 && game.LastMoveAt.HasValue)
@@ -137,17 +146,14 @@ public sealed class GameService(
         game.MoveClocksMs = string.Join(' ', SplitMoves(game.MoveClocksMs).Append((whiteToMove ? game.WhiteTimeMs : game.BlackTimeMs).ToString()));
         game.LastMoveAt = now;
 
-        switch (request.ClaimedEnd)
+        var end = EndOf(position.Outcome, moverIsWhite: whiteToMove);
+        if (end is { } finished)
         {
-            case GameEndReason.Checkmate:
-                await FinishAsync(game, whiteToMove ? GameResult.WhiteWins : GameResult.BlackWins, GameEndReason.Checkmate);
-                break;
-            case GameEndReason.Stalemate or GameEndReason.InsufficientMaterial:
-                await FinishAsync(game, GameResult.Draw, request.ClaimedEnd);
-                break;
-            default:
-                await SaveAsync();
-                break;
+            await FinishAsync(game, finished.Result, finished.Reason);
+        }
+        else
+        {
+            await SaveAsync();
         }
 
         await realtime.GameUpdatedAsync(id);
@@ -206,6 +212,10 @@ public sealed class GameService(
             throw new ValidationAppException(nameof(request.MoveClocksMs), L.T($"Every move must have the remaining clock time (ms)."));
         }
 
+        var position = ChessPosition.Replay(moves, out var illegalIndex)
+                       ?? throw new ValidationAppException(nameof(request.Moves), L.T($"Move {illegalIndex + 1} ({moves[illegalIndex]}) is not legal in that position."));
+        var (result, endReason) = ComputerGameEnd(position, request);
+
         var userId = currentUser.UserId;
         var now = DateTime.UtcNow;
         var game = new Game
@@ -221,8 +231,8 @@ public sealed class GameService(
             WhiteTimeMs = timeControl.BaseMinutes * 60_000L,
             BlackTimeMs = timeControl.BaseMinutes * 60_000L,
             Status = GameStatus.Finished,
-            Result = request.Result,
-            EndReason = request.EndReason,
+            Result = result,
+            EndReason = endReason,
             AnalysisStatus = moves.Count >= 10 ? AnalysisStatus.Pending : AnalysisStatus.NotRequested,
             StartedAt = now,
             EndedAt = now,
@@ -314,6 +324,36 @@ public sealed class GameService(
 
     internal static List<string> SplitMoves(string value) => value.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
 
+    /// <summary>How the game ends after the last move, decided only from the position on the board.</summary>
+    internal static (GameResult Result, GameEndReason Reason)? EndOf(ChessOutcome outcome, bool moverIsWhite) => outcome switch
+    {
+        ChessOutcome.Checkmate => (moverIsWhite ? GameResult.WhiteWins : GameResult.BlackWins, GameEndReason.Checkmate),
+        ChessOutcome.Stalemate => (GameResult.Draw, GameEndReason.Stalemate),
+        ChessOutcome.InsufficientMaterial => (GameResult.Draw, GameEndReason.InsufficientMaterial),
+        ChessOutcome.FiftyMoveRule => (GameResult.Draw, GameEndReason.FiftyMoveRule),
+        _ => null
+    };
+
+    /// <summary>
+    /// A finished position decides the result by itself. Otherwise only endings the board cannot show are accepted:
+    /// the player resigning, or a flag falling on the player's or the computer's clock.
+    /// </summary>
+    private static (GameResult, GameEndReason) ComputerGameEnd(ChessPosition position, ComputerGameRequest request)
+    {
+        if (EndOf(position.Outcome, moverIsWhite: !position.WhiteToMove) is { } decided)
+        {
+            return decided;
+        }
+
+        var playerLoses = request.PlayAsWhite ? GameResult.BlackWins : GameResult.WhiteWins;
+        return request.EndReason switch
+        {
+            GameEndReason.Resignation when request.Result == playerLoses => (request.Result, GameEndReason.Resignation),
+            GameEndReason.Timeout when request.Result == (position.WhiteToMove ? GameResult.BlackWins : GameResult.WhiteWins) => (request.Result, GameEndReason.Timeout),
+            _ => throw new ValidationAppException(nameof(request.EndReason), L.T($"The game result does not match the final position."))
+        };
+    }
+
     // Returned as FormattableString so the notification translates it into each language.
     private static FormattableString DescribeResult(GameResult result, GameEndReason reason)
     {
@@ -330,6 +370,8 @@ public sealed class GameService(
             GameEndReason.Resignation => $", resignation",
             GameEndReason.Timeout => $", time ran out",
             GameEndReason.Stalemate => $", stalemate",
+            GameEndReason.InsufficientMaterial => $", insufficient material",
+            GameEndReason.FiftyMoveRule => $", fifty-move rule",
             _ => $""
         };
         return $"{outcome}{how}";

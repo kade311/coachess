@@ -117,20 +117,14 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
   Future<void> _move(String uci) async {
     final move = _position.findMove(uci);
     if (move == null || _sending) return;
+    // The server checks the move and decides whether the game is over; the local rules only draw the board.
     final next = _position.play(move);
-    final outcome = outcomeOf(next);
-    final claimed = switch (outcome) {
-      GameOutcome.checkmate => 'checkmate',
-      GameOutcome.stalemate => 'stalemate',
-      GameOutcome.insufficientMaterial => 'insufficientMaterial',
-      _ => 'none',
-    };
     setState(() {
       _position = next;
       _sending = true;
     });
     try {
-      await _api.post('/api/games/${widget.gameId}/moves', {'move': uci, 'claimedEnd': claimed});
+      await _api.post('/api/games/${widget.gameId}/moves', {'move': uci});
       await _load();
     } on ApiException catch (e) {
       if (mounted) showError(context, e);

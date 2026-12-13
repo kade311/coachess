@@ -359,6 +359,7 @@ const Map<String, String> bosnianTranslations = {
   'Increment': 'Inkrement',
   'Increment (s) *': 'Inkrement (s) *',
   'insufficient material': 'nedovoljno materijala',
+  'fifty-move rule': 'pravilo 50 poteza',
   'Interactive lessons': 'Interaktivne lekcije',
   'Interactive live lesson': 'Interaktivni trening uživo',
   'Intermediate': 'Srednji',

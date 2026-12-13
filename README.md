@@ -180,6 +180,11 @@ Worker pored toga periodično:
 * **Otkazivanje:**
   * Polaznik može otkazati plaćeni trening najkasnije 24 h prije početka i tada dobija automatsku Stripe refundaciju.
   * Trener i administrator mogu otkazati u bilo kojem trenutku, uz obavezan razlog i notifikaciju polazniku.
+* **Šahovske partije:** pravila šaha provjerava server (`Coachess.Services/Chess/ChessPosition.cs`).
+  * Prije upisa poteza server iz dosadašnjih poteza rekonstruiše poziciju i odbija svaki nelegalan potez.
+  * Nakon svakog poteza server sam utvrđuje mat, pat, nedovoljno materijala i pravilo 50 poteza. Tek tada završava partiju i mijenja rejting.
+  * Klijent šalje samo potez. Pravila u Flutter paketu služe samo za prikaz table i označavanje dozvoljenih poteza.
+  * Partija protiv računara se pri snimanju ponovo odigra na serveru. Ishod određuje završna pozicija, a od klijenta se prihvata samo predaja igrača ili isteklo vrijeme.
 * **Recenzija** je zaključana dok korisnik nema završenu individualnu ili grupnu sesiju sa trenerom. Aplikacija prikazuje razlog zaključavanja.
 * **Plaćanje:**
   * Cijenu određuje server iz kataloga (cijena trenera, `SubscriptionPlans`, kotizacija).

@@ -81,7 +81,11 @@ class _ComputerGameScreenState extends State<ComputerGameScreen> {
     if (outcome == GameOutcome.checkmate) {
       _finish(white ? GameResult.whiteWins : GameResult.blackWins, GameEndReason.checkmate);
     } else if (outcome != GameOutcome.ongoing) {
-      _finish(GameResult.draw, outcome == GameOutcome.stalemate ? GameEndReason.stalemate : GameEndReason.insufficientMaterial);
+      _finish(GameResult.draw, switch (outcome) {
+        GameOutcome.stalemate => GameEndReason.stalemate,
+        GameOutcome.fiftyMoves => GameEndReason.fiftyMoveRule,
+        _ => GameEndReason.insufficientMaterial,
+      });
     }
   }
 
